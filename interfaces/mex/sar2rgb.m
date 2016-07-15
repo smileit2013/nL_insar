@@ -3,9 +3,9 @@ function ima_rgb = sar2rgb(sarin, alpha)
 %%
 %% sar2rgb.m: Construct an rgb array from SARDATA
 %%
-%% This file is part of NL-SAR Toolbox version 0.6.
+%% This file is part of NL-SAR Toolbox version 0.7.
 %%
-%% Copyright Charles-Alban Deledalle (2013)
+%% Copyright Charles-Alban Deledalle (2015)
 %% Email charles-alban.deledalle@math.u-bordeaux1.fr
 %%
 %% This software is a computer program whose purpose is to provide a

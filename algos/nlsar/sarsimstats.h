@@ -1,9 +1,9 @@
 /*
 ** sarsimstats.h: declarations for statistics of similarity criteria
 **
-** This file is part of NL-SAR Toolbox version 0.6.
+** This file is part of NL-SAR Toolbox version 0.7.
 **
-** Copyright Charles-Alban Deledalle (2013)
+** Copyright Charles-Alban Deledalle (2015)
 ** Email charles-alban.deledalle@math.u-bordeaux1.fr
 **
 ** This software is a computer program whose purpose is to provide a
@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:42:05 2013 Charles-Alban Deledalle
-** Last update Wed Jul 24 15:45:05 2013 Charles-Alban Deledalle
+** Last update Wed Jul 22 13:36:57 2015 Charles-Alban Deledalle
 */
 
 #ifndef SARSIMSTATS_H_
@@ -45,6 +45,7 @@
 
 #include "data/sardata.h"
 #include "sarsim.h"
+#include "spirale.h"
 
 typedef struct {
   int	N;
@@ -55,18 +56,39 @@ typedef struct {
   float selfsim;
   float* alpha;
   float* quantile;
+} sarsimstats_data;
+
+typedef struct {
+  int	hWmin; // Smallest half search window size (radius)
+  int	hWmax; // Largest half search window size (radius)
+  int	Wmax;  // Number of elements in the largest search window
+  int	hPmin; // Smallest half patch size (radius)
+  int	hPmax; // Smallest half patch size (radius)
+  int	hR;    // Step
+  int	K;     // Number of different used patch sizes
+  int	S;     // Number of different used patch sizes
+  float L;     // Input ENL
+  float eta2;  // Input CV
+  sarsimstats_data** data;
+  int2* spirale_shifts;
+  int*  spirale_lengths;
 } sarsimstats;
 
-sarsimstats* sarsimstats_create(const sardata* sar,
-				const sarsimfuncs* funcs,
-				sarsimstats* stats,
-				int L,
-				int hP,
-				float alpha_min,
-				float alpha_max,
-				int nb);
+#define SARSIMSTATS_ACCESS(stats, s, k, l) ((stats)->data[((s)*(stats)->K+(k))*((stats)->Wmax-1) + (l)])
 
-sarsimstats* sarsimstats_free(sarsimstats* stats);
+sarsimstats*	sarnlstats(const sardata*		noise,
+			   float			L,
+			   int n_args, ...
+			   // int verbose = 1,
+			   // int hW = 12,
+			   // int hP = 5,
+			   );
+
+sarsimstats*	sarnlstats_free(sarsimstats* stats);
+
+sarsimstats*	sarnlstats_read(const char* filename);
+
+int		sarnlstats_write(sarsimstats* stats, const char* filename);
 
 
 #endif //!SARSIMSTATS_H_

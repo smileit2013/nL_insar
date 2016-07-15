@@ -1,9 +1,9 @@
 /*
 ** sarnlsar.c: CLI for the NL-SAR filter
 **
-** This file is part of NL-SAR Toolbox version 0.6.
+** This file is part of NL-SAR Toolbox version 0.7.
 **
-** Copyright Charles-Alban Deledalle (2013)
+** Copyright Charles-Alban Deledalle (2015)
 ** Email charles-alban.deledalle@math.u-bordeaux1.fr
 **
 ** This software is a computer program whose purpose is to provide a
@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 14:44:53 2013 Charles-Alban Deledalle
-** Last update Tue Oct  8 11:14:34 2013 Charles-Alban Deledalle
+** Last update Fri Jun 19 16:40:23 2015 Charles-Alban Deledalle
 */
 
 #include <stdio.h>
@@ -54,12 +54,9 @@
 
 static int usage(const char* argv0)
 {
-  fprintf(stderr, "usage: %s filein.rat fileout.rat L [verbose hW hP noise.rat]\n\n", argv0);
-  fprintf(stderr, "\t L \t\t input number of look\n");
+  fprintf(stderr, "usage: %s filein fileout stats.precomp [verbose enl.pgm]\n\n", argv0);
   fprintf(stderr, "\t verbose \t display progress bars (default 1)\n");
-  fprintf(stderr, "\t hW \t\t radius of the largest search window (default 12)\n");
-  fprintf(stderr, "\t hP \t\t half width of the largest patches (default 5)\n");
-  fprintf(stderr, "\t noise.rat \t image of noise to learn statistics (default iid L looks Wishart)\n");
+  fprintf(stderr, "\t enl.pgm \t optional output image of estimated number of looks\n");
   return 1;
 }
 
@@ -69,31 +66,21 @@ int main(int argc, char* argv[])
     return usage(argv[0]);
   char* fn_in = argv[1];
   char* fn_out = argv[2];
-  char* fn_noise = NULL;
-  float L;
-  int hW = 12, hP = 5, verbose = 1;
-  int argi = 3;
+  char* fn_stats = argv[3];
+  char* fn_enl = NULL;
+  int verbose = 1;
+  int argi = 4;
   sardata* input;
   sardata* output = NULL;
-  sardata* sar_noise = NULL;
+  sarsimstats* stats = NULL;
+  fltdata* look = NULL;
 
-  if (sscanf(argv[argi++], "%f", &L) != 1)
-    return usage(argv[0]);
   if (argc >= 5)
     if (sscanf(argv[argi++], "%d", &verbose) != 1)
       return usage(argv[0]);
   if (argc >= 6)
-    if (sscanf(argv[argi++], "%d", &hW) != 1)
-      return usage(argv[0]);
-  if (argc >= 7)
-    if (sscanf(argv[argi++], "%d", &hP) != 1)
-      return usage(argv[0]);
-  if (argc >= 8)
-    fn_noise = argv[argi++];
+    fn_enl = argv[argi++];
   argi++;
-
-  if (verbose)
-    sarprintf("Load image\n");
   input = sardata_alloc();
   if (!(input = sarread(fn_in, input)))
     {
@@ -101,32 +88,37 @@ int main(int argc, char* argv[])
       fprintf(stderr, "%s\n", sarerror);
       return 2;
     }
-  if (fn_noise)
+  if (!(stats = sarnlstats_read(fn_stats)))
     {
-      sar_noise = sardata_alloc();
-      if (!(sar_noise = sarread(fn_noise, sar_noise)))
-	{
-	  sarerror_msg_msg("Cannot open file %s", fn_noise);
-	  fprintf(stderr, "%s\n", sarerror);
-	  return 2;
-	}
+      sarerror_msg_msg("Cannot open file %s", fn_stats);
+      fprintf(stderr, "%s\n", sarerror);
+      return 2;
     }
   output = sardata_alloc();
-  if (!(output = sarnlsar(input, output, L, 4, verbose, hW, hP, sar_noise)))
+  if (fn_enl)
+    look = fltdata_calloc_size(input->M, input->N, 1);
+  output = sarnlsar(input, output, stats, 2, verbose, look);
+  if (!output)
     {
       fprintf(stderr, "%s\n", sarerror);
       return 2;
     }
-  if (verbose)
-    sarprintf("Save image\n");
   if (!(sarwrite(output, fn_out)))
     {
       sarerror_msg_msg("Cannot create file %s", fn_out);
       fprintf(stderr, "%s\n", sarerror);
       return 2;
     }
+  if (look && !(pgmwrite_flt(look, fn_enl)))
+    {
+      sarerror_msg_msg("Cannot create file %s", fn_enl);
+      fprintf(stderr, "%s\n", sarerror);
+      return 2;
+    }
+  if (look)
+    fltdata_free(look);
   sardata_free(input);
-  sardata_free(sar_noise);
   sardata_free(output);
+  sarnlstats_free(stats);
   return 0;
 }

@@ -3,7 +3,7 @@
 ;
 ;   This file is part of NL-SAR Toolbox version 0.1.
 ;
-;   Copyright Charles-Alban Deledalle (2013)
+;   Copyright Charles-Alban Deledalle (2015)
 ;   Email charles-alban.deledalle@math.u-bordeaux1.fr
 ;
 ;   This software is a computer program whose purpose is to provide a
@@ -37,18 +37,9 @@
 
 print, sarinfo('example.rat')
 
+L = 3
 sarimage = sarread('example.rat')
 sarshow, sarimage
-
-wait, 2
-
-sarimage_box   = sarboxcar(sarimage)
-sarshow, sarimage_box
-
-wait, 2
-
-sarimage_disk  = sardiskcar(sarimage)
-sarshow, sarimage_disk
 
 wait, 2
 
@@ -57,5 +48,9 @@ sarshow, sarimage_gauss
 
 wait, 2
 
-sarimage_nl = sarnlsar(sarimage, 3)
+sarnoise = sarread('noise.rat')
+stats = sarnlstats(sarnoise, L)
+sarimage_nl = sarnlsar(sarimage, stats)
+sarnlstats_free, stats
+
 sarshow, sarimage_nl

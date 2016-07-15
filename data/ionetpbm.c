@@ -1,9 +1,9 @@
 /*
 ** ionetpbm.c: export in NetPGM formats
 **
-** This file is part of NL-SAR Toolbox version 0.6.
+** This file is part of NL-SAR Toolbox version 0.7.
 **
-** Copyright Charles-Alban Deledalle (2013)
+** Copyright Charles-Alban Deledalle (2015)
 ** Email charles-alban.deledalle@math.u-bordeaux1.fr
 **
 ** This software is a computer program whose purpose is to provide a
@@ -37,14 +37,16 @@
 **
 **
 ** Started on  Wed Jul 24 15:53:43 2013 Charles-Alban Deledalle
-** Last update Fri Aug 23 17:04:12 2013 Charles-Alban Deledalle
+** Last update Fri Jun 19 16:43:24 2015 Charles-Alban Deledalle
 */
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
+#include "data/fltdata.h"
 #include "data/rgbdata.h"
 #include "tools/sarerror.h"
+#include "tools/mathtools.h"
 #include "ionetpbm.h"
 
 int pgmwrite(const unsigned char* buffer_gray, int M, int N, const char* filename)
@@ -59,6 +61,28 @@ int pgmwrite(const unsigned char* buffer_gray, int M, int N, const char* filenam
   fprintf(f, "%d %d\n", N, M);
   fprintf(f, "255\n");
   fwrite(buffer_gray, sizeof(unsigned char), M * N, f);
+  fclose(f);
+  return 1;
+}
+
+int pgmwrite_flt(const fltdata* gray, const char* filename)
+{
+  int i;
+  unsigned char value;
+  FILE* f = fopen(filename, "w");
+  if (!f)
+    {
+      sarerror_perror();
+      return 0;
+    }
+  fprintf(f, "P5\n\n");
+  fprintf(f, "%d %d\n", gray->N, gray->M);
+  fprintf(f, "255\n");
+  for (i = 0; i < gray->N * gray->M; ++i)
+    {
+      value = MIN(MAX(gray->array[i], 0), 255);
+      fwrite(&value, sizeof(unsigned char), 1, f);
+    }
   fclose(f);
   return 1;
 }

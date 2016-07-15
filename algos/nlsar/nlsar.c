@@ -1,9 +1,9 @@
 /*
 ** nlsar.c: implementation of the NL-SAR filter
 **
-** This file is part of NL-SAR Toolbox version 0.6.
+** This file is part of NL-SAR Toolbox version 0.7.
 **
-** Copyright Charles-Alban Deledalle (2013)
+** Copyright Charles-Alban Deledalle (2015)
 ** Email charles-alban.deledalle@math.u-bordeaux1.fr
 **
 ** This software is a computer program whose purpose is to provide a
@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:46:54 2013 Charles-Alban Deledalle
-** Last update Tue Nov 12 10:20:01 2013 Charles-Alban Deledalle
+** Last update Wed Jul 22 14:28:02 2015 Charles-Alban Deledalle
 */
 
 #include <stdlib.h>
@@ -61,135 +61,35 @@
 #include "sarsim.h"
 #include "sarsimstats.h"
 #include "nlsar.h"
+#include "spirale.h"
 #include "phi.h"
-
-typedef int int2[2];
-
-#ifdef SPIRALESQUARE
-static void spirale(int hW, int2* shifts, int* lengths)
-{
-  int idx, k, x, y;
-
-  idx = 0;
-  for (k = 0; k <= hW; ++k)
-    {
-      lengths[k] = idx;
-      for (x = -k; x <= k; ++x)
-	{
-	  shifts[idx][0] = x;
-	  shifts[idx][1] = -k;
-	  idx = idx + 1;
-	}
-      for (y = (-k+1); y <= k; ++y)
-	{
-	  shifts[idx][0] = k;
-	  shifts[idx][1] = y;
-	  idx = idx + 1;
-	}
-      for (x = (k-1); x >= -k; --x)
-	{
-	  shifts[idx][0] = x;
-	  shifts[idx][1] = k;
-	  idx = idx + 1;
-	}
-      for (y = (k-1); y >= (-k+1); --y)
-	{
-	  shifts[idx][0] = -k;
-	  shifts[idx][1] = y;
-	  idx = idx + 1;
-	}
-      lengths[k] = idx - lengths[k];
-    }
-}
-#else
-# define PI (3.14159265358979311599796346854419)
-
-static void spirale(int hW, int2* shifts, int* lengths)
-{
-  float cx, cy;
-  int idx, k, s, x, y;
-  char* mask;
-
-  mask = calloc((2*hW+3)*(2*hW+3), sizeof(char));
-
-  idx = 0;
-  for (k = 0; k <= hW; ++k)
-    {
-      lengths[k] = idx;
-      if (k == 0)
-	{
-	  mask[(hW+2)*(2*hW+3)+(hW+2)] = 1;
-	  shifts[idx][0] = 0;
-	  shifts[idx][1] = 0;
-	  idx = idx + 1;
-	}
-      else
-	for (s = 0; s < 8*k; ++s)
-	  {
-	    cx = k * cosf(((float) s) / (8*k) * 2 * PI);
-	    cy = k * sinf(((float) s) / (8*k) * 2 * PI);
-	    x = roundf(cx);
-	    y = roundf(cy);
-	    if (!mask[(x+hW+2)*(2*hW+3)+(y+hW+2)] &&
-		(k-0.5)*(k-0.5) < x*x+y*y && x*x+y*y <= (k+0.5)*(k+0.5))
-	      {
-		mask[(x+hW+2)*(2*hW+3)+(y+hW+2)] = 1;
-		shifts[idx][0] = x;
-		shifts[idx][1] = y;
-		idx = idx + 1;
-	      }
-	    for (x = floorf(cx); x <= ceilf(cx); ++x)
-	      for (y = floorf(cy); y <= ceilf(cy); ++y)
-		{
-		  if (!mask[(x+hW+2)*(2*hW+3)+(y+hW+2)] &&
-		      (k-0.5)*(k-0.5) < x*x+y*y && x*x+y*y <= (k+0.5)*(k+0.5))
-		    {
-		      mask[(x+hW+2)*(2*hW+3)+(y+hW+2)] = 1;
-		      shifts[idx][0] = x;
-		      shifts[idx][1] = y;
-		      idx = idx + 1;
-		    }
-		}
-	  }
-      lengths[k] = idx - lengths[k];
-    }
-  free(mask);
-}
-#endif //!SPIRALESQUARE
 
 #define OFFSET(s, k, x, y)			((s)*(M*N*K)+(k)*(M*N)+(x)*N+(y))
 #define DIFF_OFFSET(s)				((s) * (Mext * Next))
 
 static sardata* nlsar_core(const sardata*		input,
-			   float       			L,
-			   int				hW,
-			   int				hP,
-			   int				hR,
-			   int				K,
-			   int				S,
-			   sarsimstats** const		stats,
-			   float			eta2,
+			   sardata*			output,
+			   const sarsimstats* const	stats,
 			   int				verbose,
-			   fltdata**       		outlook,
+			   fltdata*       		outlook,
+			   fltdata*       		outhW,
+			   fltdata*       		outhP,
+			   fltdata*       		outS,
 			   int*				gl_cpt,
 			   int				nb_windows)
 {
   sardata*	binput;
-  sardata*	output;
   sardata**	stack;
   sarsimdata**	inputsarsim;
-  fltdata*	look;
   int M = input->M;
   int N = input->N;
   int D = input->D;
   int Mext, Next;
   int offset;
-  int W, k, l;
+  int k, l;
   int i, j;
-  int cs;
+  int cs, r;
   int x, y, dx, dy, x_dx, y_dy;
-  int2* spirale_shifts;
-  int*  spirale_lengths;
   float d, w;
   float span;
   float* sum_w;
@@ -198,9 +98,29 @@ static sardata* nlsar_core(const sardata*		input,
   float* sum_wspan2;
   float* diff;
   float cmean, cvar, alpha, alpha_new, clook;
-  int percent, cpt;
-  int hPmin = 1;
+  int percent;
   int s;
+  float       			L;
+  int				hWmin;
+  int				hWmax;
+  int				Wmax;
+  int				hPmin;
+  int				hPmax;
+  int				hR;
+  int				K;
+  int				S;
+  float				eta2;
+
+  L = stats->L;
+  hWmin = stats->hWmin;
+  hWmax = stats->hWmax;
+  Wmax = stats->Wmax;
+  hPmin = stats->hPmin;
+  hPmax = stats->hPmax;
+  hR = stats->hR;
+  K = stats->K;
+  S = stats->S;
+  eta2 = stats->eta2;
 
   { // Allocations
     inputsarsim = malloc(S * sizeof(sarsimdata*));
@@ -235,22 +155,12 @@ static sardata* nlsar_core(const sardata*		input,
 	  sarerror_perror();
 	  return NULL;
 	}
-    output = sardata_calloc_size(M, N, D);
-    look = fltdata_calloc_size(M, N, 1);
 
-    Mext = M+2*hP+1;
-    Next = N+2*hP+1;
+    Mext = M+2*hPmax+1;
+    Next = N+2*hPmax+1;
     diff = malloc(S * Mext * Next * sizeof(float));
   }
-  { // Core
-    W = (2*hW+1)*(2*hW+1);
-    spirale_shifts = malloc(W * sizeof(int2));
-    spirale_lengths = malloc((hW+1) * sizeof(int));
-    spirale(hW, spirale_shifts, spirale_lengths);
-    W = 0;
-    for (cs = 0; cs < hW + 1; ++cs)
-      W += spirale_lengths[cs];
-
+  {
     // Central pixel
     w = 1;
     for (k = 0; k < K; ++k)
@@ -271,33 +181,44 @@ static sardata* nlsar_core(const sardata*		input,
 		  sum_wspan[offset * D + i] = w * span;
 		  sum_wspan2[offset * D + i] = w * span * span;
 		}
-	      FLTDATA_ACCESS(look, x, y, 0) = 1;
-	      for (i = 0; i < D; ++i)
-		for (j = 0; j < D; ++j)
-		  SARDATA_ACCESS(output, x, y, i, j) =
-		    w * SARDATA_ACCESS(input, x, y, i, j);
 	    }
+    for (x = 0; x < M; ++x)
+      for (y = 0; y < N; ++y)
+	{
+	  FLTDATA_ACCESS(outlook, x, y, 0) = 0;
+	  FLTDATA_ACCESS(outhW, x, y, 0) = 1;
+	  FLTDATA_ACCESS(outhP, x, y, 0) = hPmin;
+	  FLTDATA_ACCESS(outS, x, y, 0) = 0;
+	  for (i = 0; i < D; ++i)
+	    for (j = 0; j < D; ++j)
+	      SARDATA_ACCESS(output, x, y, i, j) =
+		w * SARDATA_ACCESS(input, x, y, i, j);
+	}
 
     // Other pixels
-    cpt = 0;
-    for (cs = 1; cs < hW+1; ++cs)
+    l = 0;
+    if (hR > 1)
+      r = 1;
+    else
+      r = 0;
+    for (cs = 1; cs <= hWmax; ++cs)
       {
-	for (l = 0; l < spirale_lengths[cs]; l=l+hR*hR)
+	for (; l < stats->spirale_lengths[cs] && l < Wmax - 1; l=l+hR*hR+r)
 	  {
+	    r *= -1;
 #pragma omp atomic
 	    (*gl_cpt)++;
-	    ++cpt;
-	    dx = spirale_shifts[cpt][0];
-	    dy = spirale_shifts[cpt][1];
+	    dx = stats->spirale_shifts[l+1][0];
+	    dy = stats->spirale_shifts[l+1][1];
 	    // Compute difference
 	    for (s = 0; s < S; ++s)
 	      {
-		for (x = -hP-1; x < M+hP; ++x)
-		  for (y = -hP-1; y < N+hP; ++y)
+		for (x = -hPmax-1; x < M+hPmax; ++x)
+		  for (y = -hPmax-1; y < N+hPmax; ++y)
 		    {
 		      x_dx = MOD(x + dx, M);
 		      y_dy = MOD(y + dy, N);
-		      diff[DIFF_OFFSET(s) + (x+1+hP) * Next + (y+1+hP)] =
+		      diff[DIFF_OFFSET(s) + (x+1+hPmax) * Next + (y+1+hPmax)] =
 			sarsim_glrwishart.lsarsim(D, L,
 						  SARSIMDATA_ACCESS(inputsarsim[s], MOD(x, M), MOD(y, N)),
 						  SARSIMDATA_ACCESS(inputsarsim[s], x_dx, y_dy));
@@ -325,12 +246,12 @@ static sardata* nlsar_core(const sardata*		input,
 
 			// Extract weights for current patch size
 			d =
-			  + diff[DIFF_OFFSET(s) + (x+1+hP+k*hR+hPmin)   * Next + (y+1+hP+k*hR+hPmin)]
-			  - diff[DIFF_OFFSET(s) + (x+1+hP+k*hR+hPmin)   * Next + (y+1+hP-k*hR-hPmin-1)]
-			  - diff[DIFF_OFFSET(s) + (x+1+hP-k*hR-hPmin-1) * Next + (y+1+hP+k*hR+hPmin)]
-			  + diff[DIFF_OFFSET(s) + (x+1+hP-k*hR-hPmin-1) * Next + (y+1+hP-k*hR-hPmin-1)];
+			  + diff[DIFF_OFFSET(s) + (x+1+hPmax+k*hR+hPmin)   * Next + (y+1+hPmax+k*hR+hPmin)]
+			  - diff[DIFF_OFFSET(s) + (x+1+hPmax+k*hR+hPmin)   * Next + (y+1+hPmax-k*hR-hPmin-1)]
+			  - diff[DIFF_OFFSET(s) + (x+1+hPmax-k*hR-hPmin-1) * Next + (y+1+hPmax+k*hR+hPmin)]
+			  + diff[DIFF_OFFSET(s) + (x+1+hPmax-k*hR-hPmin-1) * Next + (y+1+hPmax-k*hR-hPmin-1)];
 			d /= (2*(k*hR+hPmin)+1) * (2*(k*hR+hPmin)+1);
-			w = phi(d, stats[s*K+k]);
+			w = phi(d, SARSIMSTATS_ACCESS(stats, s, k, l));
 
 			// Accumulation
 			offset = OFFSET(s, k, x, y);
@@ -351,61 +272,57 @@ static sardata* nlsar_core(const sardata*		input,
 	    if (verbose)
 #pragma omp critical
 	      {
-		percent = (100 * *gl_cpt * hR * hR / W) / nb_windows;
-		if (percent != (100 * (*gl_cpt-1) * hR * hR / W) / nb_windows)
+		percent = (100 * *gl_cpt * hR * hR / Wmax) / nb_windows;
+		if (percent != (100 * (*gl_cpt-1) * hR * hR / Wmax) / nb_windows)
 		  sarwaitbar_update(percent);
 	      }
 	  }
 	// Aggregations
-	for (s = 0; s < S; ++s)
-	  for (k = 0; k < K; ++k)
-	    for (x = 0; x < M; ++x)
-	      for (y = 0; y < N; ++y)
-		{
-		  offset = OFFSET(s, k, x, y);
-		  // Statistics
-		  alpha = 0;
-		  for (i = 0; i < D; ++i)
-		    {
-		      cmean = sum_wspan[offset * D + i] / sum_w[offset];
-		      cvar = sum_wspan2[offset * D + i] / sum_w[offset] - cmean * cmean;
+	if (cs >= hWmin)
+	  for (s = 0; s < S; ++s)
+	    for (k = 0; k < K; ++k)
+	      for (x = 0; x < M; ++x)
+		for (y = 0; y < N; ++y)
+		  {
+		    offset = OFFSET(s, k, x, y);
+		    // Statistics
+		    alpha = 0;
+		    for (i = 0; i < D; ++i)
+		      {
+			cmean = sum_wspan[offset * D + i] / sum_w[offset];
+			cvar = sum_wspan2[offset * D + i] / sum_w[offset] - cmean * cmean;
 
-		      //alpha_new = fabsf(cvar - cmean * cmean * eta2) / (1+eta2);
-		      //alpha_new = alpha_new / cvar;
-		      alpha_new = fabsf(cvar - cmean * cmean * eta2);
-		      alpha_new = alpha_new / (alpha_new + cmean * cmean * eta2);
+			alpha_new = fabsf(cvar - cmean * cmean * eta2);
+			alpha_new = alpha_new / (alpha_new + cmean * cmean * eta2);
 
-		      if (alpha_new > alpha)
-			alpha = alpha_new;
-		    }
+			if (alpha_new > alpha)
+			  alpha = alpha_new;
+		      }
 
-		  // LLMMSE update
-		  clook = 1. /
-		    ((1 - alpha) * (1 - alpha) * (sum_w2[offset]-1) / (sum_w[offset] * sum_w[offset]) +
-		     ((1 - alpha) / sum_w[offset] + alpha) * ((1 - alpha) / sum_w[offset] + alpha));
-		  // Keep if equivalent number of look has increased
-		  if (FLTDATA_ACCESS(look, x, y, 0) < clook)
-		    {
-		      FLTDATA_ACCESS(look, x, y, 0) = clook;
-		      for (i = 0; i < D; ++i)
-			for (j = 0; j < D; ++j)
-			  SARDATA_ACCESS(output, x, y, i, j) =
-			    (1-alpha) * SARDATA_ACCESS(stack[s*K+k], x, y, i, j) / sum_w[offset] +
-			    alpha * SARDATA_ACCESS(input, x, y, i, j);
-		    }
-		}
+		    // LLMMSE update
+		    clook = 1. /
+		      ((1 - alpha) * (1 - alpha) * (sum_w2[offset]-1) / (sum_w[offset] * sum_w[offset]) +
+		       ((1 - alpha) / sum_w[offset] + alpha) * ((1 - alpha) / sum_w[offset] + alpha));
+		    // Keep if equivalent number of look has increased
+		    if (FLTDATA_ACCESS(outlook, x, y, 0) < clook)
+		      {
+			FLTDATA_ACCESS(outlook, x, y, 0) = clook;
+			FLTDATA_ACCESS(outhW,   x, y, 0) = cs;
+			FLTDATA_ACCESS(outhP,   x, y, 0) = k*hR+hPmin;
+			FLTDATA_ACCESS(outS,    x, y, 0) = s;
+			for (i = 0; i < D; ++i)
+			  for (j = 0; j < D; ++j)
+			    SARDATA_ACCESS(output, x, y, i, j) =
+			      (1-alpha) * SARDATA_ACCESS(stack[s*K+k], x, y, i, j) / sum_w[offset] +
+			      alpha * SARDATA_ACCESS(input, x, y, i, j);
+		      }
+		  }
       }
     free(diff);
-    free(spirale_shifts);
-    free(spirale_lengths);
   }
   for (k = 0; k < S*K; ++k)
     sardata_free(stack[k]);
   free(stack);
-  if (outlook)
-    *outlook = look;
-  else
-    fltdata_free(look);
   free(sum_w);
   free(sum_w2);
   free(sum_wspan);
@@ -443,19 +360,19 @@ static sardata* suppress_zero(sardata* data)
 
 static sardata* nlsar(const sardata*		input,
 		      sardata*			output,
-		      float			L,
-		      int			hW,
-		      int			hP,
-		      const sardata*		nse,
+		      const sarsimstats* const	stats,
 		      int			verbose,
-		      fltdata**       		outlook)
+		      fltdata*       		outlook,
+		      fltdata*       		outhW,
+		      fltdata*       		outhP,
+		      fltdata*       		outS)
 {
   int M = input->M;
   int N = input->N;
   int D = input->D;
   int TN = M;
   int TM = N;
-  int ext = hP+hW+3;
+  int ext = stats->hPmax+stats->hWmax+3;
   int x, y;
   int w, h;
   int x_ext, y_ext;
@@ -463,17 +380,18 @@ static sardata* nlsar(const sardata*		input,
   int dx, dy;
   int k, l, m;
   int i, j;
-  sardata* bnse;
-  fltdata* look;
   sardata* input_tmp;
   sardata* output_tmp = NULL;
-  fltdata* look_tmp = NULL;
-  sarsimstats** stats;
-  int is_corr;
-  float span, eta2, corr, sum_span, sum_span2;
-  int hR, K, hPmin = 1;
-  int S, s;
+  fltdata* outlook_tmp = NULL;
+  fltdata* outhW_tmp = NULL;
+  fltdata* outhP_tmp = NULL;
+  fltdata* outS_tmp = NULL;
   int gl_cpt = 0;
+  int alloc_outlook = outlook != NULL;
+  int alloc_outhW   = outhW   != NULL;
+  int alloc_outhP   = outhP   != NULL;
+  int alloc_outS    = outS    != NULL;
+
   while (TM * TN * D > 1024*1024)
     {
       if (TM > TN)
@@ -492,92 +410,21 @@ static sardata* nlsar(const sardata*		input,
   TM = MAX(TM, 32);
   TN = MAX(TN, 32);
 
-  { // Noise analysis
-    if (verbose)
-      sarprintf("Noise analysis\n");
-    sum_span = 0;
-    sum_span2 = 0;
-    for (x = 0; x < nse->M; ++x)
-      for (y = 0; y < nse->N; ++y)
-	{
-	  span = SARDATA_ACCESS(nse, x, y, 0, 0);
-	  sum_span += span;
-	  sum_span2 += span * span;
-	}
-    sum_span /= nse->M * nse->N;
-    sum_span2 /= nse->M * nse->N;
-    eta2 = sum_span2 - sum_span * sum_span;
-    sum_span2 = 0;
-    for (x = 0; x < nse->M-1; ++x)
-      for (y = 0; y < nse->N; ++y)
-	sum_span2 +=
-	  SARDATA_ACCESS(nse, x, y, 0, 0) *
-	  SARDATA_ACCESS(nse, x+1, y, 0, 0);
-    sum_span2 /= nse->M * nse->N;
-    corr = fabsf(sum_span2 - sum_span * sum_span) / eta2;
-    eta2 = eta2 / sum_span / sum_span;
-    if (verbose)
-      sarprintf("\teta2=%.2f [theoretical=%.2f] corr=%.2f\n", eta2, 1./L, corr);
-    is_corr = corr > 0.25;
-  }
-  if (is_corr)
-    {
-      hR = 2;
-      S = 3;
-      hW *= 2;
-      hP *= 2;
-    }
-  else
-    {
-      hR = 1;
-      S = 3;
-    }
-  if (verbose)
-    sarprintf("\t=> #scales=%d step=%d\n", S, hR);
-  if (fabsf(eta2 * L - 1) > 0.1)
-    sarprintf_warning("Empirical eta2 deviates more than 10%% w.r.t theoretical value.\n"
-		      "\tIs the theoretical number of look correct?\n"
-		      "\tDoes the image of noise contain only noise? No structures?\n"
-		      "\tIs the image of noise big enough?");
-  K = (hP-hPmin+1)/hR;
-  stats = malloc(S * K * sizeof(sarsimstats**));
-
-  { // Compute statistics of SARSIM
-    if (verbose)
-      sarprintf("Compute similarity statistics\n");
-    bnse = sardata_dup(nse);
-    for (s = 0; s < S; ++s)
-      {
-	if (s)
-	  bnse = sargausscar(nse, bnse, s);
-#pragma omp parallel default(shared) private(k)
-	{
-# pragma omp for schedule(dynamic) nowait
-	  for (k = 0; k < K; ++k)
-	    stats[s*K+k] = sarsimstats_create(bnse, &sarsim_glrwishart, NULL, L,
-					      k*hR+hPmin, 0, 1, 1024);
-	}
-	if (verbose)
-	  for (k = 0; k < K; k += MAX(1, K-1))
-	    sarprintf("\ts=%d hP=%2d mean=%f std=%f\n",
-		      s+1, k*hR+hPmin,
-		      stats[s*K+k]->mean,
-		      stats[s*K+k]->std);
-      }
-    sardata_free(bnse);
-  }
   if (verbose)
 #ifdef OMP
     sarprintf("Computation (#proc=%d, #windows=%d)\n", nb_procs, ((M-1)/TM+1)*((N-1)/TN+1));
 #else
   sarprintf("Computation (#proc=%d, #windows=%d)\n", 1, ((M-1)/TM+1)*((N-1)/TN+1));
 #endif
-  look = fltdata_calloc_size(M, N, 1);
-  output = sardata_realloc_size(output, M, N, D);
+  output  = sardata_realloc_size(output,  M, N, D);
+  outlook = fltdata_realloc_size(outlook, M, N, 1);
+  outhW   = fltdata_realloc_size(outhW,   M, N, 1);
+  outhP   = fltdata_realloc_size(outhP,   M, N, 1);
+  outS    = fltdata_realloc_size(outS,    M, N, 1);
 
   if (verbose)
     sarwaitbar_open();
-#pragma omp parallel default(shared) private(k,l,m,x,y,w,h,x_ext,y_ext,w_ext,h_ext,dx,dy,i,j,input_tmp,output_tmp,look_tmp)
+#pragma omp parallel default(shared) private(k,l,m,x,y,w,h,x_ext,y_ext,w_ext,h_ext,dx,dy,i,j,input_tmp,output_tmp,outlook_tmp,outhW_tmp,outhP_tmp,outS_tmp)
   {
 # pragma omp for schedule(dynamic) nowait
     for (m = 0; m < ((M-1)/TM+1) * ((N-1)/TN+1); ++m)
@@ -593,19 +440,31 @@ static sardata* nlsar(const sardata*		input,
 	y_ext = MAX(0, y - ext);
 	w_ext = MIN(x + w + ext, M) - x_ext;
 	h_ext = MIN(y + h + ext, N) - y_ext;
-	input_tmp = sardata_calloc_size(TM + 2 * ext, TN + 2 * ext, D);
-	input_tmp = sardata_extract(input, input_tmp,
-				    x_ext, y_ext,
-				    w_ext, h_ext, 1);
-	input_tmp = suppress_zero(input_tmp);
-	look_tmp = NULL;
-	output_tmp = nlsar_core(input_tmp, L, hW, hP, hR, K, S, stats, eta2, verbose, &look_tmp,
+	input_tmp  = sardata_calloc_size(TM + 2 * ext, TN + 2 * ext, D);
+	input_tmp  = sardata_extract(input, input_tmp,
+				     x_ext, y_ext,
+				     w_ext, h_ext, 1);
+	input_tmp   = suppress_zero(input_tmp);
+	output_tmp  = sardata_calloc_size(TM + 2 * ext, TN + 2 * ext, D);
+	outlook_tmp = fltdata_calloc_size(TM + 2 * ext, TN + 2 * ext, 1);
+	outhW_tmp   = fltdata_calloc_size(TM + 2 * ext, TN + 2 * ext, 1);
+	outhP_tmp   = fltdata_calloc_size(TM + 2 * ext, TN + 2 * ext, 1);
+	outS_tmp    = fltdata_calloc_size(TM + 2 * ext, TN + 2 * ext, 1);
+	output_tmp = nlsar_core(input_tmp, output_tmp,
+				stats, verbose,
+				outlook_tmp, outhW_tmp, outhP_tmp, outS_tmp,
 				&gl_cpt, ((M-1)/TM+1)*((N-1)/TN+1));
 	for (dx = 0; dx < w; ++dx)
 	  for (dy = 0; dy < h; ++dy)
 	    {
-	      FLTDATA_ACCESS(look, x + dx, y + dy, 0) =
-		FLTDATA_ACCESS(look_tmp, x - x_ext + dx, y - y_ext + dy, 0);
+	      FLTDATA_ACCESS(outlook, x + dx, y + dy, 0) =
+		FLTDATA_ACCESS(outlook_tmp, x - x_ext + dx, y - y_ext + dy, 0);
+	      FLTDATA_ACCESS(outhW, x + dx, y + dy, 0) =
+		FLTDATA_ACCESS(outhW_tmp, x - x_ext + dx, y - y_ext + dy, 0);
+	      FLTDATA_ACCESS(outhP, x + dx, y + dy, 0) =
+		FLTDATA_ACCESS(outhP_tmp, x - x_ext + dx, y - y_ext + dy, 0);
+	      FLTDATA_ACCESS(outS, x + dx, y + dy, 0) =
+		FLTDATA_ACCESS(outS_tmp, x - x_ext + dx, y - y_ext + dy, 0);
 	      for (i = 0; i < D; ++i)
 		for (j = 0; j < D; ++j)
 		  SARDATA_ACCESS(output, x + dx, y + dy, i, j) =
@@ -613,32 +472,36 @@ static sardata* nlsar(const sardata*		input,
 	    }
 	sardata_free(input_tmp);
 	sardata_free(output_tmp);
-	fltdata_free(look_tmp);
+	fltdata_free(outlook_tmp);
+	fltdata_free(outhW_tmp);
+	fltdata_free(outhP_tmp);
+	fltdata_free(outS_tmp);
       }
   }
+  if (!alloc_outlook)
+    fltdata_free(outlook);
+  if (!alloc_outhW)
+    fltdata_free(outhW);
+  if (!alloc_outhP)
+    fltdata_free(outhP);
+  if (!alloc_outS)
+    fltdata_free(outS);
   if (verbose)
     sarwaitbar_close();
-  for (k = 0; k < S*K; ++k)
-    sarsimstats_free(stats[k]);
-  free(stats);
-  if (outlook)
-    *outlook = look;
-  else
-    fltdata_free(look);
   return output;
 }
 
-sardata* sarnlsar(const sardata* input,
-		  sardata* output,
-		  float L,
-		  int n_args,
+sardata* sarnlsar(const sardata*		input,
+		  sardata*			output,
+		  const sarsimstats* const	stats,
+		  int				n_args,
 		  ...)
 {
-  int hW = 12;
-  int hP = 5;
   int verbose = 1;
-  sardata* noise = NULL;
-  fltdata** look = NULL;
+  fltdata* outlook  = NULL;
+  fltdata* outhW    = NULL;
+  fltdata* outhP    = NULL;
+  fltdata* outS     = NULL;
   int i;
   va_list ap;
 
@@ -650,48 +513,26 @@ sardata* sarnlsar(const sardata* input,
 	  verbose = va_arg(ap, int);
 	  break;
 	case 1:
-	  hW = va_arg(ap, int);
+	  outlook = va_arg(ap, fltdata*);
 	  break;
 	case 2:
-	  hP = va_arg(ap, int);
+	  outhW = va_arg(ap, fltdata*);
 	  break;
 	case 3:
-	  noise = va_arg(ap, sardata*);
+	  outhP = va_arg(ap, fltdata*);
 	  break;
 	case 4:
-	  look = va_arg(ap, fltdata**);
+	  outS = va_arg(ap, fltdata*);
 	  break;
 	default:
 	  sarerror_msg("Too many arguments");
 	  return NULL;
-    }
+      }
   va_end(ap);
-  if (!noise)
-    {
-      if (L != (int) L)
-	{
-	  sarerror_msg("Cannot generate iid %2f non integer looks Wishart image", L);
-	  return NULL;
-	}
-      srand(0); // Enter in deterministic mode
-      if (!(noise = wishartrnd(256, 256, input->D, (int) L, 0.95)))
-	{
-	  sarerror_msg_msg("Cannot generate iid %d looks Wishart image", (int) L);
-	  return NULL;
-	}
-      srand(time(NULL)); // Back to stochasitic mode
-      output = nlsar(input, output,
-		     L, hW, hP, noise,
-		     verbose, look);
-      sardata_free(noise);
-    }
-  else
-    {
-      noise = suppress_zero(noise);
-      output = nlsar(input, output,
-		     L, hW, hP, noise,
-		     verbose, look);
-    }
+
+  output = nlsar(input, output, stats,
+		 verbose,
+		 outlook, outhW, outhP, outS);
   if (!output)
     {
       sarerror_msg_msg("Cannot filter the image");

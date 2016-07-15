@@ -1,9 +1,9 @@
 %%
 %% example_matlab.m: Example of a MATLAB program using NL-SAR Toolbox
 %%
-%% This file is part of NL-SAR Toolbox version 0.6.
+%% This file is part of NL-SAR Toolbox version 0.7.
 %%
-%% Copyright Charles-Alban Deledalle (2013)
+%% Copyright Charles-Alban Deledalle (2015)
 %% Email charles-alban.deledalle@math.u-bordeaux1.fr
 %%
 %% This software is a computer program whose purpose is to provide a
@@ -37,13 +37,15 @@
 %%
 %%
 %% Started on  Fri Aug 23 18:14:48 2013 Charles-Alban Deledalle
-%% Last update Sat Aug 24 13:32:38 2013 Charles-Alban Deledalle
+%% Last update Mon Jul 20 17:39:29 2015 Charles-Alban Deledalle
 %%
 
 close all;
 clear all;
 
 try
+  L = 3; % input numer of looks
+
   [M, N, D] = sarinfo('example.rat')
 
   sarimage = sarread('example.rat');
@@ -51,24 +53,41 @@ try
   sarimage_box   = sarboxcar(sarimage);
   sarimage_disk  = sardiskcar(sarimage);
   sarimage_gauss = sargausscar(sarimage);
-  [sarimage_nl, eqlook_nl] = sarnlsar(sarimage, 3);
+
+  sarnoise = sarread('noise.rat');
+  stats = sarnlstats(sarnoise, L);
+  [sarimage_nl, eqlook_nl] = sarnlsar(sarimage, stats);
+  weights = sargetweights(sarimage, stats, 127, 197, ...
+                          12, 1, 0);
+  sarnlstats_free(stats);
 
   figure;
-  subplot(2, 3, 1);
+  subplot(2, 4, 1);
   sarshow(sarimage);
-  subplot(2, 3, 2);
+  title('Noisy image');
+  subplot(2, 4, 2);
   sarshow(sarimage_nl);
-  subplot(2, 3, 3);
+  title('NL-SAR');
+  subplot(2, 4, 3);
   imshow(eqlook_nl'); colormap(gray); axis image;
   caxis([0, 100]);
   axis off;
-  subplot(2, 3, 4);
+  title('ENL');
+  subplot(2, 4, 6);
   sarshow(sarimage_box);
-  subplot(2, 3, 5);
+  title('Box car');
+  subplot(2, 4, 7);
   sarshow(sarimage_disk);
-  subplot(2, 3, 6);
+  title('Disk car');
+  subplot(2, 4, 8);
   sarshow(sarimage_gauss);
+  title('Gauss car');
   linkaxes;
+  subplot(2, 4, 4);
+  imshow(weights'); colormap(gray); axis image;
+  caxis([0, 1]);
+  axis off
+  title('Weights map');
 
 catch error
   disp(error.message);

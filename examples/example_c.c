@@ -1,9 +1,9 @@
 /*
 ** example_c.c: Example of a C program using NL-SAR Toolbox
 **
-** This file is part of NL-SAR Toolbox version 0.6.
+** This file is part of NL-SAR Toolbox version 0.7.
 **
-** Copyright Charles-Alban Deledalle (2013)
+** Copyright Charles-Alban Deledalle (2015)
 ** Email charles-alban.deledalle@math.u-bordeaux1.fr
 **
 ** This software is a computer program whose purpose is to provide a
@@ -43,7 +43,6 @@
 #include <nlsartoolbox.h>
 #include <stdlib.h>
 #include <stdio.h>
-#include <nlsartoolbox.h>
 
 int (*sarprintf)(const char* format, ...) = &sarprintf_std;
 int (*sarprintf_ret)(const char* format, ...) = &sarprintf_std_ret;
@@ -61,13 +60,14 @@ int main()
   sardata* sarimage_disk = sardata_alloc();
   sardata* sarimage_gauss = sardata_alloc();
   sardata* sarimage_nl = sardata_alloc();
+  sardata* sarnoise = sardata_alloc();
+  void* stats_nl = NULL;
+  float L = 3;
 
   if (!(sarimage = sarread_header("example.rat", sarimage)))
     {
       sarerror_msg_msg("Cannot open file %s", "example.rat");
       sarprintf_error("%s\n", sarerror);
-      sarprintf_error("Please run from command line:\n");
-      sarprintf_error("       sarmire example.rat 256 256 3 3\n");
       return EXIT_FAILURE;
     }
   printf("M=%d N=%d D=%d &data=%p\n", sarimage->M, sarimage->N, sarimage->D, sarimage->array);
@@ -83,7 +83,16 @@ int main()
   sarimage_box = sarboxcar(sarimage, sarimage_box, 1);
   sarimage_disk = sardiskcar(sarimage, sarimage_disk, 1);
   sarimage_gauss = sargausscar(sarimage, sarimage_gauss, 1);
-  sarimage_nl = sarnlsar(sarimage, sarimage_nl, 3, 0);
+
+  if (!(sarnoise = sarread("noise.rat", sarnoise)))
+    {
+      sarerror_msg_msg("Cannot open file %s", "noise.rat");
+      sarprintf_error("%s\n", sarerror);
+      return EXIT_FAILURE;
+    }
+
+  stats_nl = sarnlstats(sarnoise, L, 0);
+  sarimage_nl = sarnlsar(sarimage, sarimage_nl, stats_nl, 0);
 
   sarwrite(sarimage_box,   "example_box.rat");
   sarwrite(sarimage_disk,  "example_disk.rat");

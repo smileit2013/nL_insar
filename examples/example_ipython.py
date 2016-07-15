@@ -1,9 +1,9 @@
 ##
 ## example_ipython.py: Example of a iPython program using NL-SAR Toolbox
 ##
-## This file is part of NL-SAR Toolbox version 0.6.
+## This file is part of NL-SAR Toolbox version 0.7.
 ##
-## Copyright Charles-Alban Deledalle (2013)
+## Copyright Charles-Alban Deledalle (2015)
 ## Email charles-alban.deledalle@math.u-bordeaux1.fr
 ##
 ## This software is a computer program whose purpose is to provide a
@@ -46,36 +46,40 @@ import matplotlib.pyplot as plt
 plt.close("all")
 
 try:
-	M, N, D = nlsartb.sarinfo('example.rat')
-	print(M, N, D)
+    L = 3 # input number of looks
 
-	sarimage = nlsartb.sarread('example.rat')
+    M, N, D = nlsartb.sarinfo('example.rat')
+    print(M, N, D)
 
-	sarimage_box   = nlsartb.sarboxcar(sarimage)
-	sarimage_disk  = nlsartb.sardiskcar(sarimage)
-	sarimage_gauss = nlsartb.sargausscar(sarimage)
-	sarimage_nl, eqlook_nl = nlsartb.sarnlsar(sarimage, 3)
+    sarimage = nlsartb.sarread('example.rat')
 
-	plt.figure
-	ax = plt.subplot(2, 3, 1)
-	nlsartb.sarshow(sarimage)
-	plt.subplot(2, 3, 2, sharex=ax, sharey=ax)
-	nlsartb.sarshow(sarimage_nl)
-	plt.subplot(2, 3, 3, sharex=ax, sharey=ax)
-	plt.imshow(eqlook_nl, interpolation='nearest', cmap=plt.get_cmap('gray'))
-	plt.clim((0, 100))
-	plt.axis('off')
-	plt.subplot(2, 3, 4, sharex=ax, sharey=ax)
-	nlsartb.sarshow(sarimage_box)
-	plt.subplot(2, 3, 5, sharex=ax, sharey=ax)
-	nlsartb.sarshow(sarimage_disk)
-	plt.subplot(2, 3, 6, sharex=ax, sharey=ax)
-	nlsartb.sarshow(sarimage_gauss)
+    sarimage_box   = nlsartb.sarboxcar(sarimage)
+    sarimage_disk  = nlsartb.sardiskcar(sarimage)
+    sarimage_gauss = nlsartb.sargausscar(sarimage)
 
-	raw_input("Press a key to continue")
+    sarnoise = nlsartb.sarread('noise.rat')
+    stats = nlsartb.sarnlstats(sarnoise, L)
+    sarimage_nl, eqlook_nl = nlsartb.sarnlsar(sarimage, stats)
+    nlsartb.sarnlstats_free(stats)
+
+    plt.figure
+    ax = plt.subplot(2, 3, 1)
+    nlsartb.sarshow(sarimage)
+    plt.subplot(2, 3, 2, sharex=ax, sharey=ax)
+    nlsartb.sarshow(sarimage_nl)
+    plt.subplot(2, 3, 3, sharex=ax, sharey=ax)
+    plt.imshow(eqlook_nl, interpolation='nearest', cmap=plt.get_cmap('gray'))
+    plt.clim((0, 100))
+    plt.axis('off')
+    plt.subplot(2, 3, 4, sharex=ax, sharey=ax)
+    nlsartb.sarshow(sarimage_box)
+    plt.subplot(2, 3, 5, sharex=ax, sharey=ax)
+    nlsartb.sarshow(sarimage_disk)
+    plt.subplot(2, 3, 6, sharex=ax, sharey=ax)
+    nlsartb.sarshow(sarimage_gauss)
+
+    raw_input("Press a key to continue")
 
 except IOError as e:
-	print(e)
-	print("Please run from command line:\n\tsarmire example.rat 256 256 3 3")
-
-
+    print(e)
+    print("Please run from command line:\n\tsarmire example.rat 256 256 3 3")

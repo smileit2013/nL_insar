@@ -1,9 +1,9 @@
 /*
 ** sarprintf.h: declarations of wrappers for output printing
 **
-** This file is part of NL-SAR Toolbox version 0.6.
+** This file is part of NL-SAR Toolbox version 0.7.
 **
-** Copyright Charles-Alban Deledalle (2013)
+** Copyright Charles-Alban Deledalle (2015)
 ** Email charles-alban.deledalle@math.u-bordeaux1.fr
 **
 ** This software is a computer program whose purpose is to provide a
@@ -57,9 +57,9 @@ int sarvprintf_std_warning(const char* format, va_list);
 int sarvprintf_std_error(const char* format, va_list);
 
 // Functions for output printing on standard input/ouput
-int sarprintf(const char* format, ...);
-int sarprintf_ret(const char* format, ...);
-int sarprintf_warning(const char* format, ...);
-int sarprintf_error(const char* format, ...);
+extern int (*sarprintf)(const char* format, ...);
+extern int (*sarprintf_ret)(const char* format, ...);
+extern int (*sarprintf_warning)(const char* format, ...);
+extern int (*sarprintf_error)(const char* format, ...);
 
 #endif //SARPRINTF_H_

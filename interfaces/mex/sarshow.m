@@ -1,11 +1,11 @@
-function sarshow(sarin, alpha)
+function sarshow(sarin, alpha, gamma)
 %SARSHOW        Display a SARDATA with an RGB rendering
 %%
 %% sarshow.m: Display a SARDATA with an RGB rendering
 %%
-%% This file is part of NL-SAR Toolbox version 0.6.
+%% This file is part of NL-SAR Toolbox version 0.7.
 %%
-%% Copyright Charles-Alban Deledalle (2013)
+%% Copyright Charles-Alban Deledalle (2015)
 %% Email charles-alban.deledalle@math.u-bordeaux1.fr
 %%
 %% This software is a computer program whose purpose is to provide a
@@ -42,8 +42,11 @@ function sarshow(sarin, alpha)
 %% Last update Wed Jul 24 16:01:00 2013 Charles-Alban Deledalle
 
   if nargin < 2
-    alpha = 3;
+      alpha = 3;
   end
-  image(sar2rgb(sarin, double(alpha)));
+  if nargin < 3
+      gamma = 0.7;
+  end
+  image(sar2rgb(sarin, double(alpha), double(gamma)));
   axis image
   axis off

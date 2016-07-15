@@ -1,9 +1,9 @@
 #!/bin/sh
 ## configure: configuration script of the NL-SAR Toolbox
 ##
-## This file is part of NL-SAR Toolbox version 0.6.
+## This file is part of NL-SAR Toolbox version 0.7.
 ##
-## Copyright Charles-Alban Deledalle (2013)
+## Copyright Charles-Alban Deledalle (2015)
 ## Email charles-alban.deledalle@math.u-bordeaux1.fr
 ##
 ## This software is a computer program whose purpose is to provide a
@@ -37,7 +37,7 @@
 ##
 ##
 ## Started on  Wed Jul 24 14:53:54 2013 Charles-Alban Deledalle
-## Last update Tue Apr  8 17:54:37 2014 Charles-Alban Deledalle
+## Last update Mon Jul 20 17:11:49 2015 Charles-Alban Deledalle
 ##
 
 # does the same as "readlink -f" which is not
@@ -118,6 +118,7 @@ DOGSL=0
 DOOMP=1
 DOMEX=1
 DOPYTHON=1
+DOPYTHON3=1
 DOIDL=1
 DOPOLSARPRO=0
 while [ $# -gt 0 ] ; do
@@ -139,6 +140,9 @@ while [ $# -gt 0 ] ; do
 	    ;;
 	--disable-python)
             DOPYTHON=0
+	    ;;
+	--disable-python3)
+            DOPYTHON3=0
 	    ;;
 	--disable-idl)
             DOIDL=0
@@ -168,6 +172,15 @@ while [ $# -gt 0 ] ; do
 	--prefix-python=*)
                 PREFIX_PYTHON=`echo $1 | cut -f 2 -d'='`
 		;;
+	--python-packages=*)
+                PYTHON_PACKAGES=`echo $1 | cut -f 2 -d'='`
+		;;
+	--prefix-python3=*)
+                PREFIX_PYTHON3=`echo $1 | cut -f 2 -d'='`
+		;;
+	--python3-packages=*)
+                PYTHON3_PACKAGES=`echo $1 | cut -f 2 -d'='`
+		;;
 	--prefix-idl=*)
                 PREFIX_IDL=`echo $1 | cut -f 2 -d'='`
 		;;
@@ -190,8 +203,11 @@ while [ $# -gt 0 ] ; do
 		echo "  --prefix=DIRECTORY		Specify installation path (default /usr/)"
 		echo "  --prefix-matlab=DIRECTORY	Specify Matlab installation path"
 		echo "  --prefix-python=DIRECTORY	Specify Python installation path"
+		echo "  --prefix-python3=DIRECTORY	Specify Python3 installation path"
 		echo "  --prefix-idl=DIRECTORY	Specify IDL installation path"
 		echo "  --prefix-polsarpro=DIRECTORY	Specify PolSARpro installation path"
+		echo "  --python-packages=DIRECTORY	Specify Python package path"
+		echo "  --python3-packages=DIRECTORY	Specify Python3 package path"
 		echo "  --help			Show this message"
 		return
 		;;
@@ -240,11 +256,19 @@ if ! is64bits ; then
 else
     printf '64 bits\n'
     printf 'Looking for specific library directories for 64 bits '
+    found=0
     if [ -d '/usr/lib64/' ]; then
 	LD_LIBRARY_PATH="/usr/lib64/:$LD_LIBRARY_PATH"
-	printf '[ok]\n'
+	found=1
+    fi
+    if [ -d '/usr/lib/x86_64-linux-gnu/' ]; then
+	LD_LIBRARY_PATH="/usr/lib/x86_64-linux-gnu/:$LD_LIBRARY_PATH"
+	found=1
+    fi
+    if [ "$found" = "1" ] ; then
+	printf '[found]\n'
     else
-	printf '[ko]\n'
+	printf '[not found]\n'
     fi
 fi
 
@@ -327,6 +351,72 @@ else
     exit 2
 fi
 
+printf 'Checking for python '
+if [ "$DOPYTHON" = "1" ] ; then
+    PYTHON_PATH=`searchbin python`
+    if [ "$?" = "0" ] ; then
+	if [ "$PREFIX_PYTHON" = "" ] ; then
+	    PREFIX_PYTHON=`PYTHONPATH=$PYTHON_PACKAGES python -c "import site ; print(site.getsitepackages()[-1])"`
+	fi
+	printf '[ok]\n'
+	printf 'Checking for python-config '
+	if ! searchbin python-config > /dev/null ; then
+	    DOPYTHON=0
+	    printf '[ko]\n'
+	else
+	    printf '[ok]\n'
+	    printf 'Checking for python-numpy '
+	    NUMPY_INCLUDE=`PYTHONPATH=$PYTHON_PACKAGES python -c "import numpy ; print(numpy.get_include())" 2> /dev/null`
+	    if [ "$?" = "1" ] ; then
+		DOPYTHON=0
+		printf '[ko]\n'
+	    else
+		DOPYTHON=1
+		CFLAGS_PYTHON="`python-config --includes` -I$NUMPY_INCLUDE $CFLAGS_PYTHON"
+		printf '[ok]\n'
+	    fi
+	fi
+    else
+	DOPYTHON=0
+	printf '[ko]\n'
+    fi
+else
+    printf '[disable]\n'
+fi
+
+printf 'Checking for python3 '
+if [ "$DOPYTHON3" = "1" ] ; then
+    PYTHON3_PATH=`searchbin python3`
+    if [ "$?" = "0" ] ; then
+	if [ "$PREFIX_PYTHON3" = "" ] ; then
+	    PREFIX_PYTHON3=`PYTHONPATH=$PYTHON3_PACKAGES python3 -c "import site ; print(site.getsitepackages()[-1])"`
+	fi
+	printf '[ok]\n'
+	printf 'Checking for python3-config '
+	if ! searchbin python3-config > /dev/null ; then
+	    DOPYTHON3=0
+	    printf '[ko]\n'
+	else
+	    printf '[ok]\n'
+	    printf 'Checking for python3-numpy '
+	    NUMPY3_INCLUDE=`PYTHONPATH=$PYTHON3_PACKAGES python3 -c "import numpy ; print(numpy.get_include())" 2> /dev/null`
+	    if [ "$?" = "1" ] ; then
+		DOPYTHON3=0
+		printf '[ko]\n'
+	    else
+		DOPYTHON3=1
+		CFLAGS_PYTHON3="`python3-config --includes` -I$NUMPY3_INCLUDE $CFLAGS_PYTHON3"
+		printf '[ok]\n'
+	    fi
+	fi
+    else
+	DOPYTHON3=0
+	printf '[ko]\n'
+    fi
+else
+    printf '[disable]\n'
+fi
+
 printf 'Checking for idl '
 if [ "$DOIDL" = "1" ] ; then
     IDL_PATH=`searchbin idl`
@@ -342,30 +432,6 @@ if [ "$DOIDL" = "1" ] ; then
 	printf '[ok]\n'
     else
 	DOIDL=0
-	printf '[ko]\n'
-    fi
-fi
-
-printf 'Checking for python '
-if [ "$DOPYTHON" = "1" ] ; then
-    PYTHON_PATH=`searchbin python`
-    if [ "$?" = "0" ] ; then
-	if [ "$PREFIX_PYTHON" = "" ] ; then
-	    PREFIX_PYTHON=`python -c "import site ; print(site.getsitepackages()[-1])"`
-	fi
-	printf '[ok]\n'
-	printf 'Checking for numpy '
-	NUMPY_INCLUDE=`python -c "import numpy ; print(numpy.get_include())" 2> /dev/null`
-	if [ "$?" = "1" ] ; then
-	    DOPYTHON=0
-	    printf '[ko]\n'
-	else
-	    DOPYTHON=1
-	    CFLAGS_PYTHON="`python-config --includes` -I$NUMPY_INCLUDE $CFLAGS_PYTHON"
-	    printf '[ok]\n'
-	fi
-    else
-	DOPYTHON=0
 	printf '[ko]\n'
     fi
 else
@@ -398,6 +464,8 @@ if [ "$DOMEX" = "1" ] ; then
 	DOMEX=0
 	printf '[ko]\n'
     fi
+else
+    printf '[disable]\n'
 fi
 
 printf 'Checking for PolSARPro '
@@ -444,6 +512,7 @@ echo MEXEXT=$MEXEXT >> $MAKEFILE_RULES
 echo DOCLI=$DOCLI >> $MAKEFILE_RULES
 echo DOIDL=$DOIDL >> $MAKEFILE_RULES
 echo DOPYTHON=$DOPYTHON >> $MAKEFILE_RULES
+echo DOPYTHON3=$DOPYTHON3 >> $MAKEFILE_RULES
 echo DOMEX=$DOMEX >> $MAKEFILE_RULES
 echo DODOC=$DODOC >> $MAKEFILE_RULES
 echo DOPOLSARPRO=$DOPOLSARPRO >> $MAKEFILE_RULES
@@ -453,6 +522,7 @@ echo CFLAGS_LIB=$CFLAGS_LIB >> $MAKEFILE_RULES
 echo CFLAGS_CLI=$CFLAGS_CLI >> $MAKEFILE_RULES
 echo CFLAGS_IDL=$CFLAGS_IDL >> $MAKEFILE_RULES
 echo CFLAGS_PYTHON=$CFLAGS_PYTHON >> $MAKEFILE_RULES
+echo CFLAGS_PYTHON3=$CFLAGS_PYTHON3 >> $MAKEFILE_RULES
 echo CFLAGS_MEX=$CFLAGS_MEX >> $MAKEFILE_RULES
 
 echo LDFLAGS_COMMON=$LDFLAGS_COMMON >> $MAKEFILE_RULES
@@ -460,6 +530,7 @@ echo LDFLAGS_LIB=$LDFLAGS_LIB >> $MAKEFILE_RULES
 echo LDFLAGS_CLI=$LDFLAGS_CLI >> $MAKEFILE_RULES
 echo LDFLAGS_IDL=$LDFLAGS_IDL >> $MAKEFILE_RULES
 echo LDFLAGS_PYTHON=$LDFLAGS_PYTHON >> $MAKEFILE_RULES
+echo LDFLAGS_PYTHON3=$LDFLAGS_PYTHON3 >> $MAKEFILE_RULES
 echo LDFLAGS_MEX=$LDFLAGS_MEX >> $MAKEFILE_RULES
 
 echo MEXFLAGS=$MEXFLAGS >> $MAKEFILE_RULES
@@ -468,11 +539,13 @@ echo STATICLIBS_COMMON=$STATICLIBS_COMMON >> $MAKEFILE_RULES
 echo STATICLIBS_CLI=$STATICLIBS_CLI >> $MAKEFILE_RULES
 echo STATICLIBS_IDL=$STATICLIBS_IDL >> $MAKEFILE_RULES
 echo STATICLIBS_PYTHON=$STATICLIBS_PYTHON >> $MAKEFILE_RULES
+echo STATICLIBS_PYTHON3=$STATICLIBS_PYTHON3 >> $MAKEFILE_RULES
 echo STATICLIBS_MEX=$STATICLIBS_MEX >> $MAKEFILE_RULES
 
 echo PREFIX=$PREFIX >> $MAKEFILE_RULES
 echo PREFIX_IDL=$PREFIX_IDL >> $MAKEFILE_RULES
 echo PREFIX_PYTHON=$PREFIX_PYTHON >> $MAKEFILE_RULES
+echo PREFIX_PYTHON3=$PREFIX_PYTHON3 >> $MAKEFILE_RULES
 echo PREFIX_MATLAB=$PREFIX_MATLAB >> $MAKEFILE_RULES
 echo PREFIX_POLSARPRO=$PREFIX_POLSARPRO >> $MAKEFILE_RULES
 

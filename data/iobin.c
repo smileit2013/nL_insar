@@ -1,9 +1,9 @@
 /*
 ** iobin.c: I/O of SAR images in PolSARPro format
 **
-** This file is part of NL-SAR Toolbox version 0.6.
+** This file is part of NL-SAR Toolbox version 0.7.
 **
-** Copyright Charles-Alban Deledalle (2013)
+** Copyright Charles-Alban Deledalle (2015)
 ** Email charles-alban.deledalle@math.u-bordeaux1.fr
 **
 ** This software is a computer program whose purpose is to provide a
@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:54:05 2013 Charles-Alban Deledalle
-** Last update Tue Oct  8 09:37:48 2013 Charles-Alban Deledalle
+** Last update Fri Jun 19 13:47:57 2015 Charles-Alban Deledalle
 */
 
 #include <stdio.h>
@@ -89,6 +89,12 @@ static void swapbyte(char* bytes, int N, unsigned int S)
       }
 }
 
+int file_exist(char *filename)
+{
+  struct stat buffer;
+  return (stat (filename, &buffer) == 0);
+}
+
 sardata* binread_header(const char* dirname, sardata* sar, char swap)
 {
     char filename[1024];
@@ -125,9 +131,8 @@ sardata* binread_header(const char* dirname, sardata* sar, char swap)
     if (info.format == PSP_Unknown)
       {
 	sprintf(filename, "%s/s11.bin", dirname);
-	if ((f = fopen(filename, "r")))
+	if (file_exist(filename))
 	  {
-	    fclose(f);
 	    sprintf(info.prefix, "s");
 	    info.format = PSP_Sinclair;
 	  }
@@ -135,9 +140,8 @@ sardata* binread_header(const char* dirname, sardata* sar, char swap)
     if (info.format == PSP_Unknown)
       {
 	sprintf(filename, "%s/S11.bin", dirname);
-	if ((f = fopen(filename, "r")))
+	if (file_exist(filename))
 	  {
-	    fclose(f);
 	    sprintf(info.prefix, "S");
 	    info.format = PSP_Sinclair;
 	  }
@@ -147,9 +151,8 @@ sardata* binread_header(const char* dirname, sardata* sar, char swap)
     if (info.format == PSP_Unknown)
       {
 	sprintf(filename, "%s/T11.bin", dirname);
-	if ((f = fopen(filename, "r")))
+	if (file_exist(filename))
 	  {
-	    fclose(f);
 	    sprintf(info.prefix, "T");
 	    info.format = PSP_Coherency;
 	  }
@@ -157,9 +160,8 @@ sardata* binread_header(const char* dirname, sardata* sar, char swap)
     if (info.format == PSP_Unknown)
       {
 	sprintf(filename, "%s/T%d/T11.bin", dirname, sar->D);
-	if ((f = fopen(filename, "r")))
+	if (file_exist(filename))
 	  {
-	    fclose(f);
 	    sprintf(info.prefix, "T%d/T", sar->D);
 	    info.format = PSP_Coherency;
 	  }
@@ -169,9 +171,8 @@ sardata* binread_header(const char* dirname, sardata* sar, char swap)
     if (info.format == PSP_Unknown)
       {
 	sprintf(filename, "%s/C11.bin", dirname);
-	if ((f = fopen(filename, "r")))
+	if (file_exist(filename))
 	  {
-	    fclose(f);
 	    sprintf(info.prefix, "C");
 	    info.format = PSP_Covariance;
 	  }
@@ -179,9 +180,8 @@ sardata* binread_header(const char* dirname, sardata* sar, char swap)
     if (info.format == PSP_Unknown)
       {
 	sprintf(filename, "%s/C%d/C11.bin", dirname, sar->D);
-	if ((f = fopen(filename, "r")))
+	if (file_exist(filename))
 	  {
-	    fclose(f);
 	    sprintf(info.prefix, "C%d/C", sar->D);
 	    info.format = PSP_Covariance;
 	  }
@@ -191,10 +191,18 @@ sardata* binread_header(const char* dirname, sardata* sar, char swap)
     if (info.format == PSP_Unknown)
       {
 	sprintf(filename, "%s/I11.bin", dirname);
-	if ((f = fopen(filename, "r")))
+	if (file_exist(filename))
 	  {
-	    fclose(f);
 	    sprintf(info.prefix, "I");
+	    info.format = PSP_Incoherent;
+	  }
+      }
+    if (info.format == PSP_Unknown)
+      {
+	sprintf(filename, "%s/I%d/I11.bin", dirname, sar->D);
+	if (file_exist(filename))
+	  {
+	    sprintf(info.prefix, "I%d/I", sar->D);
 	    info.format = PSP_Incoherent;
 	  }
       }
@@ -213,6 +221,14 @@ sardata* binread_header(const char* dirname, sardata* sar, char swap)
       {
 	sarerror_msg("Case %s, %s not implemented", info.polarcase, info.polartype);
 	return NULL;
+      }
+    sprintf(filename, "%s/%s%d%d.bin", dirname, info.prefix,
+	    sar->D + 1, sar->D + 1);
+    while (file_exist(filename))
+      {
+	++(sar->D);
+	sprintf(filename, "%s/%s%d%d.bin", dirname, info.prefix,
+		sar->D + 1, sar->D + 1);
       }
     memcpy(&(sar->extra), &info, sizeof(PolSARPro_info));
 

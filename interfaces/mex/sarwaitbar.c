@@ -1,9 +1,9 @@
 /*
 ** sarwaitbar.c: wrapper for waitbar in Matlab interface
 **
-** This file is part of NL-SAR Toolbox version 0.6.
+** This file is part of NL-SAR Toolbox version 0.7.
 **
-** Copyright Charles-Alban Deledalle (2013)
+** Copyright Charles-Alban Deledalle (2015)
 ** Email charles-alban.deledalle@math.u-bordeaux1.fr
 **
 ** This software is a computer program whose purpose is to provide a
@@ -43,13 +43,13 @@
 #include <mex.h>
 #include "tools/sarwaitbar.h"
 
-int sarwaitbar_open(void)
+int sarwaitbar_matlab_open(void)
 {
   mexEvalStringWithTrap("h_nlsartoolbox = waitbar(0, 'Please wait...');");
   return 0;
 }
 
-int sarwaitbar_update(int percent)
+int sarwaitbar_matlab_update(int percent)
 {
   char tmp[2048] = { 0, };
   if (sprintf(tmp, "waitbar(%d/100, h_nlsartoolbox);", percent) < 0)
@@ -58,8 +58,12 @@ int sarwaitbar_update(int percent)
   return 0;
 }
 
-int sarwaitbar_close(void)
+int sarwaitbar_matlab_close(void)
 {
   mexEvalStringWithTrap("close(h_nlsartoolbox); clear h_nlsartoolbox;");
   return 0;
 }
+
+int (*sarwaitbar_open)(void) = &sarwaitbar_matlab_open;
+int (*sarwaitbar_update)(int percent) = &sarwaitbar_matlab_update;
+int (*sarwaitbar_close)(void) = &sarwaitbar_matlab_close;

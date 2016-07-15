@@ -1,9 +1,9 @@
 %%
 %% doc.tex: Documentation of NL-SAR Toolbox
 %%
-%% This file is part of NL-SAR Toolbox version 0.6.
+%% This file is part of NL-SAR Toolbox version 0.7.
 %%
-%% Copyright Charles-Alban Deledalle (2013)
+%% Copyright Charles-Alban Deledalle (2015)
 %% Email charles-alban.deledalle@math.u-bordeaux1.fr
 %%
 %% This software is a computer program whose purpose is to provide a
@@ -37,7 +37,7 @@
 %%
 %%
 %% Started on  Wed Jul 24 16:23:36 2013 Charles-Alban Deledalle
-%% Last update Thu Apr 10 17:58:28 2014 Charles-Alban Deledalle
+%% Last update Wed Jul 22 15:01:33 2015 Charles-Alban Deledalle
 %%
 
 \documentclass[10pt,french,english,a4paper]{article}
@@ -346,7 +346,6 @@ Obviously, the PolSARpro plugin deals only with PolSARpro formats.
 
 \subsection{PolSARpro format}
 
-
 \begin{itemize}
 \item
   NL-SAR can read Sinclar, Coherency and Complex matrices,
@@ -386,49 +385,49 @@ Matlab, Python, IDL or in C.
 \begin{itemize}
 \item From command line:
   \begin{Verbatim}[frame=single]
-    > sarinfo file.rat
-    dimensions:
+ > sarinfo file.rat
+ dimensions:
 	M = 512
 	N = 256
 	D = 3
   \end{Verbatim}
 \item From Matlab:
   \begin{Verbatim}[frame=single]
-    > [M, N, D] = sarinfo('file.rat')
-    M =
-         512
-    N =
-         256
-    D =
-           3
+ > [M, N, D] = sarinfo('file.rat')
+ M =
+      512
+ N =
+      256
+ D =
+        3
   \end{Verbatim}
 \item From Python:
   \begin{Verbatim}[frame=single]
-    In [1]: M, N, D = nlsartb.sarinfo('file.rat')
+ In [1]: M, N, D = nlsartb.sarinfo('file.rat')
 
-    In [2]: M, N, D
-    Out[2]: (512, 256, 3)
+ In [2]: M, N, D
+ Out[2]: (512, 256, 3)
   \end{Verbatim}
 \item From IDL:
   \begin{Verbatim}[frame=single]
-    > PRINT, sarinfo('file.rat')
-              512         256          3
+ > PRINT, sarinfo('file.rat')
+           512         256          3
   \end{Verbatim}
 \item From C:
   \begin{Verbatim}[frame=single]
-    sardata* sarimage;
+ sardata* sarimage;
 
-    // anything
+ // anything
 
-    if (!(sarimage = sardata_alloc()))
-        // treat error
-    if (!(sarimage = sarread_header("file.rat", sarimage)))
-        // treat error
-    printf("M=%d N=%d D=%d\n", sarimage->M, sarimage->N, sarimage->D);
+ if (!(sarimage = sardata_alloc()))
+     // treat error
+ if (!(sarimage = sarread_header("file.rat", sarimage)))
+     // treat error
+ printf("M=%d N=%d D=%d\n", sarimage->M, sarimage->N, sarimage->D);
 
-    // anything
+ // anything
 
-    sardata_free(sarimage);
+ sardata_free(sarimage);
   \end{Verbatim}
 \end{itemize}
 
@@ -438,47 +437,47 @@ The following commands import a SAR image from disk to memory
 \begin{itemize}
 \item From Matlab:
   \begin{Verbatim}[frame=single]
-    > sarimage = sarread('file.rat');
+ > sarimage = sarread('file.rat');
   \end{Verbatim}
   Look at the matrix dimensions:
   \begin{Verbatim}[frame=single]
-    > size(sarimage)
-    ans =
-         3      3    256    512
+ > size(sarimage)
+ ans =
+      3      3    256    512
   \end{Verbatim}
 \item From Python:
   \begin{Verbatim}[frame=single]
-    In [1]: sarimage = nlsartb.sarread('file.rat')
+ In [1]: sarimage = nlsartb.sarread('file.rat')
 
   \end{Verbatim}
   Look at the matrix dimensions:
   \begin{Verbatim}[frame=single]
-    In [2]: shape(sarimage)
-    Out[2]: (512, 256, 3, 3)
+ In [2]: shape(sarimage)
+ Out[2]: (512, 256, 3, 3)
   \end{Verbatim}
 \item From IDL:
   \begin{Verbatim}[frame=single]
-    > sarimage = sarread('file.rat')
+ > sarimage = sarread('file.rat')
   \end{Verbatim}
   Look at the matrix dimensions:
   \begin{Verbatim}[frame=single]
-    > PRINT, size(sarimage, /DIMENSIONS)
-           3           3         256         512
+ > PRINT, size(sarimage, /DIMENSIONS)
+        3           3         256         512
   \end{Verbatim}
 \item From C:
   \begin{Verbatim}[frame=single]
-    sardata* sarimage;
+ sardata* sarimage;
 
-    // anything
+ // anything
 
-    if (!(sarimage = sardata_alloc()))
-        // treat error
-    if (!(sarimage = sarread("file.rat", sarimage)))
-        // treat error
+ if (!(sarimage = sardata_alloc()))
+     // treat error
+ if (!(sarimage = sarread("file.rat", sarimage)))
+     // treat error
 
-    // anything
+ // anything
 
-    sardata_free(sarimage);
+ sardata_free(sarimage);
   \end{Verbatim}
 \end{itemize}
 
@@ -490,29 +489,29 @@ The following commands export a SAR image from memory to disk.
 \begin{itemize}
 \item From Matlab:
   \begin{Verbatim}[frame=single]
-    > sarwrite(sarimage, 'newfile.rat');
+ > sarwrite(sarimage, 'newfile.rat');
   \end{Verbatim}
 \item From Python:
   \begin{Verbatim}[frame=single]
-    In [1]: nlsartb.sarwrite(sarimage, 'newfile.rat')
-    Out[1]: True
+ In [1]: nlsartb.sarwrite(sarimage, 'newfile.rat')
+ Out[1]: True
   \end{Verbatim}
 \item From IDL:
   \begin{Verbatim}[frame=single]
-    > sarwrite, sarimage, 'newfile.rat'
+ > sarwrite, sarimage, 'newfile.rat'
   \end{Verbatim}
 \item From C:
   \begin{Verbatim}[frame=single]
-    sardata*    sarimage;
+ sardata*    sarimage;
 
-    // anything
+ // anything
 
-    if (!(sarwrite(sarimage, "newfile.rat")))
-        // treat error
+ if (!(sarwrite(sarimage, "newfile.rat")))
+     // treat error
 
-    // anything
+ // anything
 
-    sardata_free(sarimage);
+ sardata_free(sarimage);
   \end{Verbatim}
 \end{itemize}
 
@@ -527,7 +526,7 @@ a single look complex images:
 \begin{itemize}
 \item From command line:
   \begin{Verbatim}[frame=single]
-    > sarjoin file1 [file2 ... fileN] newfile
+ > sarjoin file1 [file2 ... fileN] newfile
   \end{Verbatim}
 \end{itemize}
 
@@ -543,41 +542,41 @@ The following example convert a RAT file to PolSARpro format:
 \begin{itemize}
 \item From command line
   \begin{Verbatim}[frame=single]
-    > sarconvert file.rat newfile
+ > sarconvert file.rat newfile
   \end{Verbatim}
 \item From Matlab:
   \begin{Verbatim}[frame=single]
-    > sarimage = sarread('file.rat');
-    > sarwrite(sarimage, 'newfile');
+ > sarimage = sarread('file.rat');
+ > sarwrite(sarimage, 'newfile');
   \end{Verbatim}
 \item From Python:
   \begin{Verbatim}[frame=single]
-    In [1]: sarimage = nlsartb.sarread('file.rat')
+ In [1]: sarimage = nlsartb.sarread('file.rat')
 
-    In [2]: nlsartb.sarwrite(sarimage, 'newfile')
-    Out[2]: True
+ In [2]: nlsartb.sarwrite(sarimage, 'newfile')
+ Out[2]: True
   \end{Verbatim}
 \item From IDL:
   \begin{Verbatim}[frame=single]
-    > sarimage = sarread('file.rat')
-    > sarwrite, sarimage, 'newfile'
+ > sarimage = sarread('file.rat')
+ > sarwrite, sarimage, 'newfile'
   \end{Verbatim}
 \item From C:
   \begin{Verbatim}[frame=single]
-    sardata*    sarimage;
+ sardata*    sarimage;
 
-    // anything
+ // anything
 
-    if (!(sarimage = sardata_alloc()))
-        // treat error
-    if (!(sarimage = sarread("file.rat", sarimage)))
-        // treat error
-    if (!(sarwrite(sarimage, "newfile")))
-        // treat error
+ if (!(sarimage = sardata_alloc()))
+     // treat error
+ if (!(sarimage = sarread("file.rat", sarimage)))
+     // treat error
+ if (!(sarwrite(sarimage, "newfile")))
+     // treat error
 
-    // anything
+ // anything
 
-    sardata_free(sarimage);
+ sardata_free(sarimage);
   \end{Verbatim}
 \end{itemize}
 
@@ -586,7 +585,7 @@ except it switches the endianness of the output:
 \begin{itemize}
 \item From command line
   \begin{Verbatim}[frame=single]
-    > sarconvert file newfile[SWAP]
+ > sarconvert file newfile[SWAP]
   \end{Verbatim}
 \item Same principle from other interfaces.
 \end{itemize}
@@ -599,38 +598,38 @@ with a decimation step:
 \begin{itemize}
 \item From command line
   \begin{Verbatim}[frame=single]
-    > sarextract file.rat newfile.rat x y width height step
+ > sarextract file.rat newfile.rat x y width height step
   \end{Verbatim}
 \item From Matlab:
   \begin{Verbatim}[frame=single]
-    > sarimage_new = sarimage(:, :, y + (1:step:height)), x + (1:step:width));
+ > sarimage_new = sarimage(:, :, y + (1:step:height)), x + (1:step:width));
   \end{Verbatim}
 \item From Python:
   \begin{Verbatim}[frame=single]
-    In [1]: sarimage_new = sarimage[x:x + width:step, y:y + height:step, :, :]
+ In [1]: sarimage_new = sarimage[x:x + width:step, y:y + height:step, :, :]
 
   \end{Verbatim}
 \item From IDL:
   \begin{Verbatim}[frame=single]
-    > sarimage_new = sarimage[*, *, y:(y + height - 1):step, x:(x + width - 1):step]
+ > sarimage_new = sarimage[*, *, y:(y + height - 1):step, x:(x + width - 1):step]
   \end{Verbatim}
 \item From C:
   \begin{Verbatim}[frame=single]
-    sardata*    sarimage;
-    sardata*    sarimage_new;
-    long int    xoffset, yoffset, width, height, step;
+ sardata*    sarimage;
+ sardata*    sarimage_new;
+ long int    xoffset, yoffset, width, height, step;
 
-    // anything
+ // anything
 
-    if (!(sarimage_new = sardata_alloc()))
-        // treat error
-    if (!(sarimage_new = sardata_extract(sarimage, sarimage_new,
-                                         x, y, width, height, step)))
-        // treat error
+ if (!(sarimage_new = sardata_alloc()))
+     // treat error
+ if (!(sarimage_new = sardata_extract(sarimage, sarimage_new,
+                                      x, y, width, height, step)))
+     // treat error
 
-    // anything
+ // anything
 
-    sardata_free(sarimage_new);
+ sardata_free(sarimage_new);
   \end{Verbatim}
 \end{itemize}
 
@@ -639,66 +638,66 @@ with a decimation step:
 \begin{itemize}
 \item From command line:
   \begin{Verbatim}[frame=single]
-    > sar2png file.rat rgbexport.png [alpha]
+ > sar2png file.rat rgbexport.png [alpha]
   \end{Verbatim}
   where \texttt{alpha} is an optional parameter
   to enhance contrast (default 3)
 \item From Matlab:
   \begin{Verbatim}[frame=single]
-    > rgbexport = sar2rgb(sarimage [, alpha]);
+ > rgbexport = sar2rgb(sarimage [, alpha]);
   \end{Verbatim}
   The argument \texttt{alpha} is the same as for the command line version.\\
   Look at the matrix dimensions:
   \begin{Verbatim}[frame=single]
-    > size(sarimage)
-    ans =
-         3      3    256    512
-    > size(rgbexport)
-    ans =
-       512    256      3
+ > size(sarimage)
+ ans =
+      3      3    256    512
+ > size(rgbexport)
+ ans =
+    512    256      3
   \end{Verbatim}
   The storing convention for the RGB image is reversed compared
   to our usual convention to ensure compatibility with
   the Matlab Image Toolbox.
 \item From Python:
   \begin{Verbatim}[frame=single]
-    In [1]: rgbexport = nlsartb.sar2rgb(sarimage [, alpha]);
+ In [1]: rgbexport = nlsartb.sar2rgb(sarimage [, alpha]);
   \end{Verbatim}
   The argument \texttt{alpha} is the same as for the command line version.\\
   Look at the matrix dimensions:
   \begin{Verbatim}[frame=single]
-    In [2]: shape(sarimage)
-    Out[2]: (512, 256, 3, 3)
-    In [2]: shape(rgbexport)
-    Out[2]: (512, 256, 3)
+ In [2]: shape(sarimage)
+ Out[2]: (512, 256, 3, 3)
+ In [2]: shape(rgbexport)
+ Out[2]: (512, 256, 3)
   \end{Verbatim}
 \item From IDL:
   \begin{Verbatim}[frame=single]
-    > rgbexport = sar2rgb(sarimage [, alpha])
+ > rgbexport = sar2rgb(sarimage [, alpha])
   \end{Verbatim}
   The argument \texttt{alpha} is the same as for the command line version.\\
   Look at the matrix dimensions:
   \begin{Verbatim}[frame=single]
-    > PRINT, SIZE(sarimage, /DIMENSIONS)
-           3           3         256         512
-    > PRINT, SIZE(rgbexport, /DIMENSIONS)
-           3         256         512
+ > PRINT, SIZE(sarimage, /DIMENSIONS)
+        3           3         256         512
+ > PRINT, SIZE(rgbexport, /DIMENSIONS)
+        3         256         512
   \end{Verbatim}
 \item From C:
   \begin{Verbatim}[frame=single]
-    sardata*    sarimage;
-    rgbdata*    rgbexport;
+ sardata*    sarimage;
+ rgbdata*    rgbexport;
 
-    // anything
+ // anything
 
-    if (!(rgbexport = rgbdata_alloc()))
-        // treat error
-    if (!(rgbexport = sar2rgb(sarimage, rgbexport, alpha, gamma)))
-        // treat error
+ if (!(rgbexport = rgbdata_alloc()))
+     // treat error
+ if (!(rgbexport = sar2rgb(sarimage, rgbexport, alpha, gamma)))
+     // treat error
 
-    // anything
+ // anything
 
-    rgbdata_free(rgbexport);
+ rgbdata_free(rgbexport);
   \end{Verbatim}
 \end{itemize}
 
@@ -707,44 +706,44 @@ with a decimation step:
 \begin{itemize}
 \item From command line:
   \begin{Verbatim}[frame=single]
-    > sarshow file.rat [alpha]
+ > sarshow file.rat [alpha]
   \end{Verbatim}
   The argument \texttt{alpha} is the same as for the RGB export.\\
   The first time, you will probably have the following message:
   \begin{Verbatim}[frame=single]
-    Please set your environment variable NLSAR_VIEWER
+ Please set your environment variable NLSAR_VIEWER
   \end{Verbatim}
   You need to define an environment variable \texttt{NLSAR\_VIEWER} pointing
   to your favorite image viewer. For instance for Linux, if you like
   Eye Of Gnome, type the following:
   \begin{Verbatim}[frame=single]
-    > echo 'export NLSAR_VIEWER="eog -n"' >> $HOME/.bashrc
-    > source $HOME/.bashrc
+ > echo 'export NLSAR_VIEWER="eog -n"' >> $HOME/.bashrc
+ > source $HOME/.bashrc
   \end{Verbatim}
   Or, if you prefer Konqueror
   \begin{Verbatim}[frame=single]
-    > echo 'export NLSAR_VIEWER=konqueror' >> $HOME/.bashrc
-    > source $HOME/.bashrc
+ > echo 'export NLSAR_VIEWER=konqueror' >> $HOME/.bashrc
+ > source $HOME/.bashrc
   \end{Verbatim}
   For Mac OS X, you can use
   \begin{Verbatim}[frame=single]
-    > echo 'export NLSAR_VIEWER="open -W"' >> $HOME/.bashrc
-    > source $HOME/.bashrc
+ > echo 'export NLSAR_VIEWER="open -W"' >> $HOME/.bashrc
+ > source $HOME/.bashrc
   \end{Verbatim}
 \item From Matlab:
   \begin{Verbatim}[frame=single]
-    > sarshow(sarimage [, alpha]);
+ > sarshow(sarimage [, alpha]);
   \end{Verbatim}
   The argument \texttt{alpha} is the same as for the RGB export.
 \item From Python:
   \begin{Verbatim}[frame=single]
-    In [1]: nlsartb.sarshow(sarimage [, alpha]);
-    Out[1]: True
+ In [1]: nlsartb.sarshow(sarimage [, alpha]);
+ Out[1]: True
   \end{Verbatim}
   The argument \texttt{alpha} is the same as for the RGB export.
 \item From IDL:
   \begin{Verbatim}[frame=single]
-    > sarshow, sarimage [, alpha]
+ > sarshow, sarimage [, alpha]
   \end{Verbatim}
   The argument \texttt{alpha} is the same as for the RGB export.
 \end{itemize}
@@ -770,97 +769,144 @@ NL-SAR Toolbox implements the boxcar, diskcar and gausscar filters. Examples:
 \begin{itemize}
 \item From command line:
   \begin{Verbatim}[frame=single]
-    > sarboxcar file.rat newfile.rat [hW]
+ > sarboxcar file.rat newfile.rat [hW]
   \end{Verbatim}
   where \texttt{hW} is the half-width of the box (default 1).
 \item From Matlab:
   \begin{Verbatim}[frame=single]
-    > sarimage_new = sarboxcar(sarimage [, hW]);
+ > sarimage_new = sarboxcar(sarimage [, hW]);
   \end{Verbatim}
   The arguments are the same as for the command line version.
 \item From Python:
   \begin{Verbatim}[frame=single]
-    In [1]: sarimage_new = nlsartb.sarboxcar(sarimage [, hW]);
+ In [1]: sarimage_new = nlsartb.sarboxcar(sarimage [, hW]);
 
   \end{Verbatim}
   The arguments are the same as for the command line version.
 \item From IDL:
   \begin{Verbatim}[frame=single]
-    > sarimage_new = sarboxcar(sarimage [, hW])
+ > sarimage_new = sarboxcar(sarimage [, hW])
   \end{Verbatim}
   The arguments are the same as for the command line version.
 \item From C:
   \begin{Verbatim}[frame=single]
-    sardata*    sarimage;
-    sardata*    sarimage_new;
-    int         hW;
+ sardata*    sarimage;
+ sardata*    sarimage_new;
+ int         hW;
 
-    // anything
+ // anything
 
-    if (!(sarimage_new = sardata_alloc()))
-        // treat error
-    if (!(sarimage_new = sarboxcar(sarimage, sarimage_new, hW)))
-        // treat error
+ if (!(sarimage_new = sardata_alloc()))
+     // treat error
+ if (!(sarimage_new = sarboxcar(sarimage, sarimage_new, hW)))
+     // treat error
 
-    // anything
+ // anything
 
-    sardata_free(sarimage_new);
+ sardata_free(sarimage_new);
   \end{Verbatim}
 \end{itemize}
 
 \subsection{NL-SAR filter}
 
-NL-SAR Toolbox implements the NL-SAR filter. Examples:
+NL-SAR Toolbox implements the NL-SAR filter.
 
+\paragraph{Precomputation}%
+NL-SAR requires to learn its internal kernel function
+from statistics of homogeneous patches.
+This learning can be performed as follow:
 \begin{itemize}
 \item From command line:
   \begin{Verbatim}[frame=single]
-    > sarnlsar file.rat newfile.rat L [hW hP verbose noise.rat]
+ > sarnlstats noise.rat noise.stats L [verbose hWmin hWmax hPmin hPmax]
   \end{Verbatim}
   where \texttt{L} is the equivalent number of look of the input noisy image,
-  \texttt{hW} is the radius of the largest search window size (default 12) and
-  \texttt{hP} the half-width of the largest patches (default 5).
+  \texttt{hWmin}/\texttt{hWmax} is the radius of the smallest/largest search window size (default 1/12) and
+  \texttt{hPmin}/\texttt{hPmax} the half-width of the smallest/largest patches (default 1/5).
   If \texttt{verbose} = 1, steps and progressing bars are displayed on the standard output (default 1).
-  \texttt{noise.rat} an homogeneous image containing only noise (default iid L looks Wishart)
 \item From Matlab:
   \begin{Verbatim}[frame=single]
-    > sarimage_new = sarnlsar(sarimage, L [, verbose, hW, hP, sarnoise]);
+ > stats = sarnlstats(sarnoise, L [, verbose, hWmin, hWmax, hPmin, hPmax]);
+  \end{Verbatim}
+  The arguments are the same as for the command line version.
+  Your program should finish by \texttt{sarnlstats\_free(stats)}.
+\item From Python:
+  \begin{Verbatim}[frame=single]
+ In [1]: stats = nlsartb.sarnlstats(sarnoise, L [, verbose, hWmin, hWmax, hPmin, hPmax])
+
+  \end{Verbatim}
+  The arguments are the same as for the command line version.
+  Your program should finish by \texttt{nlsartb.sarnlstats\_free(stats)}.
+\item From IDL:
+  \begin{Verbatim}[frame=single]
+ > stats = sarnlstats(sarnoise, L [, verbose, hWmin, hWmax, hPmin, hPmax])
+  \end{Verbatim}
+  The arguments are the same as for the command line version.
+  Your program should finish by \texttt{sarnlstats\_free, stats)}.
+\item From C:
+  \begin{Verbatim}[frame=single]
+ sardata*    sarnoise;
+ void*       stats;
+ int         L, verbose, hWmin, hWmax;
+
+ // anything
+
+ if (!(stats = sarnlstats(sarnoise, L, 3, verbose, hWmin, hWmax)))
+     // treat error
+
+ // anything
+
+ sarsimstats_free(stats);
+  \end{Verbatim}
+  The arguments are the same as for the command line version.
+  In this examples only three optionals arguments are given.
+\end{itemize}
+
+\paragraph{Computation}%
+NL-SAR requires to learn its internal kernel function
+from statistics of homogeneous patches.
+This learning can be performed as follow:
+\begin{itemize}
+\item From command line:
+  \begin{Verbatim}[frame=single]
+ > sarnlsar image.rat image_new.rat noise.stats [verbose enl.pgm]
+  \end{Verbatim}
+  If \texttt{verbose} = 1, steps and progressing bars are displayed on the standard output (default 1).
+  If \texttt{enl.pgm} is provided, it creates an image of localy equivalent number of looks.
+\item From Matlab:
+  \begin{Verbatim}[frame=single]
+ > [ sarimage_new, enl_map ] = sarnlsar(sarimage, stats [, verbose]);
   \end{Verbatim}
   The arguments are the same as for the command line version.
 \item From Python:
   \begin{Verbatim}[frame=single]
-    In [1]: sarimage_new = nlsartb.sarnlsar(sarimage, L [, verbose, hW, hP, sarnoise])
+ In [1]: sarimage_new = nlsartb.sarnlsar(sarimage, stats [, verbose])
 
   \end{Verbatim}
   The arguments are the same as for the command line version.
 \item From IDL:
   \begin{Verbatim}[frame=single]
-    > sarimage_new = sarnlsar(sarimage, L [, verbose, hW, hP, sarnoise])
+ > sarimage_new = sarnlsar(sarimage, stats [, verbose])
   \end{Verbatim}
-  % $
   The arguments are the same as for the command line version.
 \item From C:
   \begin{Verbatim}[frame=single]
-    sardata*    sarimage;
-    sardata*    sarimage_new;
-    int         L;
-    int         nb_optional_args = 2;
-    int         verbose, hW;
+ sardata     *sarimage, *sarimage_new;
+ void*       stats;
+ int         verbose;
 
-    // anything
+ // anything
 
-    if (!(sarimage_new = sardata_alloc()))
-        // treat error
-    if (!(sarimage_new = sarnlsar(sarimage, sarimage_new, L,
-                                  nb_optional_args, verbose, hW)))
-        // treat error
+ if (!(sarimage_new = sardata_alloc()))
+     // treat error
+ if (!(sarimage_new = sarnlsar(sarimage, sarimage_new, stats, 1, verbose)))
+     // treat error
 
-    // anything
+ // anything
 
-    sardata_free(sarimage_new);
+ sardata_free(sarimage_new);
   \end{Verbatim}
   The arguments are the same as for the command line version.
-  In this examples only two optionals arguments are given.
 \end{itemize}
 
 \paragraph*{Example}
@@ -868,29 +914,36 @@ NL-SAR Toolbox implements the NL-SAR filter. Examples:
 \begin{itemize}
 \item From command line:
   \begin{Verbatim}[frame=single]
-    # Create a simulated polsar image with 3-looks Wishart speckle
-    > sarmire example.rat 256 256 3 3
-    > sarshow example.rat
+ # Create a simulated polsar image with 3-looks Wishart speckle
+ > sarmire example.rat 256 256 3 3
+ > sarshow example.rat
   \end{Verbatim}
   \includegraphics[width=0.3\linewidth]{nlsar_example.png}
   \begin{Verbatim}[frame=single]
-    # Run the non-local estimation
-    > sarnlsar example.rat result.rat 3
-    Load image
-    Noise analysis
-    	eta2=0.33 [theoretical=0.33] corr=0.03
-    	=> #scales=3 step=1
-    Compute similarity statistics
-    	s=1 hP= 1 mean=9.758588 std=1.576362
-    	s=1 hP= 5 mean=9.717225 std=0.428879
-    	s=2 hP= 1 mean=1.118128 std=0.216376
-    	s=2 hP= 5 mean=1.111482 std=0.064944
-    	s=3 hP= 1 mean=0.375286 std=0.107277
-    	s=3 hP= 5 mean=0.374484 std=0.035698
-    Computation (#proc=1, #windows=1)
-    |==================================================| 100%
-    Save image
-    > sarshow result.rat
+ # Create a homogeneous polsar image with same statistics
+ > sarnoise noise.rat 48 48 3 3
+ > sarshow noise.rat
+  \end{Verbatim}
+  \includegraphics[width=0.1\linewidth]{nlsar_noise.png}
+  \begin{Verbatim}[frame=single]
+ # Run the precomputation
+ > sarnlstats noise.rat noise.stats 3
+ |==================================================| 100%
+ eta2=0.35 [theoretical=0.33] corr=0.06
+ => #scales=3 step=1
+ s=1 hP= 1 mean=9.718527 std=1.616482
+ s=1 hP= 5 mean=9.718513 std=0.413537
+ s=2 hP= 1 mean=1.128147 std=0.214467
+ s=2 hP= 5 mean=1.128150 std=0.069138
+ s=3 hP= 1 mean=0.375986 std=0.109126
+ s=3 hP= 5 mean=0.375987 std=0.037603
+  \end{Verbatim}
+  \begin{Verbatim}[frame=single]
+ # Run the non-local estimation
+ > sarnlsar example.rat result.rat noise.stats
+ Computation (#proc=4, #windows=4)
+ |==================================================| 100%
+ > sarshow result.rat
   \end{Verbatim}
   \includegraphics[width=0.3\linewidth]{nlsar_result.png}
 \item From other interfaces:
@@ -899,6 +952,8 @@ NL-SAR Toolbox implements the NL-SAR filter. Examples:
 
 
 \section{Plugin of the NL-SAR filter for PolSARpro}
+
+\textcolor{red}{THIS PLUGIN IS CURRENTLY BROKEN\\}
 
 From PolSARpro, you can run the NL-SAR filter from the menus:\\
 
@@ -913,7 +968,7 @@ filter will assume that the speckle is described by a L looks Wishart
 distribution. Performances can then be affected, essentially when speckle
 is spatially correlated.\\
 
-This plugin is experimental and as not been tested exhaustively.
+This plugin is experimental and has not been tested exhaustively.
 
 \section{Frequently asked questions (FAQ)}
 
@@ -925,14 +980,60 @@ Send me an email!
 
 Matlab might use its own precompiled version of FFTW3. NL-SAR Toolbox uses the version
 usually placed in the directory \texttt{/usr/lib/}. In order to use the right version,
-run matlab from command line as follows:
+run matlab from command line as follow (or something similar):
 
   \begin{Verbatim}[frame=single]
     LD_PRELOAD=/usr/bin/libfftw3f.so:$LD_PRELOAD matlab
   \end{Verbatim}
+% $
+
+To avoid to type this long command line each time you run matlab, you can also create an alias
+by typing something like:
 
 
-\paragraph{\bf Why \texttt{mex} compilation failed with message \texttt{ld: library not found -lgomp}?}
+\begin{Verbatim}[frame=single]
+  > echo 'alias matlab="LD_PRELOAD=/usr/bin/libfftw3f.so:$LD_PRELOAD matlab"'
+                                                                         >> $HOME/.bashrc
+  > source $HOME/.bashrc
+\end{Verbatim}
+% $
+
+\paragraph{\bf Why does Matlab crash with the following message ``Invalid MEX-file '...sarnlsar.mexa64':
+...libgfortran.so.3: version `GFORTRAN\_1.4' not found (required by /usr/lib/liblapack.so.3)"?}
+
+Matlab might use its own precompiled version of the gnu Fortran library which is required by the
+Lapack library (linked wtih the NL-SAR Toolbox) wich uses the version usually placed in
+the directory \texttt{/usr/lib/}.
+One possible option is to disable the use of Lapack (wich would limit NL-SAR to be used only
+on covariance matrices of size 3 x 3 or smaller).
+For doing so, just reconfigure and recompile NL-SAR Toolbox using:
+
+  \begin{Verbatim}[frame=single]
+    ./configure --disable-lapack
+    make clean all
+    sudo make install
+  \end{Verbatim}
+
+If you really need NL-SAR for covariance matrices higher than 3 x 3, you will need
+to indicate to Matlab to use the right version. This can be done by
+runnig matlab from command line as follow (or something similar):
+
+  \begin{Verbatim}[frame=single]
+    LD_PRELOAD=/usr/lib/libgfortran.so.3:$LD_PRELOAD matlab
+  \end{Verbatim}
+% $
+
+To avoid to type this long command line each time you run matlab, you can also create an alias
+by typing something like:
+
+\begin{Verbatim}[frame=single]
+  > echo 'alias matlab="LD_PRELOAD=/usr/lib/libgfortran.so.3:$LD_PRELOAD matlab"'
+                                                                         >> $HOME/.bashrc
+  > source $HOME/.bashrc
+\end{Verbatim}
+% $
+
+\paragraph{\bf Why \texttt{mex} compilation failed with message \texttt{ld:~library not found -lgomp}?}
 
 Matlab might not use \texttt{gcc} to compile \texttt{C} programs.
 To change this behavior, do the following
@@ -975,6 +1076,45 @@ On Mac OS X run
     sudo /usr/libexec/locate.updatedb
   \end{Verbatim}
 
+\paragraph{\bf The configuration step stops with:
+``Checking for idl ./configure: ligne 49 : cd: [...]/jacorb-2.3.1/bin/../external: No such file or directory [ok]''}
+
+Another program than the Exelisvis IDL one is available on your system and called \texttt{idl}.
+Here, it corresponds to a program of the
+free Java implementation of the OMG's CORBA standard (JacORB).
+If you don't have the Exelisvis version installed or you don't want to use the IDL interface,
+a simple solution consists in disabling IDL explicitely before the configuration by running instead:
+
+  \begin{Verbatim}[frame=single]
+    ./configure --disable-idl
+  \end{Verbatim}
+
+If both version of IDL are installed (the Exelisvis one and the JacORB one) and you
+want to use the IDL interface, you have to do some manipulations
+in your PATH environment variable to ensure that
+Exelisvis IDL starts when you type '\texttt{idl}' on command line.
+
+
+\paragraph{\bf The compilation step stops with: ``%
+  mex: unrecognized option '-cxx'
+  mex: unrecognized option '-largeArrayDims'
+  This is pdfTeX, Version 3.14 [...]
+  (Press Enter to retry, or Control-D to exit)
+  Please type another input file name:"}
+
+Another program than the Mathworks mex compiler is available on your system and called \texttt{mex}.
+Here, it corresponds to a program of the pdfTeX project.
+If you don't want to use the Matlab interface,
+a simple solution consists in disabling Matlab explicitely before the configuration by running instead:
+
+  \begin{Verbatim}[frame=single]
+    ./configure --disable-matlab
+  \end{Verbatim}
+
+If you want to use the Matlab interface, you have to do some manipulations
+in your PATH environment variable to ensure that the
+Mathworks mex compiler starts when you type '\texttt{mex}' on command line.
+
 \paragraph{\bf
 Most of your examples are based on covariance matrices.
 Could you give an example of using the NL-SAR filter with an image of intensity?}
@@ -983,7 +1123,7 @@ Intensity images are particular cases of $1 \times 1$ matrices. Hence, every exa
 with covariance matrices can be used identically with intensity images.
 File with RAT or XIMA formats can be used for intensity images.
 A modified PolSARpro format can be used for intensity image with
-as specific mode \texttt{PolarType: pp0}.
+a specific mode \texttt{PolarType:~pp0}.
 If you are using another specific format, an alternative is to load your file
 from Matlab, Python, IDL or C in a single precision floating matrix that you give as an argument
 to NL-SAR functions.
@@ -1006,7 +1146,7 @@ NL-SAR Toolbox will then read your file successfully, otherwise contact me.
 but the input and output are images of covariance matrices. What should I do?}
 
 From a pair of single look complex images (SLC), you can build an image of $2 \times 2$
-covariance matrix with the command \texttt{sarjoin} (see Section \ref{sec:join}).
+covariance matrices with the command \texttt{sarjoin} (see Section \ref{sec:join}).
 Then run NL-SAR on this image. After you can retrieve the interferometric phase or
 coherence (normalized correlation) from the produced image. For instance,
 you can do the following using Matlab:
@@ -1039,6 +1179,23 @@ Look at the matrix dimensions:
        256    512
   \end{Verbatim}
 
+\paragraph{\bf 
+I know that the flat earth and orbital inaccuracies of the interferogram should
+be removed by a pre-processing step.
+If I do the interferometry with the command like 'sarjoin a.rat b.rat ab.rat', the output would contain an orbital component. If I do the interferometry and removed the orbital component in another sortware, the interferogram is not bi-dimensional. So what is your suggestion about how to remove the orbital component?}
+
+You can build an image of $2 \times 2$ covariance matrices with removed flat earth and orbital inaccuracies. Using Matlab, you can proceed with the following instructions:
+  \begin{Verbatim}[frame=single]
+    > insar_phase                 = squeeze(angle(sarimage(1,2,:,:)));
+    > insar_phase_corrected       = remove_orbital_component(insar_phase);
+    > sarimage_corrected          = sarimage;
+    > sarimage_corrected(1,2,:,:) = abs(sarimage_corrected(1,2,:,:)) .* ...
+                         exp(i * reshape(insar_phase_corrected, size(sarimage(1,2,:,:))));
+    > sarimage_corrected(2,1,:,:) = conj(sarimage_corrected(1,2,:,:));
+  \end{Verbatim}
+where \texttt{i = sqrt(-1)} and \texttt{remove\_orbital\_component} is a function using your favourite algorithm
+to remove the flat earth and orbital inaccuracies.
+
 \section{Not documented yet}
 
 \begin{itemize}
@@ -1051,5 +1208,6 @@ Look at the matrix dimensions:
 \item
 \texttt{sarnoise} to generate an homogeneous SAR image with noise only.
 \end{itemize}
+
 
 \end{document}

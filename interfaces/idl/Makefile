@@ -1,8 +1,8 @@
 #   Makefile: make program to compile the IDL interface
 #
-#   This file is part of NL-SAR Toolbox version 0.6.
+#   This file is part of NL-SAR Toolbox version 0.7.
 #
-#   Copyright Charles-Alban Deledalle (2013)
+#   Copyright Charles-Alban Deledalle (2015)
 #   Email charles-alban.deledalle@math.u-bordeaux1.fr
 #
 #   This software is a computer program whose purpose is to provide a
@@ -40,7 +40,7 @@ MAKEFILE_DEPS=Makefile.deps
 include $(MAKEFILE_RULES)
 
 CFLAGS=$(CFLAGS_IDL) $(CFLAGS_COMMON)
-LDFLAGS=-shared -Wl $(LDFLAGS_IDL) $(LDFLAGS_COMMON)
+LDFLAGS=-shared $(LDFLAGS_IDL) $(LDFLAGS_COMMON)
 STATICLIBS=../../lib/libnlsartoolbox.a $(STATICLIBS_IDL) $(STATICLIBS_COMMON)
 
 COMMON=	sarprintf.o sarwaitbar.o

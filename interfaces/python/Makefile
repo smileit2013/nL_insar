@@ -1,8 +1,8 @@
 #   Makefile: make program to compile the Python interface
 #
-#   This file is part of NL-SAR Toolbox version 0.6.
+#   This file is part of NL-SAR Toolbox version 0.7.
 #
-#   Copyright Charles-Alban Deledalle (2013)
+#   Copyright Charles-Alban Deledalle (2015)
 #   Email charles-alban.deledalle@math.u-bordeaux1.fr
 #
 #   This software is a computer program whose purpose is to provide a

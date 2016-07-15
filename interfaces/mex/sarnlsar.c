@@ -1,9 +1,9 @@
 /*
 ** sarnlsar.c: Matlab interface of the non-local SAR filter
 **
-** This file is part of NL-SAR Toolbox version 0.6.
+** This file is part of NL-SAR Toolbox version 0.7.
 **
-** Copyright Charles-Alban Deledalle (2013)
+** Copyright Charles-Alban Deledalle (2015)
 ** Email charles-alban.deledalle@math.u-bordeaux1.fr
 **
 ** This software is a computer program whose purpose is to provide a
@@ -50,83 +50,52 @@
 static void usage()
 {
   char str[1024];
-  sprintf(str, "usage: [sarout lookmap] = sarnlsar(sarin, look, verbose, hW, hP, noise)\n");
+  sprintf(str, "usage: [sarout lookmap hWmap hPmap Smap] = sarnlsar(sarin, stats, verbose)\n");
   mexErrMsgTxt(str);
 }
 
 #define isScalarValue(a) (mxIsNumeric(a) && !mxIsComplex(a) && mxGetM(a) == 1 && mxGetN(a) == 1)
 #define isString(a) (mxIsChar(a) && mxGetM(a) == 1)
 
+typedef union {
+    double	d;
+    void*	p;
+} double_and_ptr ;
+
 void mexFunction(int nlhs, mxArray *plhs[],
 		 int nrhs, const mxArray *prhs[])
 {
-  float L;
-  int hW = 12, hP = 5, verbose = 1;
+  int verbose = 1;
   int M, N, D;
   sardata* input;
-  sardata* sar_noise;
   sardata* output;
-  fltdata* look = NULL;
+  sarsimstats* stats;
+  fltdata* outlook = NULL;
+  fltdata* outhW = NULL;
+  fltdata* outhP = NULL;
+  fltdata* outS = NULL;
   const mwSize* sizes;
   float* Pr;
   float* Pi;
   int i, j, k, l;
 
-  if (nrhs < 2 || nrhs > 6 || nlhs > 2)
+  if (nrhs < 2 || nrhs > 3 || nlhs > 5)
     {
       usage();
       return;
     }
   if (mxIsSingle(prhs[0]) != 1 || mxGetNumberOfDimensions(prhs[0]) != 4 ||
       !isScalarValue(prhs[1]) ||
-      (nrhs > 2 && !isScalarValue(prhs[2])) ||
-      (nrhs > 3 && !isScalarValue(prhs[3])) ||
-      (nrhs > 4 && !isScalarValue(prhs[4])) ||
-      (nrhs > 5 && (mxIsSingle(prhs[5]) != 1 || mxGetNumberOfDimensions(prhs[5]) != 4)))
+      (nrhs > 2 && !isScalarValue(prhs[2])))
     {
       usage();
       return;
     }
-
-  L = (float) *mxGetPr(prhs[1]);
+  double_and_ptr s;
+  s.d = (double) *mxGetPr(prhs[1]);
+  stats = s.p;
   if (nrhs > 2) verbose = (int) *mxGetPr(prhs[2]);
-  if (nrhs > 3) hW      = (int) *mxGetPr(prhs[3]);
-  if (nrhs > 4) hP      = (int) *mxGetPr(prhs[4]);
 
-  // Load noise image
-  if (!(nrhs > 5))
-    sar_noise = NULL;
-  else
-    {
-      sizes = mxGetDimensions(prhs[5]);
-      if (sizes[0] != sizes[1])
-	{
-	  usage();
-	  return;
-	}
-      M = sizes[3];
-      N = sizes[2];
-      D = sizes[1];
-      if (!(sar_noise = sardata_alloc_size(M, N, D)))
-	{
-	  sarerror_msg_msg("Cannot allocate memory");
-	  mexErrMsgTxt(sarerror);
-	  return;
-	}
-      Pr = mxGetData(prhs[5]);
-      Pi = mxGetImagData(prhs[5]);
-      for (i = 0; i < M; ++i)
-	for (j = 0; j < N; ++j)
-	  for (k = 0; k < D; ++k)
-	    for (l = 0; l < D; ++l)
-	      if (mxIsComplex(prhs[5]))
-		SARDATA_ACCESS(sar_noise, i, j, k, l) =
-		  Pr[(((i * N) + j) * D + k) * D + l]
-		  + I * Pi[(((i * N) + j) * D + k) * D + l];
-	      else
-		SARDATA_ACCESS(sar_noise, i, j, k, l) =
-		  Pr[(((i * N) + j) * D + k) * D + l];
-    }
   // Load input image
   sizes = mxGetDimensions(prhs[0]);
   if (sizes[0] != sizes[1])
@@ -137,8 +106,7 @@ void mexFunction(int nlhs, mxArray *plhs[],
   M = sizes[3];
   N = sizes[2];
   D = sizes[1];
-  input = sardata_alloc_size(M, N, D);
-  if (!input)
+  if (!(input = sardata_alloc_size(M, N, D)))
     {
       sarerror_msg_msg("Cannot allocate memory");
       mexErrMsgTxt(sarerror);
@@ -157,12 +125,21 @@ void mexFunction(int nlhs, mxArray *plhs[],
 	  else
 	    SARDATA_ACCESS(input, i, j, k, l) =
 	      Pr[(((i * N) + j) * D + k) * D + l];
+
   // Filter image
   output = sardata_alloc();
-  if (nlhs < 2)
-    output = sarnlsar(input, output, L, 4, verbose, hW, hP, sar_noise);
-  else
-    output = sarnlsar(input, output, L, 5, verbose, hW, hP, sar_noise, &look);
+  if (nlhs >= 2)
+    outlook = fltdata_calloc_size(M, N, 1);
+  if (nlhs >= 3)
+    outhW = fltdata_calloc_size(M, N, 1);
+  if (nlhs >= 4)
+    outhP = fltdata_calloc_size(M, N, 1);
+  if (nlhs >= 5)
+    outS = fltdata_calloc_size(M, N, 1);
+
+  output = sarnlsar(input, output, stats, 5, verbose,
+		    outlook, outhW, outhP, outS);
+
   if (!output)
     {
       mexErrMsgTxt(sarerror);
@@ -194,20 +171,63 @@ void mexFunction(int nlhs, mxArray *plhs[],
   if (nlhs > 1)
     {
       mwSize sizes[2];
-      M = look->M;
-      N = look->N;
+      M = outlook->M;
+      N = outlook->N;
       sizes[0] = N;
       sizes[1] = M;
       plhs[1] = mxCreateNumericArray(2, sizes, mxSINGLE_CLASS, mxREAL);
       float* Pr = mxGetData(plhs[1]);
       for (i = 0; i < M; ++i)
 	for (j = 0; j < N; ++j)
-	  Pr[i * N + j] = FLTDATA_ACCESS(look, i, j, 0);
+	  Pr[i * N + j] = FLTDATA_ACCESS(outlook, i, j, 0);
     }
-  if (sar_noise)
-    sardata_free(sar_noise);
-  if (look)
-    fltdata_free(look);
+  if (nlhs > 2)
+    {
+      mwSize sizes[2];
+      M = outhW->M;
+      N = outhW->N;
+      sizes[0] = N;
+      sizes[1] = M;
+      plhs[2] = mxCreateNumericArray(2, sizes, mxSINGLE_CLASS, mxREAL);
+      float* Pr = mxGetData(plhs[2]);
+      for (i = 0; i < M; ++i)
+	for (j = 0; j < N; ++j)
+	  Pr[i * N + j] = FLTDATA_ACCESS(outhW, i, j, 0);
+    }
+  if (nlhs > 3)
+    {
+      mwSize sizes[2];
+      M = outhP->M;
+      N = outhP->N;
+      sizes[0] = N;
+      sizes[1] = M;
+      plhs[3] = mxCreateNumericArray(2, sizes, mxSINGLE_CLASS, mxREAL);
+      float* Pr = mxGetData(plhs[3]);
+      for (i = 0; i < M; ++i)
+	for (j = 0; j < N; ++j)
+	  Pr[i * N + j] = FLTDATA_ACCESS(outhP, i, j, 0);
+    }
+  if (nlhs > 4)
+    {
+      mwSize sizes[2];
+      M = outS->M;
+      N = outS->N;
+      sizes[0] = N;
+      sizes[1] = M;
+      plhs[4] = mxCreateNumericArray(2, sizes, mxSINGLE_CLASS, mxREAL);
+      float* Pr = mxGetData(plhs[4]);
+      for (i = 0; i < M; ++i)
+	for (j = 0; j < N; ++j)
+	  Pr[i * N + j] = FLTDATA_ACCESS(outS, i, j, 0);
+    }
   sardata_free(input);
   sardata_free(output);
+  if (outlook)
+    fltdata_free(outlook);
+  if (outhW)
+    fltdata_free(outhW);
+  if (outhP)
+    fltdata_free(outhP);
+  if (outS)
+    fltdata_free(outS);
 }

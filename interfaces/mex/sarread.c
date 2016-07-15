@@ -1,9 +1,9 @@
 /*
 ** sarread.c: Matlab interface to load SAR data from disk
 **
-** This file is part of NL-SAR Toolbox version 0.6.
+** This file is part of NL-SAR Toolbox version 0.7.
 **
-** Copyright Charles-Alban Deledalle (2013)
+** Copyright Charles-Alban Deledalle (2015)
 ** Email charles-alban.deledalle@math.u-bordeaux1.fr
 **
 ** This software is a computer program whose purpose is to provide a
@@ -50,19 +50,31 @@
 static void usage()
 {
   char str[1024];
-  sprintf(str, "usage: sarout = sarread(filename)\n");
+  sprintf(str, "usage: sarout = sarread(filename, [xoffset, yoffset, width, height])\n");
   mexErrMsgTxt(str);
 }
+
+#define isScalarValue(a) (mxIsNumeric(a) && !mxIsComplex(a) && mxGetM(a) == 1 && mxGetN(a) == 1)
 
 void mexFunction(int nlhs, mxArray *plhs[],
 		 int nrhs, const mxArray *prhs[])
 {
-  if (nrhs != 1 || nlhs > 1)
+  long int xoffset = 0;
+  long int yoffset = 0;
+  long int width   = -1;
+  long int height  = -1;
+
+  if (nrhs < 1 || nrhs > 5 || nlhs > 1)
     {
       usage();
       return;
     }
-  if (mxIsChar(prhs[0]) != 1 || mxGetM(prhs[0]) != 1)
+  if ((mxIsChar(prhs[0]) != 1 || mxGetM(prhs[0]) != 1) ||
+      (nrhs > 1 && !isScalarValue(prhs[1])) ||
+      (nrhs > 2 && !isScalarValue(prhs[2])) ||
+      (nrhs > 3 && !isScalarValue(prhs[3])) ||
+      (nrhs > 4 && !isScalarValue(prhs[4])))
+
     {
       usage();
       return;
@@ -72,9 +84,19 @@ void mexFunction(int nlhs, mxArray *plhs[],
   char* fn_in  = mxCalloc(fn_in_len, sizeof(char));
   mxGetString(prhs[0], fn_in, fn_in_len);
 
+  if (nrhs > 1) xoffset = (long int) *mxGetPr(prhs[1]);
+  if (nrhs > 2) yoffset = (long int) *mxGetPr(prhs[2]);
+  if (nrhs > 3) width   = (long int) *mxGetPr(prhs[3]);
+  if (nrhs > 4) height  = (long int) *mxGetPr(prhs[4]);
+
   int i, j, k, l, M, N, D;
   sardata* sar_out = sardata_alloc();
-  if (!(sar_out = sarread(fn_in, sar_out)))
+  if (!(sar_out = sarread_header(fn_in, sar_out)))
+    {
+      mexErrMsgTxt(sarerror);
+      return;
+    }
+  if (!(sar_out = sarread_extract(fn_in, sar_out, xoffset, yoffset, width, height)))
     {
       mexErrMsgTxt(sarerror);
       return;

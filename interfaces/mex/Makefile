@@ -1,8 +1,8 @@
 #   Makefile: make program to compile the Matlab interface
 #
-#   This file is part of NL-SAR Toolbox version 0.6.
+#   This file is part of NL-SAR Toolbox version 0.7.
 #
-#   Copyright Charles-Alban Deledalle (2013)
+#   Copyright Charles-Alban Deledalle (2015)
 #   Email charles-alban.deledalle@math.u-bordeaux1.fr
 #
 #   charles (dot) deledalle (at) gmail (dot) com
@@ -49,15 +49,17 @@ STATICLIBS=../../lib/libnlsartoolbox.a $(STATICLIBS_MEX) $(STATICLIBS_COMMON)
 COMMON=	sarprintf.o sarwaitbar.o
 
 MAIN=	sarinfo.o sarread.o sarwrite.o \
-	sar2rgb.o sarnlsar.o \
-	sarboxcar.o sardiskcar.o sargausscar.o
+	sar2rgb.o sarnlsar.o sargetweights.o \
+	sarnlstats.o sarnlstats_free.o sarnlstats_write.o sarnlstats_read.o \
+	sarboxcar.o sardiskcar.o sargausscar.o \
+	sarhomogeneous.o
 
 DST=	$(COMMON) $(MAIN)
 SRC=	$(DST:.o=.c)
 
 TARGETS=$(MAIN:.o=.$(MEXEXT))
 
-ALL=$(TARGETS) *.m
+ALL=$(TARGETS) *.m *.fig
 
 .SUFFIXES : .c .o .so .$(MEXEXT)
 

@@ -1,8 +1,8 @@
 #   Makefile: make program to compile the CLI interface
 #
-#   This file is part of NL-SAR Toolbox version 0.6.
+#   This file is part of NL-SAR Toolbox version 0.7.
 #
-#   Copyright Charles-Alban Deledalle (2013)
+#   Copyright Charles-Alban Deledalle (2015)
 #   Email charles-alban.deledalle@math.u-bordeaux1.fr
 #
 #   This software is a computer program whose purpose is to provide a
@@ -46,9 +46,9 @@ STATICLIBS=$(STATICLIBS_CLI) $(STATICLIBS_COMMON)
 COMMON=	sarprintf.o sarwaitbar.o
 
 MAIN=   sar2ppm.o sarconvert.o sarinfo.o sarextract.o \
-	sarhist.o sarnoise.o sarmire.o \
+	sarhist.o sarnoise.o sarmire.o sarstats.o \
 	sarboxcar.o sardiskcar.o sargausscar.o \
-	sarnlsar.o \
+	sarnlsar.o sarnlstats.o sargetweights.o \
 	sarjoin.o sarcat.o
 
 DST=	$(COMMON) $(MAIN)

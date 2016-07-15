@@ -1,9 +1,9 @@
 ##
 ## Makefile: compilation script for th NL-SAR Toolbox
 ##
-## This file is part of NL-SAR Toolbox version 0.6.
+## This file is part of NL-SAR Toolbox version 0.7.
 ##
-## Copyright Charles-Alban Deledalle (2013)
+## Copyright Charles-Alban Deledalle (2015)
 ## Email charles-alban.deledalle@math.u-bordeaux1.fr
 ##
 ## This software is a computer program whose purpose is to provide a
@@ -37,7 +37,7 @@
 ##
 ##
 ## Started on  Wed Jul 24 14:55:39 2013 Charles-Alban Deledalle
-## Last update Wed Nov 20 17:55:50 2013 Charles-Alban Deledalle
+## Last update Mon May 11 15:43:32 2015 Charles-Alban Deledalle
 ##
 
 MAKEFILE_RULES=Makefile.rules
@@ -63,7 +63,10 @@ SRC=	tools/sarerror.c tools/sarprintf.c tools/sarwaitbar.c \
 	algos/nlsar/sarsimstats.c \
 	algos/nlsar/sarsim_glrwishart.c \
 	algos/nlsar/phi.c \
-	algos/noisegen/noisegen.c
+	algos/nlsar/spirale.c \
+	algos/nlsar/getweights.c \
+	algos/noisegen/noisegen.c \
+	algos/noiseest/noiseest.c
 
 DST=	$(SRC:.c=.o)
 
@@ -76,6 +79,7 @@ all:	$(TARGETS)
 	[ "$(DOIDL)" != "1" ]       || make -C interfaces/idl
 	[ "$(DOMEX)" != "1" ]       || make -C interfaces/mex
 	[ "$(DOPYTHON)" != "1" ]    || make -C interfaces/python
+	[ "$(DOPYTHON3)" != "1" ]   || make -C interfaces/python3
 	[ "$(DOPOLSARPRO)" != "1" ] || make -C interfaces/polsarpro
 	[ "$(DODOC)" != "1" ]       || make -C doc
 
@@ -99,6 +103,7 @@ install:
 	[ "$(DOIDL)" != "1" ]       || make -C interfaces/idl install
 	[ "$(DOMEX)" != "1" ]       || make -C interfaces/mex install
 	[ "$(DOPYTHON)" != "1" ]    || make -C interfaces/python install
+	[ "$(DOPYTHON3)" != "1" ]   || make -C interfaces/python3 install
 	[ "$(DOPOLSARPRO)" != "1" ] || make -C interfaces/polsarpro install
 	make -C interfaces/lib install
 
@@ -108,6 +113,7 @@ depend:
 	[ "$(DOIDL)" != "1" ]       || make -C interfaces/idl depend
 	[ "$(DOMEX)" != "1" ]       || make -C interfaces/mex depend
 	[ "$(DOPYTHON)" != "1" ]    || make -C interfaces/python depend
+	[ "$(DOPYTHON3)" != "1" ]   || make -C interfaces/python3 depend
 	[ "$(DOPOLSARPRO)" != "1" ] || make -C interfaces/polsarpro depend
 
 clean:
@@ -116,6 +122,7 @@ clean:
 	[ "$(DOIDL)" != "1" ]       || make -C interfaces/idl clean
 	[ "$(DOMEX)" != "1" ]       || make -C interfaces/mex clean
 	[ "$(DOPYTHON)" != "1" ]    || make -C interfaces/python clean
+	[ "$(DOPYTHON3)" != "1" ]   || make -C interfaces/python3 clean
 	[ "$(DOPOLSARPRO)" != "1" ] || make -C interfaces/polsarpro clean
 	[ "$(DODOC)" != "1" ]       || make -C doc clean
 
@@ -124,6 +131,7 @@ distclean: clean
 	[ "$(DOIDL)" != "1" ]       || make -C interfaces/idl distclean
 	[ "$(DOMEX)" != "1" ]       || make -C interfaces/mex distclean
 	[ "$(DOPYTHON)" != "1" ]    || make -C interfaces/python distclean
+	[ "$(DOPYTHON3)" != "1" ]   || make -C interfaces/python3 distclean
 	[ "$(DOPOLSARPRO)" != "1" ] || make -C interfaces/polsarpro distclean
 	[ "$(DODOC)" != "1" ]       || make -C doc distclean
 	rm -f $(TARGETS) $(MAKEFILE_RULES) $(MAKEFILE_DEPS)

@@ -1,9 +1,9 @@
 /*
 ** nlsartoolbox.c: Python interface of NL-SAR Toolbox
 **
-** This file is part of NL-SAR Toolbox version 0.6.
+** This file is part of NL-SAR Toolbox version 0.7.
 **
-** Copyright Charles-Alban Deledalle (2013)
+** Copyright Charles-Alban Deledalle (2015)
 ** Email charles-alban.deledalle@math.u-bordeaux1.fr
 **
 ** This software is a computer program whose purpose is to provide a
@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Fri Aug 23 18:10:47 2013 Charles-Alban Deledalle
-** Last update Fri Aug 23 18:10:49 2013 Charles-Alban Deledalle
+** Last update Wed Jul 22 14:06:42 2015 Charles-Alban Deledalle
 */
 
 #include <Python.h>
@@ -50,6 +50,11 @@
 
 // To avoid a segfault and a warning
 #define PYINIT {self = self; import_array1(NULL);}
+
+typedef union {
+    double	d;
+    void*	p;
+} double_and_ptr ;
 
 static PyObject* py_sarread(PyObject* self, PyObject* args)
 {
@@ -260,39 +265,133 @@ static PyObject* py_sarshow(PyObject* self, PyObject* args)
   return Py_True;
 }
 
-static PyObject* py_sarnlsar(PyObject* self, PyObject* args)
+static PyObject* py_sarnlstats(PyObject* self, PyObject* args)
 {
-  float L;
-  int hW = 12, hP = 5, verbose = 1;
+  float L = 1;
+  int verbose = 1, hWmin = 1, hWmax = 12, hPmin = 1, hPmax = 5;
   PyArrayObject* py_in;
-  PyArrayObject* py_noise = NULL;
-  PyObject* py_out;
-  PyObject* py_look;
-  npy_intp dims[4];
-  int ndims;
+  sarsimstats* stats;
   sardata* input;
-  sardata* sar_noise = NULL;
-  sardata* output;
-  fltdata* look = NULL;
+  double_and_ptr s;
 
   PYINIT;
 
   // Input
-  if (!PyArg_ParseTuple(args, "Of|iii", (PyObject *) &py_in, &L, &verbose, &hW, &hP, &py_noise))
+  if (!PyArg_ParseTuple(args, "Of|iiiii", (PyObject *) &py_in, &L, &verbose,
+			&hWmin, &hWmax, &hPmin, &hPmax))
     return NULL;
   if (py_in == NULL)
     return NULL;
   if (!(input = PyArrayObject2sardata(py_in)))
     return NULL;
-  if (py_noise)
+
+  // Processing
+  if (!(stats = sarnlstats(input, L, 5, verbose, hWmin, hWmax, hPmin, hPmax)))
     {
-      if (!(sar_noise = PyArrayObject2sardata(py_noise)))
-	return NULL;
+      PyErr_SetString(PyExc_StandardError, sarerror);
+      return NULL;
     }
+  sardata_free(input);
+
+  s.p = stats;
+  return Py_BuildValue("d", s.d);
+}
+
+static PyObject* py_sarnlstats_free(PyObject* self, PyObject* args)
+{
+  sarsimstats* stats;
+  double_and_ptr s;
+
+  PYINIT;
+
+  // Input
+  if (!PyArg_ParseTuple(args, "d", &s.d))
+    return NULL;
+  if (!(stats = s.p))
+    return NULL;
+
+  sarnlstats_free(stats);
+
+  return Py_True;
+}
+
+static PyObject* py_sarnlstats_read(PyObject* self, PyObject* args)
+{
+  sarsimstats* stats;
+  double_and_ptr s;
+  char* fn_stats;
+
+  PYINIT;
+
+  // Input
+  if (!PyArg_ParseTuple(args, "s", &fn_stats))
+    return NULL;
+
+  if (!(stats = sarnlstats_read(fn_stats)))
+    {
+      sarerror_msg_msg("Cannot open file %s", fn_stats);
+      PyErr_SetString(PyExc_StandardError, sarerror);
+      return NULL;
+    }
+
+  s.p = stats;
+  return Py_BuildValue("d", s.d);
+}
+
+static PyObject* py_sarnlstats_write(PyObject* self, PyObject* args)
+{
+  sarsimstats* stats;
+  double_and_ptr s;
+  char* fn_stats;
+
+  PYINIT;
+
+  // Input
+  if (!PyArg_ParseTuple(args, "ds", &s.d, &fn_stats))
+    return NULL;
+  if (!(stats = s.p))
+    return NULL;
+
+  if (!(sarnlstats_write(stats, fn_stats)))
+    {
+      sarerror_msg_msg("Cannot create file %s", fn_stats);
+      PyErr_SetString(PyExc_StandardError, sarerror);
+      return NULL;
+    }
+
+  return Py_True;
+}
+
+static PyObject* py_sarnlsar(PyObject* self, PyObject* args)
+{
+  int verbose = 1;
+  PyArrayObject* py_in;
+  PyObject* py_out;
+  PyObject* py_look;
+  sarsimstats* stats;
+  npy_intp dims[4];
+  int ndims;
+  sardata* input;
+  sardata* output;
+  fltdata* look = NULL;
+  double_and_ptr s;
+
+  PYINIT;
+
+  // Input
+  if (!PyArg_ParseTuple(args, "Od|i", (PyObject *) &py_in, &s.d, &verbose))
+    return NULL;
+  if (py_in == NULL)
+    return NULL;
+  if (!(stats = s.p))
+    return NULL;
+  if (!(input = PyArrayObject2sardata(py_in)))
+    return NULL;
 
   // Processing
   output = sardata_alloc();
-  if (!(output = sarnlsar(input, output, L, 5, verbose, hW, hP, sar_noise, &look)))
+  look = fltdata_alloc_size(input->M, input->N, 1);
+  if (!(output = sarnlsar(input, output, stats, 2, verbose, look)))
     {
       PyErr_SetString(PyExc_StandardError, sarerror);
       return NULL;
@@ -315,8 +414,6 @@ static PyObject* py_sarnlsar(PyObject* self, PyObject* args)
 				      NPY_FLOAT,
 				      look->array);
 
-  if (sar_noise)
-    sardata_free(sar_noise);
   if (look)
     free(look);
   sardata_free(input);
@@ -458,15 +555,19 @@ static PyObject* py_sargausscar(PyObject* self, PyObject* args)
 }
 
 static PyMethodDef nlsartoolbox_methods[] = {
-  {"sarread",     py_sarread,     METH_VARARGS},
-  {"sarwrite",    py_sarwrite,    METH_VARARGS},
-  {"sarinfo",     py_sarinfo,     METH_VARARGS},
-  {"sar2rgb",     py_sar2rgb,     METH_VARARGS},
-  {"sarshow",     py_sarshow,     METH_VARARGS},
-  {"sarnlsar",    py_sarnlsar,    METH_VARARGS},
-  {"sarboxcar",   py_sarboxcar,   METH_VARARGS},
-  {"sardiskcar",  py_sardiskcar,  METH_VARARGS},
-  {"sargausscar", py_sargausscar, METH_VARARGS},
+  {"sarread",		py_sarread,		METH_VARARGS},
+  {"sarwrite",		py_sarwrite,		METH_VARARGS},
+  {"sarinfo",		py_sarinfo,		METH_VARARGS},
+  {"sar2rgb",		py_sar2rgb,		METH_VARARGS},
+  {"sarshow",		py_sarshow,		METH_VARARGS},
+  {"sarnlstats",	py_sarnlstats,		METH_VARARGS},
+  {"sarnlstats_free",	py_sarnlstats_free,	METH_VARARGS},
+  {"sarnlstats_read",	py_sarnlstats_read,	METH_VARARGS},
+  {"sarnlstats_write",	py_sarnlstats_write,	METH_VARARGS},
+  {"sarnlsar",		py_sarnlsar,		METH_VARARGS},
+  {"sarboxcar",		py_sarboxcar,		METH_VARARGS},
+  {"sardiskcar",	py_sardiskcar,		METH_VARARGS},
+  {"sargausscar",	py_sargausscar,		METH_VARARGS},
   {NULL, NULL}
 };
 

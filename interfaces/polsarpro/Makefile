@@ -1,8 +1,8 @@
 #   Makefile: make program to compile the Polsarpro interface
 #
-#   This file is part of NL-SAR Toolbox version 0.6.
+#   This file is part of NL-SAR Toolbox version 0.7.
 #
-#   Copyright Charles-Alban Deledalle (2013)
+#   Copyright Charles-Alban Deledalle (2015)
 #   Email charles-alban.deledalle@math.u-bordeaux1.fr
 #
 #   charles (dot) deledalle (at) gmail (dot) com

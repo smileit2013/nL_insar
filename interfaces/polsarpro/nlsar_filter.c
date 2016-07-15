@@ -1,9 +1,9 @@
 /*
 ** nlsar_filter.c: CLI of the NL-SAR filter for PolSARpro
 **
-** This file is part of NL-SAR Toolbox version 0.6.
+** This file is part of NL-SAR Toolbox version 0.7.
 **
-** Copyright Charles-Alban Deledalle (2013)
+** Copyright Charles-Alban Deledalle (2015)
 ** Email charles-alban.deledalle@math.u-bordeaux1.fr
 **
 ** This software is a computer program whose purpose is to provide a
@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 14:44:53 2013 Charles-Alban Deledalle
-** Last update Thu Apr 10 17:17:26 2014 Charles-Alban Deledalle
+** Last update Wed Jul 22 13:56:01 2015 Charles-Alban Deledalle
 */
 
 #include <stdio.h>
@@ -107,11 +107,13 @@ int main(int argc, char* argv[])
 	}
     }
   output = sardata_alloc();
-  if (!(output = sarnlsar(input, output, L, 4, verbose, hW, hP, sar_noise)))
-    {
-      fprintf(stderr, "%s\n", sarerror);
-      return 2;
-    }
+  /* if (!(output = sarnlsar(input, output, L, 4, verbose, hW, hP, sar_noise))) */
+  /*   { */
+  /*     fprintf(stderr, "%s\n", sarerror); */
+  /*     return 2; */
+  /*   } */
+  fprintf(stderr, "Deprecated FIXME\n");
+  return 2;
   if (verbose)
     sarprintf("Save image\n");
   if (!(sarwrite(output, fn_out)))

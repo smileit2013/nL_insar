@@ -1,9 +1,9 @@
 #!/bin/sh
 ## example_cli.sh: Example of a shell script using NL-SAR Toolbox
 ##
-## This file is part of NL-SAR Toolbox version 0.6.
+## This file is part of NL-SAR Toolbox version 0.7.
 ##
-## Copyright Charles-Alban Deledalle (2013)
+## Copyright Charles-Alban Deledalle (2015)
 ## Email charles-alban.deledalle@math.u-bordeaux1.fr
 ##
 ## This software is a computer program whose purpose is to provide a
@@ -37,16 +37,25 @@
 ##
 ##
 ## Started on  Fri Aug 23 18:15:07 2013 Charles-Alban Deledalle
-## Last update Fri Aug 23 18:15:12 2013 Charles-Alban Deledalle
+## Last update Fri Jul 24 17:10:12 2015 Charles-Alban Deledalle
 ##
 
-sarmire example.rat 256 256 3 3
+D=3 # input number of channels
+L=3 # input number of looks
+
+sarmire example.rat 256 256 $D $L
 
 sarinfo example.rat
 
-sargausscar example.rat example_gauss.rat
-sarnlsar    example.rat example_nl.rat 3
+sargausscar       example.rat example_gauss.rat
 
-sarcat example.rat example_nl.rat example_gauss.rat example_fuzion.rat 1 3
+sarnoise          noise.rat 48 48 $D $L
+sarnlstats        noise.rat noise.stats $L
+sarnlsar          example.rat example_nl.rat noise.stats 1 example_enl.pgm
+sargetweights	  example.rat weights.pgm noise.stats 127 197 12 1 0
 
-sarshow	    example_fuzion.rat
+sarcat            example.rat example_nl.rat example_gauss.rat example_fuzion.rat 1 3
+
+sarshow		  example_fuzion.rat &
+$NLSAR_VIEWER	  example_enl.pgm &
+$NLSAR_VIEWER	  weights.pgm

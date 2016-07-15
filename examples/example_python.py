@@ -1,9 +1,9 @@
 ##
 ## example_python.py: Example of a Python program using NL-SAR Toolbox
 ##
-## This file is part of NL-SAR Toolbox version 0.6.
+## This file is part of NL-SAR Toolbox version 0.7.
 ##
-## Copyright Charles-Alban Deledalle (2013)
+## Copyright Charles-Alban Deledalle (2015)
 ## Email charles-alban.deledalle@math.u-bordeaux1.fr
 ##
 ## This software is a computer program whose purpose is to provide a
@@ -37,27 +37,33 @@
 ##
 ##
 ## Started on  Fri Aug 23 18:11:59 2013 Charles-Alban Deledalle
-## Last update Fri Aug 23 18:13:54 2013 Charles-Alban Deledalle
+## Last update Mon Jul 20 17:39:05 2015 Charles-Alban Deledalle
 ##
 
 import nlsartoolbox as nlsartb
 
 try:
-	M, N, D = nlsartb.sarinfo('example.rat')
+    L = 3 # input number of looks
 
-	print(M, N, D)
+    M, N, D = nlsartb.sarinfo('example.rat')
 
-	sarimage = nlsartb.sarread('example.rat')
+    print(M, N, D)
 
-	sarimage_box   = nlsartb.sarboxcar(sarimage)
-	sarimage_disk  = nlsartb.sardiskcar(sarimage)
-	sarimage_gauss = nlsartb.sargausscar(sarimage)
-	sarimage_nl, eqlook_nl = nlsartb.sarnlsar(sarimage, 3)
+    sarimage = nlsartb.sarread('example.rat')
 
-	nlsartb.sarwrite(sarimage_box,   'example_box.rat');
-	nlsartb.sarwrite(sarimage_disk,  'example_disk.rat');
-	nlsartb.sarwrite(sarimage_gauss, 'example_gauss.rat');
-	nlsartb.sarwrite(sarimage_nl,    'example_nl.rat');
+    sarimage_box   = nlsartb.sarboxcar(sarimage)
+    sarimage_disk  = nlsartb.sardiskcar(sarimage)
+    sarimage_gauss = nlsartb.sargausscar(sarimage)
+
+    sarnoise = nlsartb.sarread('noise.rat')
+    stats = nlsartb.sarnlstats(sarnoise, L)
+    sarimage_nl, eqlook_nl = nlsartb.sarnlsar(sarimage, stats)
+    nlsartb.sarnlstats_free(stats)
+
+    nlsartb.sarwrite(sarimage_box,   'example_box.rat');
+    nlsartb.sarwrite(sarimage_disk,  'example_disk.rat');
+    nlsartb.sarwrite(sarimage_gauss, 'example_gauss.rat');
+    nlsartb.sarwrite(sarimage_nl,    'example_nl.rat');
 
 except IOError as error:
 	print(error)

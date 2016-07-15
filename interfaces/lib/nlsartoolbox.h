@@ -1,9 +1,9 @@
 /*
 ** interface.h: Interface to NL-SAR Toolbox
 **
-** This file is part of NL-SAR Toolbox version 0.6.
+** This file is part of NL-SAR Toolbox version 0.7.
 **
-** Copyright Charles-Alban Deledalle (2013)
+** Copyright Charles-Alban Deledalle (2015)
 ** Email charles-alban.deledalle@math.u-bordeaux1.fr
 **
 ** This software is a computer program whose purpose is to provide a
@@ -66,6 +66,10 @@ int sarprintf_std_ret(const char* format, ...);
 int sarprintf_std_warning(const char* format, ...);
 int sarprintf_std_error(const char* format, ...);
 
+int sarwaitbar_std_open(void);
+int sarwaitbar_std_update(int percent);
+int sarwaitbar_std_close(void);
+
 // Wrappers for output printing on interface dependent input/ouput
 extern int (*sarprintf)(const char* format, ...);
 extern int (*sarprintf_ret)(const char* format, ...);
@@ -73,9 +77,9 @@ extern int (*sarprintf_warning)(const char* format, ...);
 extern int (*sarprintf_error)(const char* format, ...);
 
 // Wrappers for waitbar on interface dependent input/ouput
-extern int (*sarwaitbar_open)(const char* format, ...);
-extern int (*sarwaitbar_update)(const char* format, ...);
-extern int (*sarwaitbar_close)(const char* format, ...);
+extern int (*sarwaitbar_open)(void);
+extern int (*sarwaitbar_update)(int percent);
+extern int (*sarwaitbar_close)(void);
 
 // Functions for managing error messages
 extern char sarerror[2048];
@@ -115,13 +119,26 @@ sardata*	sarboxcar(const sardata*	input, sardata* output, int hW);
 sardata*	sardiskcar(const sardata*	input, sardata* output, int hW);
 sardata*	sargausscar(const sardata*	input, sardata* output, int hW);
 
-sardata*	sarnlsar(const sardata*		input, sardata* output,
-			 float L, int n_args, ...
+void*		sarnlstats(const sardata*		noise,
+			   float			L,
+			   int n_args, ...
+			   // int verbose = 1,
+			   // int hW = 12,
+			   // int hP = 5,
+			   );
+int		sarnlstats_write(void* stats, const char* filename);
+  void*		sarnlstats_read(const char* filename);
+  void*		sarnlstats_free(void* stats);
+
+sardata*	sarnlsar(const sardata*			input,
+			 sardata*			output,
+			 const void* const		stats,
+			 int n_args, ...
 			 // int verbose = 1,
-			 // int hW = 12,
-			 // int hP = 5,
-			 // sardata* sar_noise = iid L Wishart,
-			 // fltdata** look = NULL,
+			 // fltdata* lookmap = NULL,
+			 // fltdata* hWmap = NULL,
+			 // fltdata* hPmap = NULL,
+			 // fltdata* Smap = NULL,
 			 );
 
 // SAR -> RGB rendering

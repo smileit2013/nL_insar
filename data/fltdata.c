@@ -1,9 +1,9 @@
 /*
 ** fltdata.c: manipulation of FLT data
 **
-** This file is part of NL-SAR Toolbox version 0.6.
+** This file is part of NL-SAR Toolbox version 0.7.
 **
-** Copyright Charles-Alban Deledalle (2013)
+** Copyright Charles-Alban Deledalle (2015)
 ** Email charles-alban.deledalle@math.u-bordeaux1.fr
 **
 ** This software is a computer program whose purpose is to provide a
@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:54:17 2013 Charles-Alban Deledalle
-** Last update Wed Jul 24 15:54:21 2013 Charles-Alban Deledalle
+** Last update Mon Nov 17 18:21:30 2014 Charles-Alban Deledalle
 */
 
 #include <stdio.h>
@@ -79,30 +79,11 @@ fltdata* fltdata_calloc_size(int M, int N, int D)
 
 fltdata* fltdata_realloc_size(fltdata* flt, int M, int N, int D)
 {
-  int i, j;
   if (!flt)
     return fltdata_alloc_size(M, N, D);
-  if (flt->N == N)
-    {
-      flt->M = M;
-      return flt;
-    }
-  if (M * N > flt->M * flt->N)
-    flt->array = realloc(flt->array, D * M * N * sizeof(unsigned char));
-  if (N > flt->N)
-    for (i = MIN(M, flt->M) - 1; i >= 0; --i)
-      for (j = MIN(N, flt->N) - 1; j >= 0; --j)
-	memcpy(&flt->array[(i * N + j) * D],
-	       &FLTDATA_ACCESS(flt, i, j, 0),
-	       D * sizeof(unsigned char));
-  else
-    for (i = 0; i < MIN(M, flt->M); ++i)
-      for (j = 0; j < MIN(N, flt->N); ++j)
-	memcpy(&flt->array[(i * N + j) * D],
-	       &FLTDATA_ACCESS(flt, i, j, 0),
-	       D * sizeof(unsigned char));
-  if (M * N <= flt->M * flt->N)
-    flt->array = realloc(flt->array, D * M * N * sizeof(unsigned char));
+  flt->array =
+    realloc(flt->array, M * N * D * sizeof(float));
+  flt->D = D;
   flt->M = M;
   flt->N = N;
   return flt;

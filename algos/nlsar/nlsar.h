@@ -1,9 +1,9 @@
 /*
 ** nlsar.h: declaration of the NL-SAR filter
 **
-** This file is part of NL-SAR Toolbox version 0.6.
+** This file is part of NL-SAR Toolbox version 0.7.
 **
-** Copyright Charles-Alban Deledalle (2013)
+** Copyright Charles-Alban Deledalle (2015)
 ** Email charles-alban.deledalle@math.u-bordeaux1.fr
 **
 ** This software is a computer program whose purpose is to provide a
@@ -45,16 +45,24 @@
 
 # include "data/sardata.h"
 # include "data/fltdata.h"
+# include "sarsimstats.h"
 
-sardata*	sarnlsar(const sardata* input,
-			 sardata* output,
-			 float L, int n_args, ...
+sardata*	sarnlsar(const sardata*			input,
+			 sardata*			output,
+			 const sarsimstats* const	stats,
+			 int n_args, ...
 			 // int verbose = 1,
-			 // int hW = 12,
-			 // int hP = 5,
-			 // sardata* sar_noise = iid L Wishart,
-			 // fltdata** look = NULL,
+			 // fltdata* lookmap = NULL,
+			 // fltdata* hWmap = NULL,
+			 // fltdata* hPmap = NULL,
+			 // fltdata* Smap = NULL,
 			 );
+
+fltdata*	sargetweights(const sardata* input,
+			      fltdata* outweights,
+			      const sarsimstats* const		stats,
+			      int x, int y,
+			      int hW, int hP, int S);
 
 #endif //NLSAR_H_
 

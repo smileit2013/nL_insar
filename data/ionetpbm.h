@@ -1,9 +1,9 @@
 /*
 ** ionetpbm.h: declarations for exporting in NetPGM formats
 **
-** This file is part of NL-SAR Toolbox version 0.6.
+** This file is part of NL-SAR Toolbox version 0.7.
 **
-** Copyright Charles-Alban Deledalle (2013)
+** Copyright Charles-Alban Deledalle (2015)
 ** Email charles-alban.deledalle@math.u-bordeaux1.fr
 **
 ** This software is a computer program whose purpose is to provide a
@@ -37,14 +37,17 @@
 **
 **
 ** Started on  Wed Jul 24 15:50:16 2013 Charles-Alban Deledalle
-** Last update Fri Aug 23 17:05:16 2013 Charles-Alban Deledalle
+** Last update Fri Jun 19 16:15:55 2015 Charles-Alban Deledalle
 */
 
 #ifndef IONETPGM_H_
 # define IONETPGM_H_
 
+# include "data/fltdata.h"
 # include "data/rgbdata.h"
 
+int pgmwrite_flt(const fltdata* gray, const char* filename);
+int pgmwrite(const unsigned char* gray, int M, int N, const char* filename);
 int ppmwrite(const rgbdata* rgb, const char* filename);
 
 #endif //!IONETPGM_H_

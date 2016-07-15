@@ -1,9 +1,9 @@
 /*
 ** sarwaitbar.h: declarations of wrappers for waitbar
 **
-** This file is part of NL-SAR Toolbox version 0.6.
+** This file is part of NL-SAR Toolbox version 0.7.
 **
-** Copyright Charles-Alban Deledalle (2013)
+** Copyright Charles-Alban Deledalle (2015)
 ** Email charles-alban.deledalle@math.u-bordeaux1.fr
 **
 ** This software is a computer program whose purpose is to provide a
@@ -49,8 +49,8 @@ int sarwaitbar_std_open(void);
 int sarwaitbar_std_close(void);
 
 // Wrappers for waitbar on interface dependent input/ouput
-int sarwaitbar_update(int);
-int sarwaitbar_open(void);
-int sarwaitbar_close(void);
+extern int (*sarwaitbar_open)(void);
+extern int (*sarwaitbar_update)(int percent);
+extern int (*sarwaitbar_close)(void);
 
 #endif //SARWAITBAR_H_
