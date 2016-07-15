@@ -44,6 +44,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "tools/sarerror.h"
+#include "tools/sarprintf.h"
 
 float dichotomy_inv_decfunc(float x_min, float x_max, float y, float precision,
 			    float (*func) (float))
@@ -55,7 +56,7 @@ float dichotomy_inv_decfunc(float x_min, float x_max, float y, float precision,
     return x_center;
   if (y < func(x_max) || y > func(x_min))
     {
-      fprintf(stderr, "Value out of bounds, precision probably too low\n");
+      sarprintf_error("Value out of bounds, precision probably too low\n");
       return x_center;
     }
   if (y > y_center)
@@ -74,7 +75,7 @@ float dichotomy_inv_incfunc(float x_min, float x_max, float y, float precision,
     return x_center;
   if (y < func(x_min) || y > func(x_max))
     {
-      fprintf(stderr, "Value out of bounds, precision probably too low\n");
+      sarprintf_error("Value out of bounds, precision probably too low\n");
       return x_center;
     }
   if (y < y_center)

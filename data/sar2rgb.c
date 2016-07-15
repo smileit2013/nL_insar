@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:51:53 2013 Charles-Alban Deledalle
-** Last update Wed Jul 24 15:51:59 2013 Charles-Alban Deledalle
+** Last update Fri Aug 23 17:07:42 2013 Charles-Alban Deledalle
 */
 
 #include <stdio.h>
@@ -68,16 +68,17 @@ static float compute_thr(const float* values, int M, int N, float alpha)
   return mean + alpha * sqrtf(var);
 }
 
-rgbdata*	 sar2rgb(const sardata* sar, float alpha, float gamma)
+rgbdata*	 sar2rgb(const sardata* sar, rgbdata* rgb, float alpha, float gamma)
 {
   int M = sar->M;
   int N = sar->N;
   int i, j, v;
-  rgbdata* rgb = rgbdata_alloc_size(M, N);
   float* valuesR = malloc(M * N * sizeof(float));
   float* valuesG = NULL;
   float* valuesB = NULL;
   float zeta;
+
+  rgb = rgbdata_realloc_size(rgb, M, N);
   if (!rgb)
     {
       sarerror_msg_msg("Cannot allocate RGB image");
@@ -186,6 +187,7 @@ rgbdata*	 sar2rgb(const sardata* sar, float alpha, float gamma)
 	if (sar->D == 3)
 	  break;
 
+	rgb = rgbdata_realloc_size(rgb, M, 3 * N);
 	for (i = 0; i < M; ++i)
 	  for (j = 0; j < N; ++j)
 	    RGBDATA_ACCESS(rgb, i, j + N, 0) =

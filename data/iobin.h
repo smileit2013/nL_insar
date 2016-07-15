@@ -45,11 +45,11 @@
 
 #include "sardata.h"
 
-sardata*	readbin_extract(const char* dirname, sardata* sar,
+sardata*	binread_extract(const char* dirname, sardata* sar,
 				long int xoffset, long int yoffset,
 				long int width, long int height);
-sardata*	readbin(const char* dirname, sardata* sar);
-sardata*	readbin_header(const char* dirname, sardata* sar);
-int		writebin(const char* dirname, const sardata* sar);
+sardata*	binread(const char* dirname, sardata* sar);
+sardata*	binread_header(const char* dirname, sardata* sar);
+int		binwrite(const sardata* sar, const char* dirname);
 
 #endif //!IOBIN_H_

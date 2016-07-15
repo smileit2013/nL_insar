@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:53:43 2013 Charles-Alban Deledalle
-** Last update Wed Jul 24 15:53:48 2013 Charles-Alban Deledalle
+** Last update Fri Aug 23 17:04:12 2013 Charles-Alban Deledalle
 */
 
 #include <stdio.h>
@@ -47,7 +47,7 @@
 #include "tools/sarerror.h"
 #include "ionetpbm.h"
 
-int writepgm(const unsigned char* buffer_gray, int M, int N, const char* filename)
+int pgmwrite(const unsigned char* buffer_gray, int M, int N, const char* filename)
 {
   FILE* f = fopen(filename, "w");
   if (!f)
@@ -63,7 +63,7 @@ int writepgm(const unsigned char* buffer_gray, int M, int N, const char* filenam
   return 1;
 }
 
-int writeppm(const rgbdata* rgb, const char* filename)
+int ppmwrite(const rgbdata* rgb, const char* filename)
 {
   FILE* f = fopen(filename, "w");
   if (!f)

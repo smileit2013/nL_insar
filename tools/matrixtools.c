@@ -46,10 +46,13 @@
 #include <complex.h>
 #include "mathtools.h"
 #include "matrixtools.h"
+#include "sarprintf.h"
 
 #ifdef LAPACK
  int cpotrf_(const char *uplo, long int *n, float complex *a,
 	     long int *lda, long int *info);
+#endif
+#ifdef BLAS
  int ctrsm_(char *side, char *uplo, char *transa, char *diag, 
 	    long int *m, long int *n,
 	    float complex *alpha, float complex *a, long int *lda,
@@ -103,8 +106,8 @@ float det(int D, const float complex* C)
 	free(CHO_C);
 	return res;
 #else //LAPACK
-	fprintf(stderr, "Determinant for matrix of dimension %d required LAPACK to be installed.\n", D);
-	fprintf(stderr, "Please install CLAPACK, configure and compile again\n");
+	sarprintf_std_error("Error: Determinant for matrix of dimension %d required LAPACK to be installed.\n", D);
+	sarprintf_std_error("       Please install CLAPACK, configure and recompile\n");
 	exit(3);
 	return 1;
 #endif //LAPACK
@@ -115,14 +118,14 @@ float complex trace_prod_invC1_C2(int D,
 				  const float complex* C1,
 				  const float complex* C2)
 {
-#ifdef LAPACK
+#if defined(BLAS) && defined(LAPACK)
   int k, l;
   float complex* CHO_C1;
   float complex* INV_L1_L2;
   long int info, longD = D;
   float res;
   float complex alpha = 1;
-#endif //LAPACK
+#endif //BLAS && LAPACK
   switch (D)
     {
       case 1:
@@ -160,7 +163,7 @@ float complex trace_prod_invC1_C2(int D,
       	   * crealf(MATRIX_ACCESS(C2, D, 2, 2))) /
       	  det(D, C1);
       default:
-#ifdef LAPACK
+#if defined(BLAS) && defined(LAPACK)
 	// tr(C1^-1 * C2) = Sum(k,l) | (L1^-1 * L2)(k,l) |^2
 	// with L1 and L2 the cholesky lower matrix of C1 and C2
 	CHO_C1 = malloc(D * D * sizeof(float complex));
@@ -183,11 +186,11 @@ float complex trace_prod_invC1_C2(int D,
 	    res += CABS2(INV_L1_L2[k * D + l]);
 	free(INV_L1_L2);
 	return res;
-#else //LAPACK
-	fprintf(stderr, "Determinant for matrix of dimension %d required LAPACK to be installed.\n", D);
-	fprintf(stderr, "Please install CLAPACK, configure and compile again\n");
+#else //BLAS && LAPCK
+	sarprintf_std_error("Calculus for matrix of dimension %d required BLAS and LAPACK to be installed.\n", D);
+	sarprintf_std_error("Please install LAPACK, CBLAS, configure and recompile\n");
 	exit(3);
 	return 1;
-#endif //LAPACK
+#endif //BLAS && LAPCK
     }
 }

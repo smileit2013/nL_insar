@@ -37,7 +37,7 @@
 ##
 ##
 ## Started on  Wed Jul 24 14:55:39 2013 Charles-Alban Deledalle
-## Last update Wed Jul 24 14:55:42 2013 Charles-Alban Deledalle
+## Last update Mon Aug 26 16:56:26 2013 Charles-Alban Deledalle
 ##
 
 MAKEFILE_RULES=Makefile.rules
@@ -46,10 +46,11 @@ MAKEFILE_DEPS=Makefile.deps
 include $(MAKEFILE_RULES)
 
 CFLAGS=$(CFLAGS_LIB) $(CFLAGS_COMMON)
-LDFLAGS=-shared $(LDFLAGS_LIB) $(LDFLAGS_COMMON)
+LDFLAGS=$(LDFLAGS_LIB) $(LDFLAGS_COMMON)
 # gprof -pg
 
-SRC=	tools/sarerror.c tools/matrixtools.c tools/inv_func.c \
+SRC=	tools/sarerror.c tools/sarprintf.c \
+	tools/matrixtools.c tools/inv_func.c \
 	data/iorat.c data/iobin.c data/ioxima.c data/iosar.c \
 	data/ionetpbm.c \
 	data/sardata.c data/rgbdata.c data/fltdata.c \
@@ -60,59 +61,63 @@ SRC=	tools/sarerror.c tools/matrixtools.c tools/inv_func.c \
 	algos/nlsar/nlsar.c \
 	algos/nlsar/sarsimstats.c \
 	algos/nlsar/sarsim_glrwishart.c \
-	algos/nlsar/phi.c
+	algos/nlsar/phi.c \
+	algos/noisegen/noisegen.c
 
 DST=	$(SRC:.c=.o)
 
 .SUFFIXES : .c .o .$(LDEXT)
 
-TARGETS=lib/libnlsar.a lib/libnlsar.$(LDEXT)
+TARGETS=lib/libnlsartoolbox.a lib/libnlsartoolbox.$(LDEXT)
 
 all:	$(TARGETS)
-	[ "$(DOCLI)" != "1" ] || make -C cli
-	[ "$(DOIDL)" != "1" ] || make -C idl
-	[ "$(DOMEX)" != "1" ] || make -C mex
-	[ "$(DODOC)" != "1" ] || make -C doc
+	[ "$(DOCLI)" != "1" ]    || make -C interfaces/cli
+	[ "$(DOIDL)" != "1" ]    || make -C interfaces/idl
+	[ "$(DOMEX)" != "1" ]    || make -C interfaces/mex
+	[ "$(DOPYTHON)" != "1" ] || make -C interfaces/python
+	[ "$(DODOC)" != "1" ]    || make -C doc
 
 -include $(MAKEFILE_DEPS)
 
-lib/libnlsar.a: $(DST)
+lib/libnlsartoolbox.a: $(DST)
 	mkdir -p lib
 	ar cr $@ $(DST)
 	ranlib $@
 
-lib/libnlsar.$(LDEXT): $(DST)
+lib/libnlsartoolbox.$(LDEXT): $(DST)
 	mkdir -p lib
-	$(CC) -o $@ $(DST) $(LDFLAGS)
+	$(CC) -o $@ $(DST) -shared $(LDFLAGS)
 
 .c.o:
 	$(CC) $(CFLAGS) -c $< -o $@
 
 install:
 	install -m 0755 $(TARGETS) $(PREFIX)/lib/
-	[ "$(DOCLI)" != "1" ] || make -C cli install
-	[ "$(DOIDL)" != "1" ] || make -C idl install
-	[ "$(DOMEX)" != "1" ] || make -C mex install
+	[ "$(DOCLI)" != "1" ]    || make -C interfaces/cli install
+	[ "$(DOIDL)" != "1" ]    || make -C interfaces/idl install
+	[ "$(DOMEX)" != "1" ]    || make -C interfaces/mex install
+	[ "$(DOPYTHON)" != "1" ] || make -C interfaces/python install
+	make -C interfaces/lib install
 
 depend:
 	$(CC) -MM $(CFLAGS) $(SRC) > $(MAKEFILE_DEPS)
-	[ "$(DOCLI)" != "1" ] || make -C cli depend
-	[ "$(DOIDL)" != "1" ] || make -C idl depend
-	[ "$(DOMEX)" != "1" ] || make -C mex depend
-
-check:
-	tests/tests.sh
+	[ "$(DOCLI)" != "1" ]    || make -C interfaces/cli depend
+	[ "$(DOIDL)" != "1" ]    || make -C interfaces/idl depend
+	[ "$(DOMEX)" != "1" ]    || make -C interfaces/mex depend
+	[ "$(DOPYTHON)" != "1" ] || make -C interfaces/python depend
 
 clean:
 	rm -f  *.o *~ $(DST)
-	[ "$(DOCLI)" != "1" ] || make -C cli clean
-	[ "$(DOIDL)" != "1" ] || make -C idl clean
-	[ "$(DOMEX)" != "1" ] || make -C mex clean
-	[ "$(DODOC)" != "1" ] || make -C doc clean
+	[ "$(DOCLI)" != "1" ]    || make -C interfaces/cli clean
+	[ "$(DOIDL)" != "1" ]    || make -C interfaces/idl clean
+	[ "$(DOMEX)" != "1" ]    || make -C interfaces/mex clean
+	[ "$(DOPYTHON)" != "1" ] || make -C interfaces/python clean
+	[ "$(DODOC)" != "1" ]    || make -C doc clean
 
 distclean: clean
-	[ "$(DOCLI)" != "1" ] || make -C cli distclean
-	[ "$(DOIDL)" != "1" ] || make -C idl distclean
-	[ "$(DOMEX)" != "1" ] || make -C mex distclean
-	[ "$(DODOC)" != "1" ] || make -C doc distclean
+	[ "$(DOCLI)" != "1" ]    || make -C interfaces/cli distclean
+	[ "$(DOIDL)" != "1" ]    || make -C interfaces/idl distclean
+	[ "$(DOMEX)" != "1" ]    || make -C interfaces/mex distclean
+	[ "$(DOPYTHON)" != "1" ] || make -C interfaces/python distclean
+	[ "$(DODOC)" != "1" ]    || make -C doc distclean
 	rm -f $(TARGETS) $(MAKEFILE_RULES) $(MAKEFILE_DEPS)

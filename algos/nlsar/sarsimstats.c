@@ -177,6 +177,8 @@ sarsimstats* sarsimstats_create(const sardata* input,
   qsort(diff, M * N, sizeof(float), compf);
   q_min = diff[(int) ((M * N - 1) * alpha_min)];
   q_max = diff[(int) ((M * N - 1) * alpha_max)];
+  q_min = q_min;
+  q_max = q_max;
   if (!stats->alpha)
     if (!(stats->alpha = malloc(nb * sizeof(float))))
       {

@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:53:26 2013 Charles-Alban Deledalle
-** Last update Wed Jul 24 16:37:02 2013 Charles-Alban Deledalle
+** Last update Fri Aug 23 16:47:48 2013 Charles-Alban Deledalle
 */
 
 #include <stdio.h>
@@ -63,9 +63,9 @@ static void swapbyte(char* bytes, int N, unsigned int S)
       }
 }
 
-static sardata* readrat_header2_(FILE* f, sardata* sar, int* var, int* is_xdr);
+static sardata* ratread_header2_(FILE* f, sardata* sar, int* var, int* is_xdr);
 
-static sardata* readrat_header_(FILE* f, sardata* sar, int* var, int* is_xdr)
+static sardata* ratread_header_(FILE* f, sardata* sar, int* var, int* is_xdr)
 {
   int dim;
   int* size;
@@ -76,7 +76,7 @@ static sardata* readrat_header_(FILE* f, sardata* sar, int* var, int* is_xdr)
   if (fread(&dummy, sizeof(char), 4, f) == 4)
     {
       if (!strncmp(dummy, "RAT2", 4))
-	return readrat_header2_(f, sar, var, is_xdr);
+	return ratread_header2_(f, sar, var, is_xdr);
       fseek(f, 0, SEEK_SET);
     }
   else
@@ -144,7 +144,7 @@ static sardata* readrat_header_(FILE* f, sardata* sar, int* var, int* is_xdr)
   return sar;
 }
 
-static sardata* readrat_header2_(FILE* f, sardata* sar, int* var, int* is_xdr)
+static sardata* ratread_header2_(FILE* f, sardata* sar, int* var, int* is_xdr)
 {
   int dim;
   int channel;
@@ -254,7 +254,7 @@ static sardata* readrat_header2_(FILE* f, sardata* sar, int* var, int* is_xdr)
   return sar;
 }
 
-sardata* readrat_header(const char* filename, sardata* sar)
+sardata* ratread_header(const char* filename, sardata* sar)
 {
   int var, is_xdr;
   FILE* f;
@@ -264,14 +264,14 @@ sardata* readrat_header(const char* filename, sardata* sar)
       sarerror_perror();
       return NULL;
     }
-  sar = readrat_header_(f, sar, &var, &is_xdr);
+  sar = ratread_header_(f, sar, &var, &is_xdr);
   fclose(f);
   if (!sar)
     return NULL;
   return sar;
 }
 
-sardata* readrat_extract(const char* filename, sardata* sar,
+sardata* ratread_extract(const char* filename, sardata* sar,
 			 long int xoffset, long int yoffset,
 			 long int width, long int height)
 {
@@ -281,12 +281,13 @@ sardata* readrat_extract(const char* filename, sardata* sar,
 
   input_size = sar->M * sar->N * sar->D * sar->D;
   input_bytes = input_size * sizeof(float complex);
+  input_bytes = input_bytes;
   if (!(f = fopen(filename, "r")))
     {
       sarerror_perror();
       return NULL;
     }
-  if (!(sar = readrat_header_(f, sar, &var, &is_xdr)))
+  if (!(sar = ratread_header_(f, sar, &var, &is_xdr)))
     return NULL;
 
   if (xoffset + width > sar->M || yoffset + height > sar->N)
@@ -351,12 +352,11 @@ sardata* readrat_extract(const char* filename, sardata* sar,
 		   endpos - curpos);
       return NULL;
     }
-  if (input_bytes != target_bytes)
-    if (!(sar->array = realloc(sar->array, target_bytes)))
-      {
-	sarerror_msg_perror("Cannot allocate array field");
-	return NULL;
-      }
+  if (!(sar->array = realloc(sar->array, target_bytes)))
+    {
+      sarerror_msg_perror("Cannot allocate array field");
+      return NULL;
+    }
   int x;
   switch (var)
     {
@@ -450,12 +450,12 @@ sardata* readrat_extract(const char* filename, sardata* sar,
   return sar;
 }
 
-sardata* readrat(const char* filename, sardata* sar)
+sardata* ratread(const char* filename, sardata* sar)
 {
-  return readrat_extract(filename, sar, 0, 0, -1, -1);
+  return ratread_extract(filename, sar, 0, 0, -1, -1);
 }
 
-int writerat(const char* filename, const sardata* sar)
+int ratwrite(const sardata* sar, const char* filename)
 {
   int dim;
   int size[4];

@@ -49,23 +49,23 @@
 #include "iosar.h"
 #include "ioxima.h"
 
-sardata* readsar(const char* filename, sardata* sar)
+sardata* sarread(const char* filename, sardata* sar)
 {
   int length;
 
   length = strlen(filename);
   if (length >= 4 && !strcasecmp(filename + length - 4, ".rat"))
-    return readrat(filename, sar);
+    return ratread(filename, sar);
   if (length >= 4 && !strcasecmp(filename + length - 4, ".cxf"))
-    return readcxf(filename, sar);
+    return cxfread(filename, sar);
   if (length >= 4 && !strcasecmp(filename + length - 4, ".imf"))
-    return readimf(filename, sar);
+    return imfread(filename, sar);
   if (length >= 4 && !strcasecmp(filename + length - 4, ".imw"))
-    return readimw(filename, sar);
-  return readbin(filename, sar);
+    return imwread(filename, sar);
+  return binread(filename, sar);
 }
 
-sardata* readsar_extract(const char* filename, sardata* sar,
+sardata* sarread_extract(const char* filename, sardata* sar,
 			 long int xoffset, long int yoffset,
 			 long int width, long int height)
 {
@@ -73,48 +73,48 @@ sardata* readsar_extract(const char* filename, sardata* sar,
 
   length = strlen(filename);
   if (length >= 4 && !strcasecmp(filename + length - 4, ".rat"))
-    return readrat_extract(filename, sar,
+    return ratread_extract(filename, sar,
 			   xoffset, yoffset,
 			   width, height);
   if (length >= 4 && !strcasecmp(filename + length - 4, ".cxf"))
-    return readcxf_extract(filename, sar,
+    return cxfread_extract(filename, sar,
 			   xoffset, yoffset,
 			   width, height);
   if (length >= 4 && !strcasecmp(filename + length - 4, ".imf"))
-    return readimf_extract(filename, sar,
+    return imfread_extract(filename, sar,
 			   xoffset, yoffset,
 			   width, height);
   if (length >= 4 && !strcasecmp(filename + length - 4, ".imw"))
-    return readimw_extract(filename, sar,
+    return imwread_extract(filename, sar,
 			   xoffset, yoffset,
 			   width, height);
-  return readbin_extract(filename, sar,
+  return binread_extract(filename, sar,
 			 xoffset, yoffset,
 			 width, height);
 }
 
-sardata* readsar_header(const char* filename, sardata* sar)
+sardata* sarread_header(const char* filename, sardata* sar)
 {
   int length;
 
   length = strlen(filename);
   if (length >= 4 && !strcasecmp(filename + length - 4, ".rat"))
-    return readrat_header(filename, sar);
+    return ratread_header(filename, sar);
   if (length >= 4 &&
       (!strcasecmp(filename + length - 4, ".cxf") ||
        !strcasecmp(filename + length - 4, ".imf") ||
        !strcasecmp(filename + length - 4, ".imw")))
-    return readxima_header(filename, sar);
-  return readbin_header(filename, sar);
+    return ximaread_header(filename, sar);
+  return binread_header(filename, sar);
 }
 
-int writesar(const char* filename, const sardata* sar)
+int sarwrite(const sardata* sar, const char* filename)
 {
   int length;
 
   length = strlen(filename);
   if (length >= 4 && !strcasecmp(filename + length - 4, ".rat"))
-    return writerat(filename, sar);
-  return writebin(filename, sar);
+    return ratwrite(sar, filename);
+  return binwrite(sar, filename);
 }
 

@@ -51,7 +51,7 @@
 #include "sardata.h"
 
 
-sardata* readbin_header(const char* dirname, sardata* sar)
+sardata* binread_header(const char* dirname, sardata* sar)
 {
     char filename[1024];
     char polarcase[1024];
@@ -97,7 +97,7 @@ sardata* readbin_header(const char* dirname, sardata* sar)
     return sar;
 }
 
-sardata* readbin_extract(const char* dirname, sardata* sar,
+sardata* binread_extract(const char* dirname, sardata* sar,
 			 long int xoffset, long int yoffset,
 			 long int width, long int height)
 {
@@ -107,7 +107,7 @@ sardata* readbin_extract(const char* dirname, sardata* sar,
   int i, j, k ,l;
 
   old_size = sar->M * sar->N * sar->D * sar->D;
-  if (!(sar = readbin_header(dirname, sar)))
+  if (!(sar = binread_header(dirname, sar)))
     return NULL;
 
   if (xoffset + width > sar->M || yoffset + height > sar->N)
@@ -125,6 +125,7 @@ sardata* readbin_extract(const char* dirname, sardata* sar,
   sar->N = height;
 
   total_size = sar->M * sar->N * sar->D * sar->D;
+  total_size = total_size;
   target_size = width * height * sar->D * sar->D;
   if (old_size != target_size)
     if (!(sar->array = realloc(sar->array, target_size * sizeof(float complex))))
@@ -191,12 +192,12 @@ sardata* readbin_extract(const char* dirname, sardata* sar,
   return sar;
 }
 
-sardata* readbin(const char* dirname, sardata* sar)
+sardata* binread(const char* dirname, sardata* sar)
 {
-  return readbin_extract(dirname, sar, 0, 0, -1, -1);
+  return binread_extract(dirname, sar, 0, 0, -1, -1);
 }
 
-int writebin(const char* dirname, const sardata* sar)
+int binwrite(const sardata* sar, const char* dirname)
 {
   char filename[1024];
   FILE* f;

@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:48:54 2013 Charles-Alban Deledalle
-** Last update Wed Jul 24 15:49:08 2013 Charles-Alban Deledalle
+** Last update Fri Aug 23 17:08:03 2013 Charles-Alban Deledalle
 */
 
 #ifndef SARDATA_H_
@@ -74,6 +74,6 @@ sardata*	sardata_cat(sardata* const* src_list, sardata* dst,
 sardata*	sardata_join(sardata* const* src_list, sardata* dst,
 			     int D);
 
-rgbdata*	sar2rgb(const sardata* sar, float alpha, float gamma);
+rgbdata*	sar2rgb(const sardata* sar, rgbdata* rgb, float alpha, float gamma);
 
 #endif

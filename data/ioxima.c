@@ -67,7 +67,7 @@ static void swapbyte(char* bytes, int N, unsigned int S)
       }
 }
 
-sardata* readxima_header(const char* filename, sardata* sar)
+sardata* ximaread_header(const char* filename, sardata* sar)
 {
     char filename_dim[1024];
     FILE *f;
@@ -97,7 +97,7 @@ sardata* readxima_header(const char* filename, sardata* sar)
     return sar;
 }
 
-sardata* readcxf_extract(const char* filename, sardata* sar,
+sardata* cxfread_extract(const char* filename, sardata* sar,
 			 long int xoffset, long int yoffset,
 			 long int width, long int height)
 {
@@ -105,7 +105,7 @@ sardata* readcxf_extract(const char* filename, sardata* sar,
   FILE* f;
 
   input_size = sar->M * sar->N * sar->D * sar->D;
-  if (!(sar = readxima_header(filename, sar)))
+  if (!(sar = ximaread_header(filename, sar)))
     return NULL;
   if (xoffset + width > sar->M || yoffset + height > sar->N)
     {
@@ -117,6 +117,7 @@ sardata* readcxf_extract(const char* filename, sardata* sar,
   if (height < 0)
     height = sar->N - yoffset;
   total_size = sar->M * sar->N * sar->D * sar->D;
+  total_size = total_size;
   target_size = width * height * sar->D * sar->D;
   if (input_size != target_size)
     if (!(sar->array = realloc(sar->array, target_size * sizeof(float complex))))
@@ -175,7 +176,7 @@ sardata* readcxf_extract(const char* filename, sardata* sar,
   return sar;
 }
 
-sardata* readimf_extract(const char* filename, sardata* sar,
+sardata* imfread_extract(const char* filename, sardata* sar,
 			 long int xoffset, long int yoffset,
 			 long int width, long int height)
 {
@@ -184,7 +185,7 @@ sardata* readimf_extract(const char* filename, sardata* sar,
   int k;
 
   input_size = sar->M * sar->N * sar->D * sar->D;
-  if (!(sar = readxima_header(filename, sar)))
+  if (!(sar = ximaread_header(filename, sar)))
     return NULL;
   if (xoffset + width > sar->M || yoffset + height > sar->N)
     {
@@ -196,6 +197,7 @@ sardata* readimf_extract(const char* filename, sardata* sar,
   if (height < 0)
     height = sar->N - yoffset;
   total_size = sar->M * sar->N * sar->D * sar->D;
+  total_size = total_size;
   target_size = width * height * sar->D * sar->D;
   if (input_size != target_size)
     if (!(sar->array = realloc(sar->array, target_size * sizeof(float complex))))
@@ -259,7 +261,7 @@ sardata* readimf_extract(const char* filename, sardata* sar,
   return sar;
 }
 
-sardata* readimw_extract(const char* filename, sardata* sar,
+sardata* imwread_extract(const char* filename, sardata* sar,
 			 long int xoffset, long int yoffset,
 			 long int width, long int height)
 {
@@ -268,7 +270,7 @@ sardata* readimw_extract(const char* filename, sardata* sar,
   int k;
 
   input_size = sar->M * sar->N * sar->D * sar->D;
-  if (!(sar = readxima_header(filename, sar)))
+  if (!(sar = ximaread_header(filename, sar)))
     return NULL;
   if (xoffset + width > sar->M || yoffset + height > sar->N)
     {
@@ -280,6 +282,7 @@ sardata* readimw_extract(const char* filename, sardata* sar,
   if (height < 0)
     height = sar->N - yoffset;
   total_size = sar->M * sar->N * sar->D * sar->D;
+  total_size = total_size;
   target_size = width * height * sar->D * sar->D;
   if (input_size != target_size)
     if (!(sar->array = realloc(sar->array, target_size * sizeof(float complex))))
@@ -330,17 +333,17 @@ sardata* readimw_extract(const char* filename, sardata* sar,
   return sar;
 }
 
-sardata* readcxf(const char* filename, sardata* sar)
+sardata* cxfread(const char* filename, sardata* sar)
 {
-  return readcxf_extract(filename, sar, 0, 0, -1, -1);
+  return cxfread_extract(filename, sar, 0, 0, -1, -1);
 }
 
-sardata* readimf(const char* filename, sardata* sar)
+sardata* imfread(const char* filename, sardata* sar)
 {
-  return readimf_extract(filename, sar, 0, 0, -1, -1);
+  return imfread_extract(filename, sar, 0, 0, -1, -1);
 }
 
-sardata* readimw(const char* filename, sardata* sar)
+sardata* imwread(const char* filename, sardata* sar)
 {
-  return readimw_extract(filename, sar, 0, 0, -1, -1);
+  return imwread_extract(filename, sar, 0, 0, -1, -1);
 }

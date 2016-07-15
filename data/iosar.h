@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:49:50 2013 Charles-Alban Deledalle
-** Last update Wed Jul 24 15:49:53 2013 Charles-Alban Deledalle
+** Last update Mon Aug 19 14:16:22 2013 Charles-Alban Deledalle
 */
 
 #ifndef IOSAR_H_
@@ -45,11 +45,11 @@
 
 #include "sardata.h"
 
-sardata*	readsar(const char* filename, sardata* sar);
-sardata*	readsar_extract(const char* filename, sardata* sar,
+sardata*	sarread(const char* filename, sardata* sar);
+sardata*	sarread_extract(const char* filename, sardata* sar,
 				long int xoffset, long int yoffset,
 				long int width, long int height);
-sardata*	readsar_header(const char* filename, sardata* sar);
-int		writesar(const char* filename, const sardata* sar);
+sardata*	sarread_header(const char* filename, sardata* sar);
+int		sarwrite(const sardata* sar, const char* filename);
 
 #endif //!IOSAR_H_

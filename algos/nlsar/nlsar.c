@@ -37,11 +37,12 @@
 **
 **
 ** Started on  Wed Jul 24 15:46:54 2013 Charles-Alban Deledalle
-** Last update Wed Jul 24 16:20:32 2013 Charles-Alban Deledalle
+** Last update Mon Aug 19 14:09:37 2013 Charles-Alban Deledalle
 */
 
 #include <stdlib.h>
 #include <string.h>
+#include <stdarg.h>
 #include <math.h>
 #include <complex.h>
 #include <fftw3.h>
@@ -54,6 +55,7 @@
 #include "tools/mathtools.h"
 #include "tools/matrixtools.h"
 #include "algos/carfilter/carfilter.h"
+#include "algos/noisegen/noisegen.h"
 #include "sarsim.h"
 #include "sarsimstats.h"
 #include "nlsar.h"
@@ -414,13 +416,14 @@ static sardata* nlsar_core(const sardata*		input,
   return output;
 }
 
-sardata* nlsar(const sardata*		input,
-	       int			L,
-	       int			hW,
-	       int			hP,
-	       const sardata*		nse,
-	       int			verbose,
-	       fltdata**       		outlook)
+static sardata* nlsar(const sardata*		input,
+		      sardata*			output,
+		      int			L,
+		      int			hW,
+		      int			hP,
+		      const sardata*		nse,
+		      int			verbose,
+		      fltdata**       		outlook)
 {
   int M = input->M;
   int N = input->N;
@@ -436,7 +439,6 @@ sardata* nlsar(const sardata*		input,
   int k, l, m;
   int i, j;
   sardata* bnse;
-  sardata* output;
   fltdata* look;
   sardata* input_tmp;
   sardata* output_tmp = NULL;
@@ -546,7 +548,7 @@ sardata* nlsar(const sardata*		input,
   sarprintf("Computation (#proc=%d, #windows=%d)\n", 1, ((M-1)/TM+1)*((N-1)/TN+1));
 #endif
   look = fltdata_calloc_size(M, N, 1);
-  output = sardata_calloc_size(M, N, D);
+  output = sardata_realloc_size(output, M, N, D);
 
 #pragma omp parallel default(shared) private(k,l,m,x,y,w,h,x_ext,y_ext,w_ext,h_ext,dx,dy,i,j,input_tmp,output_tmp,look_tmp)
   {
@@ -595,5 +597,68 @@ sardata* nlsar(const sardata*		input,
     *outlook = look;
   else
     fltdata_free(look);
+  return output;
+}
+
+sardata* sarnlsar(const sardata* input,
+		  sardata* output,
+		  int L,
+		  int n_args,
+		  ...)
+{
+  int hW = 12;
+  int hP = 5;
+  int verbose = 1;
+  sardata* sar_noise = NULL;
+  fltdata** look = NULL;
+  int i;
+  va_list ap;
+
+  va_start(ap, n_args);
+  for (i = 0; i < n_args; i++)
+    switch (i)
+      {
+	case 0:
+	  verbose = va_arg(ap, int);
+	  break;
+	case 1:
+	  hW = va_arg(ap, int);
+	  break;
+	case 2:
+	  hP = va_arg(ap, int);
+	  break;
+	case 3:
+	  sar_noise = va_arg(ap, sardata*);
+	  break;
+	case 4:
+	  look = va_arg(ap, fltdata**);
+	  break;
+	default:
+	  sarerror_msg_msg("Too many arguments");
+	  return NULL;
+    }
+  va_end(ap);
+  if (!sar_noise)
+    {
+      if (!(sar_noise = wishartrnd(128, 128, input->D, L)))
+	{
+	  sarerror_msg_msg("Cannot generate iid %d looks Wishart image", L);
+	  return NULL;
+	}
+      output = nlsar(input, output,
+		     L, hW, hP, sar_noise,
+		     verbose, look);
+      sardata_free(sar_noise);
+    }
+  else
+    output = nlsar(input, output,
+		   L, hW, hP, sar_noise,
+		   verbose, look);
+  if (!output)
+    {
+      sarerror_msg_msg("Cannot filter the image");
+      return NULL;
+    }
+
   return output;
 }

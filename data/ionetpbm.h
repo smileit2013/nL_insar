@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:50:16 2013 Charles-Alban Deledalle
-** Last update Wed Jul 24 15:50:19 2013 Charles-Alban Deledalle
+** Last update Fri Aug 23 17:05:16 2013 Charles-Alban Deledalle
 */
 
 #ifndef IONETPGM_H_
@@ -45,6 +45,6 @@
 
 # include "data/rgbdata.h"
 
-int writeppm(const rgbdata* rgb, const char* filename);
+int ppmwrite(const rgbdata* rgb, const char* filename);
 
 #endif //!IONETPGM_H_

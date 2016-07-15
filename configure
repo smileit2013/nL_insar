@@ -37,7 +37,7 @@
 ##
 ##
 ## Started on  Wed Jul 24 14:53:54 2013 Charles-Alban Deledalle
-## Last update Wed Jul 24 14:53:59 2013 Charles-Alban Deledalle
+## Last update Tue Aug 20 13:21:44 2013 Charles-Alban Deledalle
 ##
 
 # does the same as "readlink -f" which is not
@@ -86,7 +86,7 @@ searchlib()
 	    return 0
 	fi
     done
-    for libfullname in `locate -r "${libname}$"` ; do
+    for libfullname in `locate "${libname}"` ; do
 	libpath=`dirname $libfullname`
 	if ls $libpath/$libname > /dev/null 2> /dev/null; then
 	    libpath=`readlinkrec $libpath/`
@@ -111,14 +111,10 @@ is64bits()
 
 # Get options
 # Set prefix
-IDL_PATH=`searchbin idl`
-MATLAB_PATH=`searchbin matlab`
 PREFIX="/usr/"
-PREFIX_IDL=`readlinkrec $IDL_PATH/../`
-PREFIX_MATLAB=`readlinkrec $MATLAB_PATH/../`
 DOBLAS=0
-DOLAPACK=0
-DOGSL=0
+DOLAPACK=1
+DOGSL=0x
 DOOMP=1
 while [ $# -gt 0 ] ; do
     case $1 in
@@ -134,6 +130,18 @@ while [ $# -gt 0 ] ; do
 	--disable-openmp)
             DOOMP=0
 	    ;;
+	--enable-blas)
+	    DOBLAS=1
+	    ;;
+	--enable-lapack)
+            DOLAPACK=1
+	    ;;
+	--enable-gsl)
+            DOGSL=1
+	    ;;
+	--enable-openmp)
+            DOOMP=1
+	    ;;
 	--include=*)
                 INCLUDE=`echo $1 | cut -f 2 -d'='`
 		CFLAGS_COMMON="$CFLAGS_COMMON -I$INCLUDE "
@@ -146,6 +154,9 @@ while [ $# -gt 0 ] ; do
 		;;
 	--prefix-matlab=*)
                 PREFIX_MATLAB=`echo $1 | cut -f 2 -d'='`
+		;;
+	--prefix-python=*)
+                PREFIX_PYTHON=`echo $1 | cut -f 2 -d'='`
 		;;
 	*)
 		echo "Parameter $1 unknown"
@@ -179,7 +190,7 @@ if [ "$DOOMP" = "1" ] ; then
 	printf '[ko] (gcc version too old)\n'
     else
 	CFLAGS_COMMON="-DOMP -fopenmp $CFLAGS_COMMON"
-	LDFLAGS_COMMON="-DOMP -fopenmp $LDFLAGS_COMMON"
+	LDFLAGS_COMMON="-fopenmp $LDFLAGS_COMMON"
 	printf '[ok]\n'
     fi
 else
@@ -202,17 +213,7 @@ fi
 
 # For mac user
 if [ `uname` = 'Darwin' ] ; then
-    printf 'Checking for fink '
-    FINK_PATH=`searchbin fink`
-    if [ "$?" = "0" ] ; then
-	CFLAGS_COMMON="-I`readlinkrec $FINK_PATH/../include/` $CFLAGS_COMMON"
-	LDFLAGS_COMMON="-L`readlinkrec $FINK_PATH/../lib/` $LDFLAGS_COMMON"
-	LD_LIBRARY_PATH="`readlinkrec $FINK_PATH/../lib/`:$LD_LIBRARY_PATH"
-	printf '[ok]\n'
-    else
-	printf '[ko]\n'
-    fi
-
+    LDFLAGS_COMMON="-undefined dynamic_lookup $LDFLAGS_COMMON"
     LDEXT=dylib
 else
     LDEXT=so
@@ -284,6 +285,7 @@ if [ "$?" = "0" ] ; then
     LDFLAGS_LIB="-lpthread -lfftw3f -L$FFTW3F_PATH $LDFLAGS_LIB"
     LDFLAGS_CLI="-lpthread -lfftw3f -L$FFTW3F_PATH $LDFLAGS_CLI"
     LDFLAGS_IDL="-lpthread -lfftw3f -L$FFTW3F_PATH $LDFLAGS_IDL"
+    LDFLAGS_PYTHON="-lpthread -lfftw3f -L$FFTW3F_PATH $LDFLAGS_IDL"
     LDFLAGS_MEX="-lpthread -lfftw3f -L$FFTW3F_PATH $LDFLAGS_MEX"
     printf '[ok]\n'
 else
@@ -295,6 +297,9 @@ fi
 printf 'Checking for idl '
 IDL_PATH=`searchbin idl`
 if [ "$?" = "0" ] ; then
+    if [ "$PREFIX_IDL" = "" ] ; then
+	PREFIX_IDL=`readlinkrec $IDL_PATH/../`
+    fi
     DOIDL=1
     CFLAGS_IDL="-I`readlinkrec $IDL_PATH/../external/include/` $CFLAGS_COMMON"
     printf '[ok]\n'
@@ -303,9 +308,35 @@ else
     printf '[ko]\n'
 fi
 
+printf 'Checking for python '
+PYTHON_PATH=`searchbin python`
+if [ "$?" = "0" ] ; then
+    if [ "$PREFIX_PYTHON" = "" ] ; then
+	PREFIX_PYTHON=`python -c "import site ; print(site.getsitepackages()[-1])"`
+    fi
+    printf '[ok]\n'
+    printf 'Checking for numpy '
+    NUMPY_INCLUDE=`python -c "import numpy ; print(numpy.get_include())" 2> /dev/null`
+    if [ "$?" = "1" ] ; then
+	DOPYTHON=0
+	printf '[ko]\n'
+    else
+	DOPYTHON=1
+	CFLAGS_PYTHON="`python-config --include` -I$NUMPY_INCLUDE $CFLAGS_COMMON"
+	printf '[ok]\n'
+    fi
+else
+    DOPYTHON=0
+    printf '[ko]\n'
+fi
+
+
 printf 'Checking for matlab '
 MATLAB_PATH=`searchbin matlab`
 if [ "$?" = "0" ] ; then
+    if [ "$PREFIX_MATLAB" = "" ] ; then
+	PREFIX_MATLAB=`readlinkrec $MATLAB_PATH/../`
+    fi
     printf '[ok]\n'
     DOMEX=1
     MEXEXT=`$MATLAB_PATH/mexext`
@@ -352,6 +383,7 @@ echo MEXEXT=$MEXEXT >> $MAKEFILE_RULES
 
 echo DOCLI=$DOCLI >> $MAKEFILE_RULES
 echo DOIDL=$DOIDL >> $MAKEFILE_RULES
+echo DOPYTHON=$DOPYTHON >> $MAKEFILE_RULES
 echo DOMEX=$DOMEX >> $MAKEFILE_RULES
 echo DODOC=$DODOC >> $MAKEFILE_RULES
 
@@ -359,12 +391,14 @@ echo CFLAGS_COMMON=$CFLAGS_COMMON >> $MAKEFILE_RULES
 echo CFLAGS_LIB=$CFLAGS_LIB >> $MAKEFILE_RULES
 echo CFLAGS_CLI=$CFLAGS_CLI >> $MAKEFILE_RULES
 echo CFLAGS_IDL=$CFLAGS_IDL >> $MAKEFILE_RULES
+echo CFLAGS_PYTHON=$CFLAGS_PYTHON >> $MAKEFILE_RULES
 echo CFLAGS_MEX=$CFLAGS_MEX >> $MAKEFILE_RULES
 
 echo LDFLAGS_COMMON=$LDFLAGS_COMMON >> $MAKEFILE_RULES
 echo LDFLAGS_LIB=$LDFLAGS_LIB >> $MAKEFILE_RULES
 echo LDFLAGS_CLI=$LDFLAGS_CLI >> $MAKEFILE_RULES
 echo LDFLAGS_IDL=$LDFLAGS_IDL >> $MAKEFILE_RULES
+echo LDFLAGS_PYTHON=$LDFLAGS_PYTHON >> $MAKEFILE_RULES
 echo LDFLAGS_MEX=$LDFLAGS_MEX >> $MAKEFILE_RULES
 
 echo MEXFLAGS=$MEXFLAGS >> $MAKEFILE_RULES
@@ -372,10 +406,12 @@ echo MEXFLAGS=$MEXFLAGS >> $MAKEFILE_RULES
 echo STATICLIBS_COMMON=$STATICLIBS_COMMON >> $MAKEFILE_RULES
 echo STATICLIBS_CLI=$STATICLIBS_CLI >> $MAKEFILE_RULES
 echo STATICLIBS_IDL=$STATICLIBS_IDL >> $MAKEFILE_RULES
+echo STATICLIBS_PYTHON=$STATICLIBS_PYTHON >> $MAKEFILE_RULES
 echo STATICLIBS_MEX=$STATICLIBS_MEX >> $MAKEFILE_RULES
 
 echo PREFIX=$PREFIX >> $MAKEFILE_RULES
 echo PREFIX_IDL=$PREFIX_IDL >> $MAKEFILE_RULES
+echo PREFIX_PYTHON=$PREFIX_PYTHON >> $MAKEFILE_RULES
 echo PREFIX_MATLAB=$PREFIX_MATLAB >> $MAKEFILE_RULES
 
 make depend

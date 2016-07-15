@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:50:00 2013 Charles-Alban Deledalle
-** Last update Wed Jul 24 15:50:04 2013 Charles-Alban Deledalle
+** Last update Mon Aug 19 14:16:42 2013 Charles-Alban Deledalle
 */
 
 #ifndef IORAT_H_
@@ -45,11 +45,11 @@
 
 #include "sardata.h"
 
-sardata*	readrat(const char* filename, sardata* sar);
-sardata*	readrat_header(const char* filename, sardata* sar);
-sardata*	readrat_extract(const char* filename, sardata* sar,
+sardata*	ratread(const char* filename, sardata* sar);
+sardata*	ratread_header(const char* filename, sardata* sar);
+sardata*	ratread_extract(const char* filename, sardata* sar,
 				long int xoffset, long int yoffset,
 				long int width, long int height);
-int		writerat(const char* filename, const sardata* sar);
+int		ratwrite(const sardata* sar, const char* filename);
 
 #endif //!IORAT_H_

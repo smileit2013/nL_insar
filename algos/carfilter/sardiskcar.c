@@ -63,13 +63,7 @@ sardata* sardiskcar(const sardata* sar_nse, sardata* output, int hW)
   sizes[2] = D;
   sizes[3] = D;
 
-  if (output->M != M || output->N != N || output->D != D)
-    {
-      output->M = M;
-      output->N = N;
-      output->D = D;
-      output->array = realloc(output->array, M * N * D * D * sizeof(float complex));
-    }
+  output = sardata_realloc_size(output, M, N, D);
   output = sardata_copy(sar_nse, output);
 
   fftwf_complex* kernel = fftwf_malloc(M * N * D * D * sizeof(fftwf_complex));

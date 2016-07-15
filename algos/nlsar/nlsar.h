@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:45:20 2013 Charles-Alban Deledalle
-** Last update Wed Jul 24 15:45:24 2013 Charles-Alban Deledalle
+** Last update Mon Aug 19 14:02:14 2013 Charles-Alban Deledalle
 */
 
 #ifndef NLSAR_H_
@@ -46,13 +46,15 @@
 # include "data/sardata.h"
 # include "data/fltdata.h"
 
-sardata* nlsar(const sardata*		input,
-	       int			L,
-	       int			hW,
-	       int			hP,
-	       const sardata*		nse,
-	       int			verbose,
-	       fltdata**		outlook);
+sardata*	sarnlsar(const sardata* input,
+			 sardata* output,
+			 int L, int n_args, ...
+			 // int verbose = 1,
+			 // int hW = 12,
+			 // int hP = 5,
+			 // sardata* sar_noise = iid L Wishart,
+			 // fltdata** look = NULL,
+			 );
 
 #endif //NLSAR_H_
 
