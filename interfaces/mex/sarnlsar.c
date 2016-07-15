@@ -60,7 +60,8 @@ static void usage()
 void mexFunction(int nlhs, mxArray *plhs[],
 		 int nrhs, const mxArray *prhs[])
 {
-  int L, hW = 12, hP = 5, verbose = 1;
+  float L;
+  int hW = 12, hP = 5, verbose = 1;
   int M, N, D;
   sardata* input;
   sardata* sar_noise;
@@ -87,7 +88,7 @@ void mexFunction(int nlhs, mxArray *plhs[],
       return;
     }
 
-  L = (int) *mxGetPr(prhs[1]);
+  L = (float) *mxGetPr(prhs[1]);
   if (nrhs > 2) verbose = (int) *mxGetPr(prhs[2]);
   if (nrhs > 3) hW      = (int) *mxGetPr(prhs[3]);
   if (nrhs > 4) hP      = (int) *mxGetPr(prhs[4]);

@@ -69,13 +69,14 @@ int main(int argc, char* argv[])
   char* fn_in = argv[1];
   char* fn_out = argv[2];
   char* fn_noise = NULL;
-  int L, hW = 12, hP = 5, verbose = 1;
+  float L;
+  int hW = 12, hP = 5, verbose = 1;
   int argi = 3;
   sardata* input;
   sardata* output = NULL;
   sardata* sar_noise = NULL;
 
-  if (sscanf(argv[argi++], "%d", &L) != 1)
+  if (sscanf(argv[argi++], "%f", &L) != 1)
     return usage(argv[0]);
   if (argc >= 5)
     if (sscanf(argv[argi++], "%d", &verbose) != 1)

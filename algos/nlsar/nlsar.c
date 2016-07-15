@@ -45,6 +45,7 @@
 #include <stdarg.h>
 #include <math.h>
 #include <complex.h>
+#include <time.h>
 #include <fftw3.h>
 #ifdef OMP
 # include <omp.h>
@@ -159,7 +160,7 @@ static void spirale(int hW, int2* shifts, int* lengths)
 #define DIFF_OFFSET(s)				((s) * (Mext * Next))
 
 static sardata* nlsar_core(const sardata*		input,
-			   int				L,
+			   float       			L,
 			   int				hW,
 			   int				hP,
 			   int				hR,
@@ -350,10 +351,11 @@ static sardata* nlsar_core(const sardata*		input,
 #pragma omp critical
 	      {
 		percent = (100 * *gl_cpt * hR * hR / W) / nb_windows;
-		sarprintf_ret("|%.*s%.*s| %00d%%",
-			      percent / 2,         "==================================================",
-			      (50 - percent / 2),  "                                                  ",
-			      percent);
+		if (percent != (100 * (*gl_cpt-1) * hR * hR / W) / nb_windows)
+		  sarprintf_ret("|%.*s%.*s| %00d%%",
+				percent / 2,         "==================================================",
+				(50 - percent / 2),  "                                                  ",
+				percent);
 	      }
 	  }
 	// Aggregations
@@ -370,16 +372,16 @@ static sardata* nlsar_core(const sardata*		input,
 		      cmean = sum_wspan[offset * D + i] / sum_w[offset];
 		      cvar = sum_wspan2[offset * D + i] / sum_w[offset] - cmean * cmean;
 
-		      alpha_new = fabsf(cvar - cmean * cmean * eta2) / (1+eta2);
-		      /* alpha_new = alpha_new / ((1+eta2)*alpha_new + cmean * cmean * eta2); */
-		      alpha_new = alpha_new / cvar;
+		      //alpha_new = fabsf(cvar - cmean * cmean * eta2) / (1+eta2);
+		      //alpha_new = alpha_new / cvar;
+		      alpha_new = fabsf(cvar - cmean * cmean * eta2);
+		      alpha_new = alpha_new / (alpha_new + cmean * cmean * eta2);
 
 		      if (alpha_new > alpha)
 			alpha = alpha_new;
 		    }
 
 		  // LLMMSE update
-
 		  clook = 1. /
 		    ((1 - alpha) * (1 - alpha) * (sum_w2[offset]-1) / (sum_w[offset] * sum_w[offset]) +
 		     ((1 - alpha) / sum_w[offset] + alpha) * ((1 - alpha) / sum_w[offset] + alpha));
@@ -416,9 +418,34 @@ static sardata* nlsar_core(const sardata*		input,
   return output;
 }
 
+static sardata* suppress_zero(sardata* data)
+{
+  int i, j, k;
+  double min = INFINITY;
+  double minp = INFINITY;
+  double value;
+  for (i = 0; i < data->M; ++i)
+    for (j = 0; j < data->N; ++j)
+      for (k = 0; k < data->D; ++k)
+	{
+	  value = cabsf(SARDATA_ACCESS(data, i, j, k, k));
+	  if (value < min)
+	    min = value;
+	  if (0 < value && value < minp)
+	    minp = value;
+	}
+  if (min == 0.0)
+    for (i = 0; i < data->M; ++i)
+      for (j = 0; j < data->N; ++j)
+	for (k = 0; k < data->D; ++k)
+	  if (cabsf(SARDATA_ACCESS(data, i, j, k, k)) == min)
+	    SARDATA_ACCESS(data, i, j, k, k) = minp;
+  return data;
+}
+
 static sardata* nlsar(const sardata*		input,
 		      sardata*			output,
-		      int			L,
+		      float			L,
 		      int			hW,
 		      int			hP,
 		      const sardata*		nse,
@@ -570,6 +597,7 @@ static sardata* nlsar(const sardata*		input,
 	input_tmp = sardata_extract(input, input_tmp,
 				    x_ext, y_ext,
 				    w_ext, h_ext, 1);
+	input_tmp = suppress_zero(input_tmp);
 	look_tmp = NULL;
 	output_tmp = nlsar_core(input_tmp, L, hW, hP, hR, K, S, stats, eta2, verbose, &look_tmp,
 				&gl_cpt, ((M-1)/TM+1)*((N-1)/TN+1));
@@ -602,14 +630,14 @@ static sardata* nlsar(const sardata*		input,
 
 sardata* sarnlsar(const sardata* input,
 		  sardata* output,
-		  int L,
+		  float L,
 		  int n_args,
 		  ...)
 {
   int hW = 12;
   int hP = 5;
   int verbose = 1;
-  sardata* sar_noise = NULL;
+  sardata* noise = NULL;
   fltdata** look = NULL;
   int i;
   va_list ap;
@@ -628,7 +656,7 @@ sardata* sarnlsar(const sardata* input,
 	  hP = va_arg(ap, int);
 	  break;
 	case 3:
-	  sar_noise = va_arg(ap, sardata*);
+	  noise = va_arg(ap, sardata*);
 	  break;
 	case 4:
 	  look = va_arg(ap, fltdata**);
@@ -638,22 +666,32 @@ sardata* sarnlsar(const sardata* input,
 	  return NULL;
     }
   va_end(ap);
-  if (!sar_noise)
+  if (!noise)
     {
-      if (!(sar_noise = wishartrnd(128, 128, input->D, L)))
+      if (L != (int) L)
 	{
-	  sarerror_msg_msg("Cannot generate iid %d looks Wishart image", L);
+	  sarerror_msg_msg("Cannot generate iid %f non integer looks Wishart image", L);
+	  return NULL; 
+	}
+      srand(0); // Enter in deterministic mode
+      if (!(noise = wishartrnd(256, 256, input->D, (int) L)))
+	{
+	  sarerror_msg_msg("Cannot generate iid %d looks Wishart image", (int) L);
 	  return NULL;
 	}
+      srand(time(NULL)); // Back to stochasitic mode
       output = nlsar(input, output,
-		     L, hW, hP, sar_noise,
+		     L, hW, hP, noise,
 		     verbose, look);
-      sardata_free(sar_noise);
+      sardata_free(noise);
     }
   else
-    output = nlsar(input, output,
-		   L, hW, hP, sar_noise,
-		   verbose, look);
+    {
+      noise = suppress_zero(noise);
+      output = nlsar(input, output,
+		     L, hW, hP, noise,
+		     verbose, look);
+    }
   if (!output)
     {
       sarerror_msg_msg("Cannot filter the image");

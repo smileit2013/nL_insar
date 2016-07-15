@@ -114,8 +114,9 @@ is64bits()
 PREFIX="/usr/"
 DOBLAS=0
 DOLAPACK=1
-DOGSL=0x
+DOGSL=0
 DOOMP=1
+DOPYTHON=1
 while [ $# -gt 0 ] ; do
     case $1 in
 	--disable-blas)
@@ -129,6 +130,9 @@ while [ $# -gt 0 ] ; do
 	    ;;
 	--disable-openmp)
             DOOMP=0
+	    ;;
+	--disable-python)
+            DOPYTHON=0
 	    ;;
 	--enable-blas)
 	    DOBLAS=1
@@ -309,27 +313,30 @@ else
 fi
 
 printf 'Checking for python '
-PYTHON_PATH=`searchbin python`
-if [ "$?" = "0" ] ; then
-    if [ "$PREFIX_PYTHON" = "" ] ; then
-	PREFIX_PYTHON=`python -c "import site ; print(site.getsitepackages()[-1])"`
-    fi
-    printf '[ok]\n'
-    printf 'Checking for numpy '
-    NUMPY_INCLUDE=`python -c "import numpy ; print(numpy.get_include())" 2> /dev/null`
-    if [ "$?" = "1" ] ; then
+if [ "$DOPYTHON" = "1" ] ; then
+    PYTHON_PATH=`searchbin python`
+    if [ "$?" = "0" ] ; then
+	if [ "$PREFIX_PYTHON" = "" ] ; then
+	    PREFIX_PYTHON=`python -c "import site ; print(site.getsitepackages()[-1])"`
+	fi
+	printf '[ok]\n'
+	printf 'Checking for numpy '
+	NUMPY_INCLUDE=`python -c "import numpy ; print(numpy.get_include())" 2> /dev/null`
+	if [ "$?" = "1" ] ; then
+	    DOPYTHON=0
+	    printf '[ko]\n'
+	else
+	    DOPYTHON=1
+	    CFLAGS_PYTHON="`python-config --includes` -I$NUMPY_INCLUDE $CFLAGS_COMMON"
+	    printf '[ok]\n'
+	fi
+    else
 	DOPYTHON=0
 	printf '[ko]\n'
-    else
-	DOPYTHON=1
-	CFLAGS_PYTHON="`python-config --include` -I$NUMPY_INCLUDE $CFLAGS_COMMON"
-	printf '[ok]\n'
     fi
 else
-    DOPYTHON=0
-    printf '[ko]\n'
+    printf '[disable]\n'
 fi
-
 
 printf 'Checking for matlab '
 MATLAB_PATH=`searchbin matlab`

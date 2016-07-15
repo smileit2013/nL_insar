@@ -51,7 +51,11 @@
 
 static int compf(const void *p1, const void *p2)
 {
-  return (* ((float*) p1)) > (* ((float*) p2));
+  if ((* (float*) p1) > (* (float*) p2))
+    return 1;
+  if ((* (float*) p1) < (* (float*) p2))
+    return -1;
+  return 0;
 }
 
 sarsimstats* sarsimstats_create(const sardata* input,

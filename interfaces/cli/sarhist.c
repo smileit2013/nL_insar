@@ -55,7 +55,11 @@ static int usage(const char* argv0)
 
 static int compf(const void *p1, const void *p2)
 {
-  return (* (float*) p1) > (* (float*) p2);
+  if ((* (float*) p1) > (* (float*) p2))
+    return 1;
+  if ((* (float*) p1) < (* (float*) p2))
+    return -1;
+  return 0;
 }
 
 
@@ -112,7 +116,7 @@ int main(int argc, char* argv[])
   float* values = malloc(M * N * sizeof(float));
   for (i = 0; i < M; ++i)
     for (j = 0; j < N; ++j)
-      values[i * N + j] = sqrt(SARDATA_ACCESS(sar_in, i, j, 0, 0));
+      values[i * N + j] = sqrtf(SARDATA_ACCESS(sar_in, i, j, 0, 0));
   qsort(values, M * N, sizeof(float), compf);
   q_min = values[(int) ((M * N - 1) * alpha_min)];
   q_max = values[(int) ((M * N - 1) * alpha_max)];

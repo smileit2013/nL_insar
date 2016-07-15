@@ -48,7 +48,7 @@
 
 sardata*	sarnlsar(const sardata* input,
 			 sardata* output,
-			 int L, int n_args, ...
+			 float L, int n_args, ...
 			 // int verbose = 1,
 			 // int hW = 12,
 			 // int hP = 5,

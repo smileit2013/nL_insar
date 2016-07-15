@@ -262,7 +262,8 @@ static PyObject* py_sarshow(PyObject* self, PyObject* args)
 
 static PyObject* py_sarnlsar(PyObject* self, PyObject* args)
 {
-  int L, hW = 12, hP = 5, verbose = 1;
+  float L;
+  int hW = 12, hP = 5, verbose = 1;
   PyArrayObject* py_in;
   PyArrayObject* py_noise = NULL;
   PyObject* py_out;
@@ -277,7 +278,7 @@ static PyObject* py_sarnlsar(PyObject* self, PyObject* args)
   PYINIT;
 
   // Input
-  if (!PyArg_ParseTuple(args, "Oi|iii", (PyObject *) &py_in, &L, &verbose, &hW, &hP, &py_noise))
+  if (!PyArg_ParseTuple(args, "Of|iii", (PyObject *) &py_in, &L, &verbose, &hW, &hP, &py_noise))
     return NULL;
   if (py_in == NULL)
     return NULL;
