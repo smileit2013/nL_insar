@@ -37,16 +37,19 @@
 **
 **
 ** Started on  Wed Jul 24 14:57:42 2013 Charles-Alban Deledalle
-** Last update Wed Jul 24 14:57:46 2013 Charles-Alban Deledalle
+** Last update Wed Nov 20 17:59:50 2013 Charles-Alban Deledalle
 */
 
 #ifndef CARFILTER_H_
 # define CARFILTER_H_
 
 #include "data/sardata.h"
+#include "data/fltdata.h"
 
 sardata* sarboxcar(const sardata*	input, sardata* output, int hW);
 sardata* sardiskcar(const sardata*	input, sardata* output, int hW);
 sardata* sargausscar(const sardata*	input, sardata* output, int hW);
+
+fltdata* fltboxcar(const fltdata*	input, fltdata* output, int hW);
 
 #endif //!CARFILTER_H_

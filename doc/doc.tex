@@ -917,6 +917,19 @@ On Mac OS X run
     sudo /usr/libexec/locate.updatedb
   \end{Verbatim}
 
+\paragraph{\bf
+Most of your examples are based on covariance matrices.
+Could you give an example of using the NL-SAR filter with an image of intensity?}
+
+Intensity images are particular cases of $1 \times 1$ matrices. Hence, every examples
+with covariance matrices can be used identically with intensity images.
+File with RAT or XIMA formats can be used for intensity images.
+A modified PolSARPro format can be used for intensity image with
+as specific mode \texttt{PolarType: pp0}.
+If you are using another specific format, an alternative is to load your file
+from Matlab, Python or (soon) IDL in a single precision matrix that you give as an argument
+to NL-SAR functions.
+
 
 \paragraph{\bf I've exported an intensity image in PolSARPro format
   from the Next ESA SAR Toolbox (NEST), but NL-SAR Toolbox cannot read it, why?}

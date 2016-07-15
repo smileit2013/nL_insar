@@ -45,7 +45,7 @@
 
 # include "data/sardata.h"
 
-sardata* wishartrnd(int M, int N, int D, int L);
+sardata* wishartrnd(int M, int N, int D, int L, float rho);
 
 #endif //NOISEGEN_H_
 

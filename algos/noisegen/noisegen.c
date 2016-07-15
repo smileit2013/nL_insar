@@ -41,8 +41,12 @@
 */
 
 #include <stdlib.h>
+#include <stdio.h>
 #include <math.h>
+#include <complex.h>
+#include <fftw3.h>
 #include "tools/sarerror.h"
+#include "tools/mathtools.h"
 #include "algos/noisegen/noisegen.h"
 #include "data/sardata.h"
 
@@ -55,10 +59,12 @@ static float randn()
     cosf(2.0 * PI * (float) rand() / RAND_MAX);
 }
 
-sardata* wishartrnd(int M, int N, int D, int L)
+sardata* wishartrnd(int M, int N, int D, int L, float rho)
 {
   sardata* output;
   int i, j, k, l, n;
+  float* chol = NULL;
+  float a;
 
   if (!(output = sardata_alloc_size(M, N, D)))
     {
@@ -66,7 +72,23 @@ sardata* wishartrnd(int M, int N, int D, int L)
       return NULL;
     }
 
+  chol = malloc(D * D * sizeof(float complex));
+  chol[0] = 1;
+  for (k = 1; k < D; ++k)
+    {
+      a = 0;
+      for (l = 0; l <= k - 2; ++l)
+	{
+	  chol[l + D * k] = chol[l + D * (k-1)];
+	  a += chol[l + D * k] * chol[l + D * k];
+	}
+      chol[(k-1) + D * k] = (rho - a) / chol[(k-1) + D * (k-1)];
+      a += chol[(k-1) + D * k] * chol[(k-1) + D * k];
+      chol[k + D * k] = sqrtf(1 - a);
+    }
+
   float complex* z = malloc(D * sizeof(float complex));
+  float complex* Lz = malloc(D * sizeof(float complex));
   for (i = 0; i < M; ++i)
     for (j = 0; j < N; ++j)
       {
@@ -78,13 +100,20 @@ sardata* wishartrnd(int M, int N, int D, int L)
 	    for (k = 0; k < D; ++k)
 	      z[k] = (randn() + I * randn()) / SQRT2;
 	    for (k = 0; k < D; ++k)
+	      {
+		Lz[k] = 0;
+		for (l = 0; l < D; ++l)
+		  Lz[k] += chol[k + D * l] * z[l];
+	      }
+	    for (k = 0; k < D; ++k)
 	      for (l = 0; l < D; ++l)
-		SARDATA_ACCESS(output, i, j, k, l) += z[k] * conjf(z[l]);
+		SARDATA_ACCESS(output, i, j, k, l) += Lz[k] * conjf(Lz[l]);
 	  }
 	for (k = 0; k < D; ++k)
 	  for (l = 0; l < D; ++l)
 	    SARDATA_ACCESS(output, i, j, k, l) /= L;
       }
   free(z);
+
   return output;
 }

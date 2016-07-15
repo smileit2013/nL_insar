@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:46:54 2013 Charles-Alban Deledalle
-** Last update Mon Aug 19 14:09:37 2013 Charles-Alban Deledalle
+** Last update Tue Nov 12 10:20:01 2013 Charles-Alban Deledalle
 */
 
 #include <stdlib.h>
@@ -670,11 +670,11 @@ sardata* sarnlsar(const sardata* input,
     {
       if (L != (int) L)
 	{
-	  sarerror_msg_msg("Cannot generate iid %f non integer looks Wishart image", L);
-	  return NULL; 
+	  sarerror_msg("Cannot generate iid %2f non integer looks Wishart image", L);
+	  return NULL;
 	}
       srand(0); // Enter in deterministic mode
-      if (!(noise = wishartrnd(256, 256, input->D, (int) L)))
+      if (!(noise = wishartrnd(256, 256, input->D, (int) L, 0.95)))
 	{
 	  sarerror_msg_msg("Cannot generate iid %d looks Wishart image", (int) L);
 	  return NULL;

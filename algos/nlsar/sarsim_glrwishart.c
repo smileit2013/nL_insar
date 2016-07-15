@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:46:27 2013 Charles-Alban Deledalle
-** Last update Wed Jul 24 15:46:35 2013 Charles-Alban Deledalle
+** Last update Mon Feb 24 09:20:04 2014 Charles-Alban Deledalle
 */
 
 #include <stdio.h>
@@ -111,7 +111,7 @@ sarsimdata* glrdata_wishart_create(int L, const sardata* sar)
 	    for (k = 0; k < D; ++k)
 	      for (l = 0; l < D; ++l)
 		if (k != l)
-		  GLRDATA_WISHART_C(res, i, j, k, l) *= L / (float) D;
+		  GLRDATA_WISHART_C(res, i, j, k, l) *= powf(L / (float) D, 1.0/3.0);
 	    *GLRDATA_WISHART_DET(res, i, j) =
 		det(D, &GLRDATA_WISHART_C(res, i, j, 0, 0));
 	  }

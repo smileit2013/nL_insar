@@ -340,12 +340,12 @@ sardata* ratread_extract(const char* filename, sardata* sar,
 	sarerror_msg("Case var=%d unknown", var);
         return 0;
     }
-  if ((unsigned long int) (endpos - curpos) == total_bytes + (long) (4 * sizeof(char)))
+  if ((unsigned long int) (endpos - curpos) >= total_bytes + (long) (4 * sizeof(char)))
     {
       fseek(f, 4 * sizeof(char), SEEK_CUR);
       curpos += 4;
     }
-  if ((unsigned long int) (endpos - curpos) != total_bytes)
+  if ((unsigned long int) (endpos - curpos) < total_bytes)
     {
       sarerror_msg("Expected %ld bytes but found %ld bytes",
 		   total_bytes,

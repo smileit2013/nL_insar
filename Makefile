@@ -37,7 +37,7 @@
 ##
 ##
 ## Started on  Wed Jul 24 14:55:39 2013 Charles-Alban Deledalle
-## Last update Mon Aug 26 16:56:26 2013 Charles-Alban Deledalle
+## Last update Wed Nov 20 17:55:50 2013 Charles-Alban Deledalle
 ##
 
 MAKEFILE_RULES=Makefile.rules
@@ -58,6 +58,7 @@ SRC=	tools/sarerror.c tools/sarprintf.c \
 	algos/carfilter/sarboxcar.c \
 	algos/carfilter/sardiskcar.c \
 	algos/carfilter/sargausscar.c \
+	algos/carfilter/fltboxcar.c \
 	algos/nlsar/nlsar.c \
 	algos/nlsar/sarsimstats.c \
 	algos/nlsar/sarsim_glrwishart.c \

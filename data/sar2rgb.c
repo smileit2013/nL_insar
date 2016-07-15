@@ -72,11 +72,12 @@ rgbdata*	 sar2rgb(const sardata* sar, rgbdata* rgb, float alpha, float gamma)
 {
   int M = sar->M;
   int N = sar->N;
-  int i, j, v;
+  int i, j, k;
   float* valuesR = malloc(M * N * sizeof(float));
   float* valuesG = NULL;
   float* valuesB = NULL;
   float zeta;
+  float v;
 
   rgb = rgbdata_realloc_size(rgb, M, N);
   if (!rgb)
@@ -118,13 +119,14 @@ rgbdata*	 sar2rgb(const sardata* sar, rgbdata* rgb, float alpha, float gamma)
 	    {
 	      zeta = 1;
 	      if (cargf(cpowf(SARDATA_ACCESS(sar, i, j, 0, 1),zeta)) > 0)
-		v = (int) ((cargf(cpowf(SARDATA_ACCESS(sar, i, j, 0, 1),zeta))) / (PI) * 255);
+		v = ((cargf(cpowf(SARDATA_ACCESS(sar, i, j, 0, 1),zeta))) / (PI));
 	      else
-		v = (int) ((-cargf(cpowf(SARDATA_ACCESS(sar, i, j, 0, 1),zeta))) / (PI) * 255);
+		v = ((-cargf(cpowf(SARDATA_ACCESS(sar, i, j, 0, 1),zeta))) / (PI));
+	      //v = (int) ((cargf(cpowf(SARDATA_ACCESS(sar, i, j, 0, 1),zeta))+PI) / (PI) * 255);
 	      RGBDATA_ACCESS(rgb, i, j + N, 0) =
 		RGBDATA_ACCESS(rgb, i, j + N, 1) =
 		RGBDATA_ACCESS(rgb, i, j + N, 2) =
-		v;
+		(int) (v * 255);
 	    }
 
 	for (i = 0; i < M; ++i)
@@ -150,14 +152,14 @@ rgbdata*	 sar2rgb(const sardata* sar, rgbdata* rgb, float alpha, float gamma)
 	  for (j = 0; j < N; ++j)
 	    {
 	      valuesB[i * N + j] =
-		sqrtf(crealf(SARDATA_ACCESS(sar, i, j, 0, 0) + SARDATA_ACCESS(sar, i, j, 2, 2)
+		sqrtf(cabsf(SARDATA_ACCESS(sar, i, j, 0, 0) + SARDATA_ACCESS(sar, i, j, 2, 2)
 			     + 2 * crealf(SARDATA_ACCESS(sar, i, j, 0, 2))));
 	      valuesR[i * N + j] =
-		sqrtf(crealf(SARDATA_ACCESS(sar, i, j, 0, 0) + SARDATA_ACCESS(sar, i, j, 2, 2)
+		sqrtf(cabsf(SARDATA_ACCESS(sar, i, j, 0, 0) + SARDATA_ACCESS(sar, i, j, 2, 2)
 			     - 2 * crealf(SARDATA_ACCESS(sar, i, j, 0, 2))));
 	      valuesG[i * N + j] =
-		sqrtf(crealf(SARDATA_ACCESS(sar, i, j, 1, 1)));
-	    }
+		sqrtf(cabsf(SARDATA_ACCESS(sar, i, j, 1, 1)));
+  	    }
 	float thrR = compute_thr(valuesR, M, N, alpha);
 	float thrG = compute_thr(valuesG, M, N, alpha);
 	float thrB = compute_thr(valuesB, M, N, alpha);
@@ -190,20 +192,38 @@ rgbdata*	 sar2rgb(const sardata* sar, rgbdata* rgb, float alpha, float gamma)
 	rgb = rgbdata_realloc_size(rgb, M, 3 * N);
 	for (i = 0; i < M; ++i)
 	  for (j = 0; j < N; ++j)
-	    RGBDATA_ACCESS(rgb, i, j + N, 0) =
-	      RGBDATA_ACCESS(rgb, i, j + N, 1) =
-	      RGBDATA_ACCESS(rgb, i, j + N, 2) =
-	      (int) (cargf(SARDATA_ACCESS(sar, i, j, 0, 3)) + PI) / (2 * PI) * 255;
-
-	for (i = 0; i < M; ++i)
-	  for (j = 0; j < N; ++j)
-	    RGBDATA_ACCESS(rgb, i, j + 2 * N, 0) =
-	      RGBDATA_ACCESS(rgb, i, j + 2 * N, 1) =
-	      RGBDATA_ACCESS(rgb, i, j + 2 * N, 2) =
-	      (int) ((2*cabsf(SARDATA_ACCESS(sar, i, j, 0, 3)) /
-		      (cabsf(SARDATA_ACCESS(sar, i, j, 0, 0)) +
-		       cabsf(SARDATA_ACCESS(sar, i, j, 3, 3)))
-		      ) * 255);
+		{
+		  zeta = 1;
+		  v = 0;
+		  for (k = 0; k < 3; ++k)
+		    {
+		      if (cargf(cpowf(SARDATA_ACCESS(sar, i, j, k, 3+k),zeta)) > 0)
+			v += ((cargf(cpowf(SARDATA_ACCESS(sar, i, j, k, 3+k),zeta))) / (PI)) / 3;
+		      else
+			v += ((-cargf(cpowf(SARDATA_ACCESS(sar, i, j, k, 3+k),zeta))) / (PI)) / 3;
+		    }
+		  //v = (int) ((cargf(cpowf(SARDATA_ACCESS(sar, i, j, 0, 1),zeta))+PI) / (PI) * 255);
+		  RGBDATA_ACCESS(rgb, i , j + N, 0) =
+		    RGBDATA_ACCESS(rgb, i , j + N, 1) =
+		    RGBDATA_ACCESS(rgb, i , j + N, 2) =
+		    (int) (v * 255);
+		}
+	    for (i = 0; i < M; ++i)
+	      for (j = 0; j < N; ++j)
+		{
+		  v = 0;
+		  for (k = 0; k < 3; ++k)
+		    {
+		      v += ((2 * cabsf(SARDATA_ACCESS(sar, i, j, k, 3+k)) /
+			     (cabsf(SARDATA_ACCESS(sar, i, j, k, k)) +
+			      cabsf(SARDATA_ACCESS(sar, i, j, 3+k, 3+k)))
+			     )) / 3;
+		    }
+		  RGBDATA_ACCESS(rgb, i , j + 2 * N, 0) =
+		    RGBDATA_ACCESS(rgb, i , j + 2 * N, 1) =
+		    RGBDATA_ACCESS(rgb, i , j + 2 * N, 2) =
+		    (int) (v * 255);
+	  }
   	break;
       default:
 	sarerror_msg("Dimension %d x %d not implemented", sar->D, sar->D);

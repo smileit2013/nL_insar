@@ -51,7 +51,7 @@
 
 static int usage(const char* argv0)
 {
-  fprintf(stderr, "usage: %s fileout width height dim look\n", argv0);
+  fprintf(stderr, "usage: %s fileout width height dim look [rho]\n", argv0);
   return 1;
 }
 
@@ -64,13 +64,19 @@ int main(int argc, char* argv[])
     return usage(argv[0]);
   char* fn_out  = argv[1];
   int M, N, D, L;
+  float rho, acut;
   if ((sscanf(argv[2], "%d", &M) != 1) |
       (sscanf(argv[3], "%d", &N) != 1) |
       (sscanf(argv[4], "%d", &D) != 1) |
       (sscanf(argv[5], "%d", &L) != 1))
     return usage(argv[0]);
+  if (argc < 7)
+    rho = 0.95;
+  else
+    if (sscanf(argv[6], "%f", &rho) != 1)
+      return usage(argv[0]);
 
-  if (!(sar_out = wishartrnd(M, N, D, L)))
+  if (!(sar_out = wishartrnd(M, N, D, L, rho)))
     {
       sarerror_msg_msg("Cannot generate iid %d looks Wishart image", L);
       fprintf(stderr, "%s\n", sarerror);
