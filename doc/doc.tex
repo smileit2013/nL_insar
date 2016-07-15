@@ -1,0 +1,569 @@
+%%
+%% doc.tex: Documentation of NL-SAR Toolbox
+%%
+%% This file is part of NL-SAR Toolbox version 0.1.
+%%
+%% Copyright Charles-Alban Deledalle (2013)
+%% Email charles-alban.deledalle@math.u-bordeaux1.fr
+%%
+%% This software is a computer program whose purpose is to provide a
+%% suite of tools to manipulate SAR images.
+%%
+%% This software is governed by the CeCILL license under French law and
+%% abiding by the rules of distribution of free software. You can use,
+%% modify and/ or redistribute the software under the terms of the CeCILL
+%% license as circulated by CEA, CNRS and INRIA at the following URL
+%% "http://www.cecill.info".
+%%
+%% As a counterpart to the access to the source code and rights to copy,
+%% modify and redistribute granted by the license, users are provided only
+%% with a limited warranty and the software's author, the holder of the
+%% economic rights, and the successive licensors have only limited
+%% liability.
+%%
+%% In this respect, the user's attention is drawn to the risks associated
+%% with loading, using, modifying and/or developing or reproducing the
+%% software by the user in light of its specific status of free software,
+%% that may mean that it is complicated to manipulate, and that also
+%% therefore means that it is reserved for developers and experienced
+%% professionals having in-depth computer knowledge. Users are therefore
+%% encouraged to load and test the software's suitability as regards their
+%% requirements in conditions enabling the security of their systems and/or
+%% data to be ensured and, more generally, to use and operate it in the
+%% same conditions as regards security.
+%%
+%% The fact that you are presently reading this means that you have had
+%% knowledge of the CeCILL license and that you accept its terms.
+%%
+%%
+%% Started on  Wed Jul 24 16:23:36 2013 Charles-Alban Deledalle
+%% Last update Wed Jul 24 17:37:35 2013 Charles-Alban Deledalle
+%%
+
+\documentclass[10pt,french,english,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\graphicspath{{images/}}
+\usepackage{fancyvrb}
+\usepackage{amsmath}
+\usepackage{url}
+\usepackage{color}
+
+\usepackage[vmargin=2cm,hmargin=2cm]{geometry}
+
+\newcommand{\up}[1]{$^{#1}$}
+\newcommand{\down}[1]{$_{#1}$}
+
+\setlength{\parindent}{0cm}
+
+\title{%
+  NL-SAR Toolbox Manual
+}
+\author{
+  Charles-Alban Deledalle\\
+  \url{charles-alban.deledalle@math.u-bordeaux1.fr}
+}
+\date{\today}
+
+\begin{document}
+\sloppy
+
+\maketitle
+
+\section{Introduction}
+
+NL-SAR Toolbox provides a collection of tools for the estimation of
+multi-modal SAR images with non-local filters. Beyond estimation,
+NL-SAR Toolbox provides a suite of tools to manipulate SAR images.
+There are 3 ways to interract with NL-SAR: in command line, with Matlab
+or as a dynamic library.\\
+
+Three other interfaces should appear soon: for python, for PolSARPro and for IDL.\\
+
+So far, the command line version is the most stable one while others can crash,
+for instance, if you do not provide the good input in arguments. Feel free to fix
+such bugs or contribute to NL-SAR Toolbox as you wish under the term of the license
+(see Section \ref{sec:license}).
+
+\section{License}
+\label{sec:license}
+
+This software is a computer program whose purpose is to provide a
+suite of tools to manipulate SAR images.\\
+
+This software is governed by the CeCILL license under French law and
+abiding by the rules of distribution of free software. You can use,
+modify and/ or redistribute the software under the terms of the CeCILL
+license as circulated by CEA, CNRS and INRIA at the following URL
+"http://www.cecill.info".\\
+
+As a counterpart to the access to the source code and rights to copy,
+modify and redistribute granted by the license, users are provided only
+with a limited warranty and the software's author, the holder of the
+economic rights, and the successive licensors have only limited
+liability.\\
+
+In this respect, the user's attention is drawn to the risks associated
+with loading, using, modifying and/or developing or reproducing the
+software by the user in light of its specific status of free software,
+that may mean that it is complicated to manipulate, and that also
+therefore means that it is reserved for developers and experienced
+professionals having in-depth computer knowledge. Users are therefore
+encouraged to load and test the software's suitability as regards their
+requirements in conditions enabling the security of their systems and/or
+data to be ensured and, more generally, to use and operate it in the
+same conditions as regards security.\\
+
+The fact that you are presently reading this means that you have had
+knowledge of the CeCILL license and that you accept its terms.
+
+\section{Installation}
+
+\subsection{Dependencies}
+
+First check the following dependencies:
+\begin{center}
+  \begin{tabular}{|l|l|l|}
+    \hline
+    software		& feature & status\\
+    \hline
+    gcc			& to compile the project & required\\
+    fftw3f		& to enable non-local filtering with fft implementation and car filters & required\\
+    gcc version $> 4.2$   & to enable parallelization with OpenMP & optional\\
+    lapack		& to enable non-local filtering with covariance matrices higher than 3 x 3 & optional\\
+    blas		& to enable non-local filtering with covariance matrices higher than 3 x 3 & optional\\
+    gsl			& to enable non-wishart distribution [exerimental] & optional\\
+    gslcblas		& to enable non-wishart distribution [exerimental] & optional\\
+%    idl			& to enable IDL interface & optional\\
+    matlab		& to enable Matlab interface & optional\\
+    pdflatex		& to create the documentation & optional\\
+    \hline
+  \end{tabular}
+\end{center}
+The above pieces of software have to be present in your environement
+variable \texttt{PATH} (for binaries) or \texttt{LD\_LIBRARY\_PATH} (for libraries) otherwise
+their associated feature will be disabled.\\
+
+Once you have checked your dependences, you can compile and install NL-SAR in two ways:
+as a super user or as a non super user.
+
+\subsection{Installation for super users}
+
+Fist configure and compile NL-SAR by typing in a shell prompt:
+\begin{Verbatim}[frame=single]
+  > ./configure
+  > make
+  > sudo make install
+\end{Verbatim}
+This will install NL-SAR's in \texttt{/usr/local/}
+%NL-SAR's IDL interface \texttt{<IDL\_PATH>/lib/nlsar/}
+and NL-SAR's Matlab interface in \texttt{<MATLAB\_PATH>/toolbox/nlsar/}.
+
+\subsection{Installation for non super users}
+
+Fist configure and compile NL-SAR by typing in a shell prompt:
+% --prefix-idl=<IDL_PATH>
+\begin{Verbatim}[frame=single]
+  > ./configure --prefix=<PREFIX> --prefix-matlab=<MATLAB_PATH>
+  > make
+  > make install
+\end{Verbatim}
+This will install NL-SAR's in \texttt{<PREFIX>}
+% NL-SAR's IDL interface \texttt{<IDL\_PATH>/lib/nlsar/}
+and NL-SAR's Matlab interface in \texttt{<MATLAB\_PATH>/toolbox/nlsar/}.\\
+
+You will need to update your environement paths variables.
+Make sure you are placed in the NL-SAR's directory and type the followings:
+\begin{Verbatim}[frame=single]
+  > echo export PATH=<PREFIX>/bin:'$PATH' >> $HOME/.bashrc
+  > echo export LD_LIBRARY_PATH=<PREFIX>/lib:'$LD_LIBRARY_PATH' >> $HOME/.bashrc
+  > source $HOME/.bashrc
+\end{Verbatim}
+% $
+
+%\subsection{Update IDL environment}
+
+%If you are using IDL, update the IDL environment as follows:
+%\begin{Verbatim}[frame=single]
+%  > echo "PREF_SET, 'IDL_PATH', '<IDL_PATH>/lib/nlsar/:<IDL_DEFAULT>', /COMMIT" | idl
+%  > echo export LD_LIBRARY_PATH=<IDL_PATH>/lib/nlsar/:'$LD_LIBRARY_PATH' >> $HOME/.bashrc
+%  > source $HOME/.bashrc
+%\end{Verbatim}
+%% $
+
+\subsection{Update Matlab environment}
+
+If you using Matlab, update the Matlab environment as follows:
+\begin{Verbatim}[frame=single]
+  > echo export MATLABPATH=<PREFIX_MATLAB>/toolbox/nlsar/:'$MATLABPATH' >> $HOME/.bashrc
+  > source $HOME/.bashrc
+\end{Verbatim}
+% $
+
+\section{Images formats and input/output commands}
+
+Supported formats:
+\begin{itemize}
+  \item RAT format,
+  \item PolSARPro format.
+  \item XIMA format (read only)
+\end{itemize}
+
+Note that
+NL-SAR deals only with images of intensity or of covariance matrices.
+Other inputs will not produce what you want.
+If you have amplitude or complex images, use
+the program \texttt{sarjoin} which build an intensity image or
+an image of covariance matrices from amplitude or complex images
+(see Section \ref{sec:join}).
+
+\subsection{RAT format}
+
+\begin{itemize}
+\item
+  A RAT file is assumed to be an image of complex covariance matrices.
+  A RAT file containing vectorial data will produce an error message.
+  Only the arrays of the following types are implemented so far:
+  \begin{itemize}
+    \item float (\texttt{var} = 4)
+    \item float complex (\texttt{var} = 6)
+    \item double complex (\texttt{var} = 9)
+  \end{itemize}
+  Rat file with other types will produce an error message.
+  Fell free to contact me to extend to other modalities.
+\end{itemize}
+
+\subsection{PolSARPro format}
+
+A PolSARPRo data is a directory containing binary files (with extensions \texttt{.bin})
+and a \texttt{config.txt} file,
+You can find more details about this format there: \url{http://earth.eo.esa.int/polsarpro/Manuals/PolSARpro_DataFormat.pdf}
+So far, only complex covariance matrix data formats are implemented.
+
+
+\subsection{XIMA format}
+
+An XIMA data is a binary file without header wich comes with a file with same name and extension .dim.
+You can find more details about this format there: \url{http://perso.telecom-paristech.fr/~nicolas/XIMA/index.html}.
+So far, only cxf (complex float) data formats are implemented.
+
+\subsection{Reading information}
+
+\begin{itemize}
+\item From command line:
+  \begin{Verbatim}[frame=single]
+    > sarinfo infile
+    dimensions:
+	M = 512
+	N = 256
+	D = 3
+  \end{Verbatim}
+%\item From IDL:
+%  \begin{Verbatim}[frame=single]
+%    > PRINT, sarinfo('infile')
+%              512         256          3
+%  \end{Verbatim}
+\item From Matlab:
+  \begin{Verbatim}[frame=single]
+    > [M, N, D] = sarinfo('../test/mire3.rat')
+    M =
+         512
+    N =
+         256
+    D =
+           3
+  \end{Verbatim}
+\end{itemize}
+
+\subsection{Reading data}
+
+The following commands import a SAR image from disk to memory
+\begin{itemize}
+%\item From IDL:
+%  \begin{Verbatim}[frame=single]
+%    > sarimage = sarread('infile')
+%  \end{Verbatim}
+%  Look at the matrix dimensions:
+%  \begin{Verbatim}[frame=single]
+%    > PRINT, size(sarimage, /DIMENSIONS)
+%           3           3         256         512
+%  \end{Verbatim}
+\item From Matlab:
+  \begin{Verbatim}[frame=single]
+    > sarimage = sarread('infile');
+  \end{Verbatim}
+  Look at the matrix dimensions:
+  \begin{Verbatim}[frame=single]
+    > size(sarimage)
+    ans =
+         3      3    256    512
+  \end{Verbatim}
+\end{itemize}
+
+Note that a command line version would be meaningless.
+
+\subsection{Writing data}
+
+The following commands export a SAR image from memory to disk.
+\begin{itemize}
+%\item From IDL:
+%  \begin{Verbatim}[frame=single]
+%    > sarwrite, sarimage, 'outfile'
+%  \end{Verbatim}
+\item From Matlab:
+  \begin{Verbatim}[frame=single]
+    > sarwrite(sarimage, 'outfile');
+  \end{Verbatim}
+\end{itemize}
+
+Note that a command line version would be meaningless.
+
+\subsection{Join}
+\label{sec:join}
+
+The following commands creates an intensity image
+or a covariance matrix from an amplitude image or
+a complex image:
+\begin{itemize}
+\item From command line:
+  \begin{Verbatim}[frame=single]
+    > sarjoin infile1 [infile2 ... infileN] outfile
+  \end{Verbatim}
+\end{itemize}
+
+Note that it is the only command of NL-SAR which deals
+with single look complex data as input. If you have
+only one file in input, this function basically compute
+the intensity image from an amplitude or complex image.
+
+\subsection{Conversion}
+
+The following example convert a RAT file to PolSARPro format:
+\begin{itemize}
+\item From command line
+  \begin{Verbatim}[frame=single]
+    > sarconvert infile.rat outdir
+  \end{Verbatim}
+%\item From IDL:
+%  \begin{Verbatim}[frame=single]
+%    > sarimage = sarread('infile.rat')
+%    > sarwrite, sarimage, 'outdir'
+%  \end{Verbatim}
+\item From Matlab:
+  \begin{Verbatim}[frame=single]
+    > sarimage = sarread('infile.rat');
+    > sarwrite(sarimage, 'outdir');
+  \end{Verbatim}
+\end{itemize}
+
+\subsection{Extraction}
+
+The following commands extract a subarea
+from position $(x, y)$ to position $(x + width - 1, y + height - 1)$
+with a decimation step:
+\begin{itemize}
+\item From command line
+  \begin{Verbatim}[frame=single]
+    > sarextract infile outfile x y width height step
+  \end{Verbatim}
+%\item From IDL:
+%  \begin{Verbatim}[frame=single]
+%    > sarout = sarin[*, *, y:(y+height-1):step, x:(x+width-1):step]
+%  \end{Verbatim}
+\item From Matlab:
+  \begin{Verbatim}[frame=single]
+    > sarout = sarin(:, :, y + (1:step:height)), x + (1:step:width));
+  \end{Verbatim}
+\end{itemize}
+
+\subsection{RGB export}
+
+\begin{itemize}
+\item From command line:
+  \begin{Verbatim}[frame=single]
+    > sar2png infile rgbexport.png [alpha]
+  \end{Verbatim}
+  where \texttt{alpha} is an optional parameter
+  to enhance contrast (default 3)
+%\item From IDL:
+%  \begin{Verbatim}[frame=single]
+%    > rgbexport = sar2rgb(sarimage [, alpha])
+%  \end{Verbatim}
+%  The argument \texttt{alpha} is the same as for the command line version.\\
+%  Look at the matrix dimensions:
+%  \begin{Verbatim}[frame=single]
+%    > PRINT, SIZE(sarimage, /DIMENSIONS)
+%           3           3         256         512
+%    > PRINT, SIZE(rgbexport, /DIMENSIONS)
+%           3         256         512
+%  \end{Verbatim}
+\item From Matlab:
+  \begin{Verbatim}[frame=single]
+    > rgbexport = sar2rgb(sarimage [, alpha]);
+  \end{Verbatim}
+  The argument \texttt{alpha} is the same as for the command line version.\\
+  Look at the matrix dimension:
+  \begin{Verbatim}[frame=single]
+    > size(sarimage)
+    ans =
+         3      3    256    512
+    > size(rgbexport)
+    ans =
+       512    256      3
+  \end{Verbatim}
+  The storing convension for the RGB image is reversed compared
+  to our usual convention to ensure compatibility with
+  the Matlab Image Toolbox.
+\end{itemize}
+
+\subsection{Viewer}
+
+\begin{itemize}
+\item From command line:
+  \begin{Verbatim}[frame=single]
+    > sarshow infile [alpha]
+  \end{Verbatim}
+  The argument \texttt{alpha} is the same as for the RGB export.\\
+  The first time, you yill probably have the following message:
+  \begin{Verbatim}[frame=single]
+    Please set your environment variable NLSAR_VIEWER
+  \end{Verbatim}
+  You need to define an environment variable \texttt{NLSAR\_VIEWER} pointing
+  to your favourite image viewer. For instance, if you like
+  Eye Of Gnome, type the following:
+  \begin{Verbatim}[frame=single]
+    > echo export NLSAR_VIEWER="eog -n" >> $HOME/.bashrc
+    > source $HOME/.bashrc
+  \end{Verbatim}
+  Or, if you prefer Konqueror
+  \begin{Verbatim}[frame=single]
+    > echo export NLSAR_VIEWER=konqueror >> $HOME/.bashrc
+    > source $HOME/.bashrc
+  \end{Verbatim}
+%\item From IDL:
+%  \begin{Verbatim}[frame=single]
+%    > sarshow, sarimage [, alpha]
+%  \end{Verbatim}
+%  The argument \texttt{alpha} is the same as for the RGB export.\\
+\item From Matlab:
+  \begin{Verbatim}[frame=single]
+    > sarshow(sarimage [, alpha]);
+  \end{Verbatim}
+  The argument \texttt{alpha} is the same as for the RGB export.\\
+\end{itemize}
+
+%\section{Image generation}
+
+%\subsection{Noise generation}
+
+%\section{Image statistics}
+
+%\subsection{Histogram of amplitudes}
+
+%\subsection{Log-cumulant diagram}
+
+%\subsection{Log-cumulant RGB output}
+
+\section{Image filtering}
+
+\subsection{Car filter}
+
+NL-SAR Toolbox implements the boxcar, diskcar and gausscar filters. Examples:
+
+\begin{itemize}
+\item From command line:
+  \begin{Verbatim}[frame=single]
+    > sarboxcar infile outfile [hW]
+  \end{Verbatim}
+  where \texttt{hW} is the half-width of the box (default 1).
+%\item From IDL:
+%  \begin{Verbatim}[frame=single]
+%    > sarout = sarboxcar(sarin [, hW])
+%  \end{Verbatim}
+%  The arguments are the same as for the command line version.
+\item From Matlab:
+  \begin{Verbatim}[frame=single]
+    > sarout = sarboxcar(sarin [, hW]);
+  \end{Verbatim}
+  The arguments are the same as for the command line version.
+\end{itemize}
+
+\subsection{NL-SAR filter}
+
+NL-SAR Toolbox implements the NL-SAR filter. Examples:
+
+\begin{itemize}
+\item From command line:
+  \begin{Verbatim}[frame=single]
+    > sarnlsar filein fileout L [hW hP verbose noise.rat]
+  \end{Verbatim}
+  where \texttt{L} is the equivalent number of look of the input noisy image,
+  \texttt{hW} is the radius of the largest search window size (default 12) and
+  \texttt{hP} the half-width of the lagest patches (default 5).
+  If \texttt{verbose} = 1, steps and progressing bars are displayed on the standard output (default 1).
+  \texttt{noise.rat} an homogenenous image containing only noise (default iid L looks Wishart)
+%\item From IDL:
+%  \begin{Verbatim}[frame=single]
+%    > sarout = sarnl(...)
+%  \end{Verbatim}
+%  % $
+%  The arguments are the same as for the command line version.
+\item From Matlab:
+  \begin{Verbatim}[frame=single]
+    > sarout = sarnl(sarin, L [, hW, hP, verbose, sarnoise]);
+  \end{Verbatim}
+  The arguments are the same as for the command line version.
+\end{itemize}
+
+\paragraph*{Example}
+
+\begin{itemize}
+\item From command line:
+  \begin{Verbatim}[frame=single]
+    # Create a simulated polsar image with 3-looks Wishart speckle
+    > sarmire example.rat 256 256 3 3
+    > sarshow example.rat
+  \end{Verbatim}
+  \includegraphics[width=0.5\linewidth]{nlsar_example.png}
+  \begin{Verbatim}
+    # Run the non-local estimation
+    > sarnlsar example.rat result.rat 3
+    Load image
+    Noise analysis
+    	eta2=0.33 [theoretical=0.33] corr=0.03
+    	=> #scales=3 step=1
+    Compute similarity statistics
+    	s=1 hP= 1 mean=9.758588 std=1.576362
+    	s=1 hP= 5 mean=9.717225 std=0.428879
+    	s=2 hP= 1 mean=1.118128 std=0.216376
+    	s=2 hP= 5 mean=1.111482 std=0.064944
+    	s=3 hP= 1 mean=0.375286 std=0.107277
+    	s=3 hP= 5 mean=0.374484 std=0.035698
+    Computation (#proc=1, #windows=1)
+    |==================================================| 100%
+    Save image
+    > sarshow result.rat
+  \end{Verbatim}
+  \includegraphics[width=0.5\linewidth]{nlsar_result.png}
+  %\begin{Verbatim}
+  %  # Show the variance reduction map
+  %  > eog result.rat.ppm
+  %\end{Verbatim}
+  %\includegraphics[width=0.5\linewidth]{nlsar_result_varreduction}
+\end{itemize}
+
+\section{Not documented yet}
+
+\begin{itemize}
+\item
+\texttt{sarnlsar\_dispatch} for distributing NL-SAR on a cluster.
+\item
+\texttt{sarcat} for concatenating files.
+\item
+\texttt{sarmire} to generate a simulated SAR image with multi-scale structure.
+\item
+\texttt{sarnoise} to generate an homogenous SAR image with noise only.
+\end{itemize}
+
+\end{document}
