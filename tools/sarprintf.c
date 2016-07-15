@@ -1,7 +1,7 @@
 /*
 ** sarprintf.c: wrapper for print outputs in CLI
 **
-** This file is part of NL-SAR Toolbox version 0.1.
+** This file is part of NL-SAR Toolbox version 0.6.
 **
 ** Copyright Charles-Alban Deledalle (2013)
 ** Email charles-alban.deledalle@math.u-bordeaux1.fr
@@ -44,37 +44,60 @@
 #include <stdarg.h>
 #include "tools/sarprintf.h"
 
-int sarprintf_std(const char* format, ...)
+int sarvprintf_std(const char* format, va_list args)
 {
-  va_list args;
-  va_start(args, format);
-  int res = vprintf(format, args);
-  va_end(args);
-  fflush(stdout);
-  return res;
+  return vprintf(format, args);
 }
 
-int sarprintf_std_ret(const char* format, ...)
+int sarvprintf_std_ret(const char* format, va_list args)
 {
   char tmp[2048] = { 0, };
-  va_list args;
-  va_start(args, format);
   int res = vsprintf(tmp, format, args);
-  va_end(args);
   res = res && printf("\r%s", tmp);
   fflush(stdout);
   return res;
 }
 
-int sarprintf_std_warning(const char* format, ...)
+int sarvprintf_std_warning(const char* format, va_list args)
 {
   char tmp[2048] = { 0, };
-  va_list args;
-  va_start(args, format);
   int res = vsprintf(tmp, format, args);
-  va_end(args);
   res = res && fprintf(stderr, "Warning: %s\n", tmp);
   fflush(stderr);
+  return res;
+}
+
+int sarvprintf_std_error(const char* format, va_list args)
+{
+  int res = vfprintf(stderr, format, args);
+  fflush(stderr);
+  return res;
+}
+
+int sarprintf_std(const char* format, ...)
+{
+  va_list args;
+  va_start(args, format);
+  int res = sarvprintf_std(format, args);
+  va_end(args);
+  return res;
+}
+
+int sarprintf_std_ret(const char* format, ...)
+{
+  va_list args;
+  va_start(args, format);
+  int res = sarvprintf_std_ret(format, args);
+  va_end(args);
+  return res;
+}
+
+int sarprintf_std_warning(const char* format, ...)
+{
+  va_list args;
+  va_start(args, format);
+  int res = sarvprintf_std_warning(format, args);
+  va_end(args);
   return res;
 }
 
@@ -82,8 +105,8 @@ int sarprintf_std_error(const char* format, ...)
 {
   va_list args;
   va_start(args, format);
-  int res = vfprintf(stderr, format, args);
+  int res = sarvprintf_std_error(format, args);
   va_end(args);
-  fflush(stderr);
   return res;
 }
+

@@ -1,7 +1,7 @@
 /*
 ** sargausscar.c: implementation of the gausscar filter
 **
-** This file is part of NL-SAR Toolbox version 0.1.
+** This file is part of NL-SAR Toolbox version 0.6.
 **
 ** Copyright Charles-Alban Deledalle (2013)
 ** Email charles-alban.deledalle@math.u-bordeaux1.fr

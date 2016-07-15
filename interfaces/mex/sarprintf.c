@@ -1,7 +1,7 @@
 /*
 ** sarprintf.c: wrapper for print outputs in Matlab interface
 **
-** This file is part of NL-SAR Toolbox version 0.1.
+** This file is part of NL-SAR Toolbox version 0.6.
 **
 ** Copyright Charles-Alban Deledalle (2013)
 ** Email charles-alban.deledalle@math.u-bordeaux1.fr
@@ -47,7 +47,7 @@
 
 static char buffer[2048] = { 0, };
 
-int sarprintf_matlab(const char* format, ...)
+int sarprintf(const char* format, ...)
 {
   va_list args;
   va_start(args, format);
@@ -58,7 +58,7 @@ int sarprintf_matlab(const char* format, ...)
   return res;
 }
 
-int sarprintf_matlab_ret(const char* format, ...)
+int sarprintf_ret(const char* format, ...)
 {
   int i, len;
   va_list args;
@@ -76,7 +76,7 @@ int sarprintf_matlab_ret(const char* format, ...)
   return res;
 }
 
-int sarprintf_matlab_warning(const char* format, ...)
+int sarprintf_warning(const char* format, ...)
 {
   char tmp[2048] = { 0, };
   va_list args;
@@ -87,7 +87,7 @@ int sarprintf_matlab_warning(const char* format, ...)
   return res;
 }
 
-int sarprintf_matlab_error(const char* format, ...)
+int sarprintf_error(const char* format, ...)
 {
   char tmp[2048] = { 0, };
   va_list args;
@@ -97,8 +97,3 @@ int sarprintf_matlab_error(const char* format, ...)
   va_end(args);
   return res;
 }
-
-int (*sarprintf)(const char* format, ...) = &sarprintf_matlab;
-int (*sarprintf_ret)(const char* format, ...) = &sarprintf_matlab_ret;
-int (*sarprintf_warning)(const char* format, ...) = &sarprintf_matlab_warning;
-int (*sarprintf_error)(const char* format, ...) = &sarprintf_matlab_error;

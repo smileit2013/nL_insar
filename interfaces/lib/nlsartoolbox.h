@@ -1,7 +1,7 @@
 /*
 ** interface.h: Interface to NL-SAR Toolbox
 **
-** This file is part of NL-SAR Toolbox version 0.1.
+** This file is part of NL-SAR Toolbox version 0.6.
 **
 ** Copyright Charles-Alban Deledalle (2013)
 ** Email charles-alban.deledalle@math.u-bordeaux1.fr
@@ -71,6 +71,11 @@ extern int (*sarprintf)(const char* format, ...);
 extern int (*sarprintf_ret)(const char* format, ...);
 extern int (*sarprintf_warning)(const char* format, ...);
 extern int (*sarprintf_error)(const char* format, ...);
+
+// Wrappers for waitbar on interface dependent input/ouput
+extern int (*sarwaitbar_open)(const char* format, ...);
+extern int (*sarwaitbar_update)(const char* format, ...);
+extern int (*sarwaitbar_close)(const char* format, ...);
 
 // Functions for managing error messages
 extern char sarerror[2048];

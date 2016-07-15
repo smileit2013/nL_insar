@@ -1,11 +1,9 @@
-#   Makefile: make program to compile the documentation of the project
+#   Makefile: make program to compile the IDL interface
 #
-#   This file is part of NL-SAR version 0.1.
+#   This file is part of NL-SAR Toolbox version 0.6.
 #
-#   Copyright Charles Deledalle (2011)
-#   contributor(s): Charles Deledalle
-#
-#   charles (dot) deledalle (at) gmail (dot) com
+#   Copyright Charles-Alban Deledalle (2013)
+#   Email charles-alban.deledalle@math.u-bordeaux1.fr
 #
 #   This software is a computer program whose purpose is to provide a
 #   suite of tools to manipulate SAR images.

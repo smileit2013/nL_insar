@@ -1,9 +1,9 @@
-#   Makefile: make program to compile Matlab interface
+#   Makefile: make program to compile the Matlab interface
 #
-#   This file is part of NL-SAR version 0.1.
+#   This file is part of NL-SAR Toolbox version 0.6.
 #
-#   Copyright Charles Deledalle (2011)
-#   contributor(s): Charles Deledalle
+#   Copyright Charles-Alban Deledalle (2013)
+#   Email charles-alban.deledalle@math.u-bordeaux1.fr
 #
 #   charles (dot) deledalle (at) gmail (dot) com
 #
@@ -46,7 +46,7 @@ CFLAGS=$(CFLAGS_MEX) $(CFLAGS_COMMON)
 LDFLAGS=$(LDFLAGS_MEX) $(LDFLAGS_COMMON)
 STATICLIBS=../../lib/libnlsartoolbox.a $(STATICLIBS_MEX) $(STATICLIBS_COMMON)
 
-COMMON=	sarprintf.o
+COMMON=	sarprintf.o sarwaitbar.o
 
 MAIN=	sarinfo.o sarread.o sarwrite.o \
 	sar2rgb.o sarnlsar.o \

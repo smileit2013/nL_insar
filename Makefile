@@ -1,7 +1,7 @@
 ##
 ## Makefile: compilation script for th NL-SAR Toolbox
 ##
-## This file is part of NL-SAR Toolbox version 0.1.
+## This file is part of NL-SAR Toolbox version 0.6.
 ##
 ## Copyright Charles-Alban Deledalle (2013)
 ## Email charles-alban.deledalle@math.u-bordeaux1.fr
@@ -49,7 +49,7 @@ CFLAGS=$(CFLAGS_LIB) $(CFLAGS_COMMON)
 LDFLAGS=$(LDFLAGS_LIB) $(LDFLAGS_COMMON)
 # gprof -pg
 
-SRC=	tools/sarerror.c tools/sarprintf.c \
+SRC=	tools/sarerror.c tools/sarprintf.c tools/sarwaitbar.c \
 	tools/matrixtools.c tools/inv_func.c \
 	data/iorat.c data/iobin.c data/ioxima.c data/iosar.c \
 	data/ionetpbm.c \
@@ -72,11 +72,12 @@ DST=	$(SRC:.c=.o)
 TARGETS=lib/libnlsartoolbox.a lib/libnlsartoolbox.$(LDEXT)
 
 all:	$(TARGETS)
-	[ "$(DOCLI)" != "1" ]    || make -C interfaces/cli
-	[ "$(DOIDL)" != "1" ]    || make -C interfaces/idl
-	[ "$(DOMEX)" != "1" ]    || make -C interfaces/mex
-	[ "$(DOPYTHON)" != "1" ] || make -C interfaces/python
-	[ "$(DODOC)" != "1" ]    || make -C doc
+	[ "$(DOCLI)" != "1" ]       || make -C interfaces/cli
+	[ "$(DOIDL)" != "1" ]       || make -C interfaces/idl
+	[ "$(DOMEX)" != "1" ]       || make -C interfaces/mex
+	[ "$(DOPYTHON)" != "1" ]    || make -C interfaces/python
+	[ "$(DOPOLSARPRO)" != "1" ] || make -C interfaces/polsarpro
+	[ "$(DODOC)" != "1" ]       || make -C doc
 
 -include $(MAKEFILE_DEPS)
 
@@ -94,31 +95,35 @@ lib/libnlsartoolbox.$(LDEXT): $(DST)
 
 install:
 	install -m 0755 $(TARGETS) $(PREFIX)/lib/
-	[ "$(DOCLI)" != "1" ]    || make -C interfaces/cli install
-	[ "$(DOIDL)" != "1" ]    || make -C interfaces/idl install
-	[ "$(DOMEX)" != "1" ]    || make -C interfaces/mex install
-	[ "$(DOPYTHON)" != "1" ] || make -C interfaces/python install
+	[ "$(DOCLI)" != "1" ]       || make -C interfaces/cli install
+	[ "$(DOIDL)" != "1" ]       || make -C interfaces/idl install
+	[ "$(DOMEX)" != "1" ]       || make -C interfaces/mex install
+	[ "$(DOPYTHON)" != "1" ]    || make -C interfaces/python install
+	[ "$(DOPOLSARPRO)" != "1" ] || make -C interfaces/polsarpro install
 	make -C interfaces/lib install
 
 depend:
 	$(CC) -MM $(CFLAGS) $(SRC) > $(MAKEFILE_DEPS)
-	[ "$(DOCLI)" != "1" ]    || make -C interfaces/cli depend
-	[ "$(DOIDL)" != "1" ]    || make -C interfaces/idl depend
-	[ "$(DOMEX)" != "1" ]    || make -C interfaces/mex depend
-	[ "$(DOPYTHON)" != "1" ] || make -C interfaces/python depend
+	[ "$(DOCLI)" != "1" ]       || make -C interfaces/cli depend
+	[ "$(DOIDL)" != "1" ]       || make -C interfaces/idl depend
+	[ "$(DOMEX)" != "1" ]       || make -C interfaces/mex depend
+	[ "$(DOPYTHON)" != "1" ]    || make -C interfaces/python depend
+	[ "$(DOPOLSARPRO)" != "1" ] || make -C interfaces/polsarpro depend
 
 clean:
 	rm -f  *.o *~ $(DST)
-	[ "$(DOCLI)" != "1" ]    || make -C interfaces/cli clean
-	[ "$(DOIDL)" != "1" ]    || make -C interfaces/idl clean
-	[ "$(DOMEX)" != "1" ]    || make -C interfaces/mex clean
-	[ "$(DOPYTHON)" != "1" ] || make -C interfaces/python clean
-	[ "$(DODOC)" != "1" ]    || make -C doc clean
+	[ "$(DOCLI)" != "1" ]       || make -C interfaces/cli clean
+	[ "$(DOIDL)" != "1" ]       || make -C interfaces/idl clean
+	[ "$(DOMEX)" != "1" ]       || make -C interfaces/mex clean
+	[ "$(DOPYTHON)" != "1" ]    || make -C interfaces/python clean
+	[ "$(DOPOLSARPRO)" != "1" ] || make -C interfaces/polsarpro clean
+	[ "$(DODOC)" != "1" ]       || make -C doc clean
 
 distclean: clean
-	[ "$(DOCLI)" != "1" ]    || make -C interfaces/cli distclean
-	[ "$(DOIDL)" != "1" ]    || make -C interfaces/idl distclean
-	[ "$(DOMEX)" != "1" ]    || make -C interfaces/mex distclean
-	[ "$(DOPYTHON)" != "1" ] || make -C interfaces/python distclean
-	[ "$(DODOC)" != "1" ]    || make -C doc distclean
+	[ "$(DOCLI)" != "1" ]       || make -C interfaces/cli distclean
+	[ "$(DOIDL)" != "1" ]       || make -C interfaces/idl distclean
+	[ "$(DOMEX)" != "1" ]       || make -C interfaces/mex distclean
+	[ "$(DOPYTHON)" != "1" ]    || make -C interfaces/python distclean
+	[ "$(DOPOLSARPRO)" != "1" ] || make -C interfaces/polsarpro distclean
+	[ "$(DODOC)" != "1" ]       || make -C doc distclean
 	rm -f $(TARGETS) $(MAKEFILE_RULES) $(MAKEFILE_DEPS)

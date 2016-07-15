@@ -1,7 +1,7 @@
 /*
 ** noisegen.c: Noise generators
 **
-** This file is part of NL-SAR Toolbox version 0.1.
+** This file is part of NL-SAR Toolbox version 0.6.
 **
 ** Copyright Charles-Alban Deledalle (2013)
 ** Email charles-alban.deledalle@math.u-bordeaux1.fr
@@ -72,7 +72,7 @@ sardata* wishartrnd(int M, int N, int D, int L, float rho)
       return NULL;
     }
 
-  chol = malloc(D * D * sizeof(float complex));
+  chol = calloc(D * D, sizeof(float complex));
   chol[0] = 1;
   for (k = 1; k < D; ++k)
     {

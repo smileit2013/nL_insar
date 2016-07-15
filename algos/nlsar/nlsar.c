@@ -1,7 +1,7 @@
 /*
 ** nlsar.c: implementation of the NL-SAR filter
 **
-** This file is part of NL-SAR Toolbox version 0.1.
+** This file is part of NL-SAR Toolbox version 0.6.
 **
 ** Copyright Charles-Alban Deledalle (2013)
 ** Email charles-alban.deledalle@math.u-bordeaux1.fr
@@ -51,6 +51,7 @@
 # include <omp.h>
 #endif //!OMP
 #include "tools/sarprintf.h"
+#include "tools/sarwaitbar.h"
 #include "data/sardata.h"
 #include "tools/sarerror.h"
 #include "tools/mathtools.h"
@@ -352,10 +353,7 @@ static sardata* nlsar_core(const sardata*		input,
 	      {
 		percent = (100 * *gl_cpt * hR * hR / W) / nb_windows;
 		if (percent != (100 * (*gl_cpt-1) * hR * hR / W) / nb_windows)
-		  sarprintf_ret("|%.*s%.*s| %00d%%",
-				percent / 2,         "==================================================",
-				(50 - percent / 2),  "                                                  ",
-				percent);
+		  sarwaitbar_update(percent);
 	      }
 	  }
 	// Aggregations
@@ -577,6 +575,8 @@ static sardata* nlsar(const sardata*		input,
   look = fltdata_calloc_size(M, N, 1);
   output = sardata_realloc_size(output, M, N, D);
 
+  if (verbose)
+    sarwaitbar_open();
 #pragma omp parallel default(shared) private(k,l,m,x,y,w,h,x_ext,y_ext,w_ext,h_ext,dx,dy,i,j,input_tmp,output_tmp,look_tmp)
   {
 # pragma omp for schedule(dynamic) nowait
@@ -617,7 +617,7 @@ static sardata* nlsar(const sardata*		input,
       }
   }
   if (verbose)
-    sarprintf_ret("|==================================================| 100%%\n");
+    sarwaitbar_close();
   for (k = 0; k < S*K; ++k)
     sarsimstats_free(stats[k]);
   free(stats);
@@ -662,7 +662,7 @@ sardata* sarnlsar(const sardata* input,
 	  look = va_arg(ap, fltdata**);
 	  break;
 	default:
-	  sarerror_msg_msg("Too many arguments");
+	  sarerror_msg("Too many arguments");
 	  return NULL;
     }
   va_end(ap);

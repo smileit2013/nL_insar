@@ -1,7 +1,7 @@
 #!/bin/sh
 ## configure: configuration script of the NL-SAR Toolbox
 ##
-## This file is part of NL-SAR Toolbox version 0.1.
+## This file is part of NL-SAR Toolbox version 0.6.
 ##
 ## Copyright Charles-Alban Deledalle (2013)
 ## Email charles-alban.deledalle@math.u-bordeaux1.fr
@@ -37,7 +37,7 @@
 ##
 ##
 ## Started on  Wed Jul 24 14:53:54 2013 Charles-Alban Deledalle
-## Last update Tue Aug 20 13:21:44 2013 Charles-Alban Deledalle
+## Last update Tue Apr  8 17:54:37 2014 Charles-Alban Deledalle
 ##
 
 # does the same as "readlink -f" which is not
@@ -116,7 +116,10 @@ DOBLAS=0
 DOLAPACK=1
 DOGSL=0
 DOOMP=1
+DOMEX=1
 DOPYTHON=1
+DOIDL=1
+DOPOLSARPRO=0
 while [ $# -gt 0 ] ; do
     case $1 in
 	--disable-blas)
@@ -131,8 +134,14 @@ while [ $# -gt 0 ] ; do
 	--disable-openmp)
             DOOMP=0
 	    ;;
+	--disable-matlab)
+            DOMEX=0
+	    ;;
 	--disable-python)
             DOPYTHON=0
+	    ;;
+	--disable-idl)
+            DOIDL=0
 	    ;;
 	--enable-blas)
 	    DOBLAS=1
@@ -153,14 +162,38 @@ while [ $# -gt 0 ] ; do
 	--prefix=*)
                 PREFIX=`echo $1 | cut -f 2 -d'='`
 		;;
-	--prefix-idl=*)
-                PREFIX_IDL=`echo $1 | cut -f 2 -d'='`
-		;;
 	--prefix-matlab=*)
                 PREFIX_MATLAB=`echo $1 | cut -f 2 -d'='`
 		;;
 	--prefix-python=*)
                 PREFIX_PYTHON=`echo $1 | cut -f 2 -d'='`
+		;;
+	--prefix-idl=*)
+                PREFIX_IDL=`echo $1 | cut -f 2 -d'='`
+		;;
+	--prefix-polsarpro=*)
+                PREFIX_POLSARPRO=`echo $1 | cut -f 2 -d'='`
+		DOPOLSARPRO=1
+		;;
+	--help)
+		echo "Usage: $0 [OPTIONS]"
+		echo "Configure NL-SAR Toolbox."
+		echo
+		echo "Options are:"
+		echo "  --disable-blas		Disable the use of BLAS"
+		echo "  --disable-lapack		Disable the use of LAPACK"
+		echo "  --disable-gsl			Disable the use of GLS"
+		echo "  --disable-openmp		Disable the use of OpenMP"
+		echo "  --disable-matlab		Disable Matlab's inteface"
+		echo "  --disable-python		Disable Python's inteface"
+		echo "  --disable-idl			Disable IDL's inteface"
+		echo "  --prefix=DIRECTORY		Specify installation path (default /usr/)"
+		echo "  --prefix-matlab=DIRECTORY	Specify Matlab installation path"
+		echo "  --prefix-python=DIRECTORY	Specify Python installation path"
+		echo "  --prefix-idl=DIRECTORY	Specify IDL installation path"
+		echo "  --prefix-polsarpro=DIRECTORY	Specify PolSARpro installation path"
+		echo "  --help			Show this message"
+		return
 		;;
 	*)
 		echo "Parameter $1 unknown"
@@ -286,11 +319,7 @@ printf 'Checking for fftw3f '
 FFTW3F_PATH=`searchlib libfftw3f.$LDEXT`
 if [ "$?" = "0" ] ; then
     CFLAGS_COMMON="-DFFTW3F -I`readlinkrec $FFTW3F_PATH/../include` $CFLAGS_COMMON"
-    LDFLAGS_LIB="-lpthread -lfftw3f -L$FFTW3F_PATH $LDFLAGS_LIB"
-    LDFLAGS_CLI="-lpthread -lfftw3f -L$FFTW3F_PATH $LDFLAGS_CLI"
-    LDFLAGS_IDL="-lpthread -lfftw3f -L$FFTW3F_PATH $LDFLAGS_IDL"
-    LDFLAGS_PYTHON="-lpthread -lfftw3f -L$FFTW3F_PATH $LDFLAGS_IDL"
-    LDFLAGS_MEX="-lpthread -lfftw3f -L$FFTW3F_PATH $LDFLAGS_MEX"
+    LDFLAGS_COMMON="-lpthread -lfftw3f -L$FFTW3F_PATH $LDFLAGS_COMMON"
     printf '[ok]\n'
 else
     printf '[ko]\n'
@@ -299,17 +328,22 @@ else
 fi
 
 printf 'Checking for idl '
-IDL_PATH=`searchbin idl`
-if [ "$?" = "0" ] ; then
-    if [ "$PREFIX_IDL" = "" ] ; then
-	PREFIX_IDL=`readlinkrec $IDL_PATH/../`
+if [ "$DOIDL" = "1" ] ; then
+    IDL_PATH=`searchbin idl`
+    if [ "$?" = "0" ] ; then
+	if [ "$PREFIX_IDL" = "" ] ; then
+	    PREFIX_IDL=`readlinkrec $IDL_PATH/../`
+	    IDL_DLM=`echo 'print, !DLM_PATH' | idl 2>/dev/null | cut -d':' -f 1`
+	else
+	    IDL_DLM=$PREFIX_IDL/dlm/
+	fi
+	DOIDL=1
+	CFLAGS_IDL="-I`readlinkrec $IDL_PATH/../external/include/` $CFLAGS_IDL"
+	printf '[ok]\n'
+    else
+	DOIDL=0
+	printf '[ko]\n'
     fi
-    DOIDL=1
-    CFLAGS_IDL="-I`readlinkrec $IDL_PATH/../external/include/` $CFLAGS_COMMON"
-    printf '[ok]\n'
-else
-    DOIDL=0
-    printf '[ko]\n'
 fi
 
 printf 'Checking for python '
@@ -327,7 +361,7 @@ if [ "$DOPYTHON" = "1" ] ; then
 	    printf '[ko]\n'
 	else
 	    DOPYTHON=1
-	    CFLAGS_PYTHON="`python-config --includes` -I$NUMPY_INCLUDE $CFLAGS_COMMON"
+	    CFLAGS_PYTHON="`python-config --includes` -I$NUMPY_INCLUDE $CFLAGS_PYTHON"
 	    printf '[ok]\n'
 	fi
     else
@@ -339,28 +373,47 @@ else
 fi
 
 printf 'Checking for matlab '
-MATLAB_PATH=`searchbin matlab`
-if [ "$?" = "0" ] ; then
-    if [ "$PREFIX_MATLAB" = "" ] ; then
-	PREFIX_MATLAB=`readlinkrec $MATLAB_PATH/../`
-    fi
-    printf '[ok]\n'
-    DOMEX=1
-    MEXEXT=`$MATLAB_PATH/mexext`
-    if is64bits ; then
-	MEXFLAGS="-largeArrayDims $MEXFLAGS"
-    fi
-    CFLAGS_MEX="-DMATLAB_MEX_FILE $CFLAGS_COMMON"
-    CFLAGS_MEX="-I`readlinkrec $MATLAB_PATH/../extern/include` $CFLAGS_MEX"
-    printf 'Checking for matlab compability with CPU architecture '
-    if ! is64bits || echo $MEXEXT | grep 64 >/dev/null 2>/dev/null ; then
+if [ "$DOMEX" = "1" ] ; then
+    MATLAB_PATH=`searchbin matlab`
+    if [ "$?" = "0" ] ; then
+	if [ "$PREFIX_MATLAB" = "" ] ; then
+	    PREFIX_MATLAB=`readlinkrec $MATLAB_PATH/../`
+	fi
 	printf '[ok]\n'
+	DOMEX=1
+	MEXEXT=`$MATLAB_PATH/mexext`
+	if is64bits ; then
+	    MEXFLAGS="-largeArrayDims $MEXFLAGS"
+	fi
+	CFLAGS_MEX="-DMATLAB_MEX_FILE $CFLAGS_MEX"
+	CFLAGS_MEX="-I`readlinkrec $MATLAB_PATH/../extern/include` $CFLAGS_MEX"
+	printf 'Checking for matlab compability with CPU architecture '
+	if ! is64bits || echo $MEXEXT | grep 64 >/dev/null 2>/dev/null ; then
+	    printf '[ok]\n'
+	else
+	    DOMEX=0
+	    printf '[ko]\n'
+	fi
     else
 	DOMEX=0
 	printf '[ko]\n'
     fi
+fi
+
+printf 'Checking for PolSARPro '
+if [ "$DOPOLSARPRO" = "1" ] ; then
+    POLSARPRO_PATH=$PREFIX_POLSARPRO
+    DOPOLSARPRO=0
+    if [ -f "$PREFIX_POLSARPRO/PolSARpro_v4.2.0.tcl" ] ; then
+	DOPOLSARPRO=1
+    fi
+    if [ "$DOPOLSARPRO" = "1" ] ; then
+	printf '[ok]\n'
+    else
+	printf '[ko]\n'
+    fi
 else
-    DOMEX=0
+    DOMPOLSARPRO=0
     printf '[ko]\n'
 fi
 
@@ -393,6 +446,7 @@ echo DOIDL=$DOIDL >> $MAKEFILE_RULES
 echo DOPYTHON=$DOPYTHON >> $MAKEFILE_RULES
 echo DOMEX=$DOMEX >> $MAKEFILE_RULES
 echo DODOC=$DODOC >> $MAKEFILE_RULES
+echo DOPOLSARPRO=$DOPOLSARPRO >> $MAKEFILE_RULES
 
 echo CFLAGS_COMMON=$CFLAGS_COMMON >> $MAKEFILE_RULES
 echo CFLAGS_LIB=$CFLAGS_LIB >> $MAKEFILE_RULES
@@ -420,6 +474,9 @@ echo PREFIX=$PREFIX >> $MAKEFILE_RULES
 echo PREFIX_IDL=$PREFIX_IDL >> $MAKEFILE_RULES
 echo PREFIX_PYTHON=$PREFIX_PYTHON >> $MAKEFILE_RULES
 echo PREFIX_MATLAB=$PREFIX_MATLAB >> $MAKEFILE_RULES
+echo PREFIX_POLSARPRO=$PREFIX_POLSARPRO >> $MAKEFILE_RULES
+
+echo IDL_DLM=$IDL_DLM >> $MAKEFILE_RULES
 
 make depend
 

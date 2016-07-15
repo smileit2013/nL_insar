@@ -1,11 +1,9 @@
-#   Makefile: make program to compile CLI interface
+#   Makefile: make program to compile the CLI interface
 #
-#   This file is part of NL-SAR version 0.1.
+#   This file is part of NL-SAR Toolbox version 0.6.
 #
-#   Copyright Charles Deledalle (2011)
-#   contributor(s): Charles Deledalle
-#
-#   charles (dot) deledalle (at) gmail (dot) com
+#   Copyright Charles-Alban Deledalle (2013)
+#   Email charles-alban.deledalle@math.u-bordeaux1.fr
 #
 #   This software is a computer program whose purpose is to provide a
 #   suite of tools to manipulate SAR images.
@@ -45,7 +43,7 @@ CFLAGS=$(CFLAGS_CLI) $(CFLAGS_COMMON)
 LDFLAGS=-lnlsartoolbox -L../../lib $(LDFLAGS_CLI) $(LDFLAGS_COMMON)
 STATICLIBS=$(STATICLIBS_CLI) $(STATICLIBS_COMMON)
 
-COMMON=	sarprintf.o
+COMMON=	sarprintf.o sarwaitbar.o
 
 MAIN=   sar2ppm.o sarconvert.o sarinfo.o sarextract.o \
 	sarhist.o sarnoise.o sarmire.o \

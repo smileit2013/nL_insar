@@ -1,7 +1,7 @@
 /*
 ** sarprintf.c: wrapper for print outputs in Python interface
 **
-** This file is part of NL-SAR Toolbox version 0.1.
+** This file is part of NL-SAR Toolbox version 0.6.
 **
 ** Copyright Charles-Alban Deledalle (2013)
 ** Email charles-alban.deledalle@math.u-bordeaux1.fr
@@ -45,10 +45,26 @@
 #include <stdarg.h>
 #include "tools/sarprintf.h"
 
-int (*sarprintf)(const char* format, ...) = &sarprintf_std;
-int (*sarprintf_ret)(const char* format, ...) = &sarprintf_std_ret;
 
-static int sarprintf_python_warning(const char* format, ...)
+int sarprintf(const char* format, ...)
+{
+  va_list args;
+  va_start(args, format);
+  int res = sarvprintf_std(format, args);
+  va_end(args);
+  return res;
+}
+
+int sarprintf_ret(const char* format, ...)
+{
+  va_list args;
+  va_start(args, format);
+  int res = sarvprintf_std_ret(format, args);
+  va_end(args);
+  return res;
+}
+
+int sarprintf_warning(const char* format, ...)
 {
   char tmp[2048] = { 0, };
   va_list args;
@@ -59,7 +75,7 @@ static int sarprintf_python_warning(const char* format, ...)
   return res;
 }
 
-static int sarprintf_python_error(const char* format, ...)
+int sarprintf_error(const char* format, ...)
 {
   char tmp[2048] = { 0, };
   va_list args;
@@ -69,6 +85,3 @@ static int sarprintf_python_error(const char* format, ...)
   va_end(args);
   return res;
 }
-
-int (*sarprintf_warning)(const char* format, ...) = &sarprintf_python_warning;
-int (*sarprintf_error)(const char* format, ...) = &sarprintf_python_error;

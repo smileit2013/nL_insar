@@ -1,7 +1,7 @@
 /*
 ** sarnoise.c: CLI to generate a white speckle noise image
 **
-** This file is part of NL-SAR Toolbox version 0.1.
+** This file is part of NL-SAR Toolbox version 0.6.
 **
 ** Copyright Charles-Alban Deledalle (2013)
 ** Email charles-alban.deledalle@math.u-bordeaux1.fr
@@ -64,7 +64,7 @@ int main(int argc, char* argv[])
     return usage(argv[0]);
   char* fn_out  = argv[1];
   int M, N, D, L;
-  float rho, acut;
+  float rho;
   if ((sscanf(argv[2], "%d", &M) != 1) |
       (sscanf(argv[3], "%d", &N) != 1) |
       (sscanf(argv[4], "%d", &D) != 1) |

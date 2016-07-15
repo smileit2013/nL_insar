@@ -1,7 +1,7 @@
 /*
 ** example_c.c: Example of a C program using NL-SAR Toolbox
 **
-** This file is part of NL-SAR Toolbox version 0.1.
+** This file is part of NL-SAR Toolbox version 0.6.
 **
 ** Copyright Charles-Alban Deledalle (2013)
 ** Email charles-alban.deledalle@math.u-bordeaux1.fr
@@ -49,6 +49,10 @@ int (*sarprintf)(const char* format, ...) = &sarprintf_std;
 int (*sarprintf_ret)(const char* format, ...) = &sarprintf_std_ret;
 int (*sarprintf_warning)(const char* format, ...) = &sarprintf_std_warning;
 int (*sarprintf_error)(const char* format, ...) = &sarprintf_std_error;
+
+int (*sarwaitbar_open)(void) = &sarwaitbar_std_open;
+int (*sarwaitbar_update)(int) = &sarwaitbar_std_update;
+int (*sarwaitbar_close)(void) = &sarwaitbar_std_close;
 
 int main()
 {

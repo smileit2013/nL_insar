@@ -1,7 +1,7 @@
 /*
 ** sarnlsar.c: CLI for the NL-SAR filter
 **
-** This file is part of NL-SAR Toolbox version 0.1.
+** This file is part of NL-SAR Toolbox version 0.6.
 **
 ** Copyright Charles-Alban Deledalle (2013)
 ** Email charles-alban.deledalle@math.u-bordeaux1.fr
@@ -44,6 +44,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include "tools/sarprintf.h"
 #include "tools/sarerror.h"
 #include "data/sardata.h"
 #include "data/fltdata.h"
@@ -92,7 +93,7 @@ int main(int argc, char* argv[])
   argi++;
 
   if (verbose)
-    printf("Load image\n");
+    sarprintf("Load image\n");
   input = sardata_alloc();
   if (!(input = sarread(fn_in, input)))
     {
@@ -117,7 +118,7 @@ int main(int argc, char* argv[])
       return 2;
     }
   if (verbose)
-    printf("Save image\n");
+    sarprintf("Save image\n");
   if (!(sarwrite(output, fn_out)))
     {
       sarerror_msg_msg("Cannot create file %s", fn_out);

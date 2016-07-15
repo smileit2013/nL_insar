@@ -1,7 +1,7 @@
 /*
 ** sarprintf.h: declarations of wrappers for output printing
 **
-** This file is part of NL-SAR Toolbox version 0.1.
+** This file is part of NL-SAR Toolbox version 0.6.
 **
 ** Copyright Charles-Alban Deledalle (2013)
 ** Email charles-alban.deledalle@math.u-bordeaux1.fr
@@ -43,16 +43,23 @@
 #ifndef SARPRINTF_H_
 # define SARPRINTF_H_
 
+#include <stdarg.h>
+
 // Functions for output printing on standard input/ouput
 int sarprintf_std(const char* format, ...);
 int sarprintf_std_ret(const char* format, ...);
 int sarprintf_std_warning(const char* format, ...);
 int sarprintf_std_error(const char* format, ...);
 
-// Wrappers for output printing on interface dependent input/ouput
-extern int (*sarprintf)(const char* format, ...);
-extern int (*sarprintf_ret)(const char* format, ...);
-extern int (*sarprintf_warning)(const char* format, ...);
-extern int (*sarprintf_error)(const char* format, ...);
+int sarvprintf_std(const char* format, va_list);
+int sarvprintf_std_ret(const char* format, va_list);
+int sarvprintf_std_warning(const char* format, va_list);
+int sarvprintf_std_error(const char* format, va_list);
+
+// Functions for output printing on standard input/ouput
+int sarprintf(const char* format, ...);
+int sarprintf_ret(const char* format, ...);
+int sarprintf_warning(const char* format, ...);
+int sarprintf_error(const char* format, ...);
 
 #endif //SARPRINTF_H_
