@@ -76,6 +76,6 @@ try:
 
 except IOError as e:
 	print(e)
-	print("Please run from command line:\n\tsarmire example.rat 128 128 3 3")
+	print("Please run from command line:\n\tsarmire example.rat 256 256 3 3")
 
 

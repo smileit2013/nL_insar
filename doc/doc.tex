@@ -37,7 +37,7 @@
 %%
 %%
 %% Started on  Wed Jul 24 16:23:36 2013 Charles-Alban Deledalle
-%% Last update Mon Aug 26 16:17:09 2013 Charles-Alban Deledalle
+%% Last update Thu Oct 10 18:19:35 2013 Charles-Alban Deledalle
 %%
 
 \documentclass[10pt,french,english,a4paper]{article}
@@ -79,7 +79,7 @@ NL-SAR Toolbox provides a suite of tools to manipulate SAR images.
 There are 3 ways to interract with NL-SAR: in command line, with Matlab, with Python
 or as a dynamic library ({\it e.g.} to use it from a C program).\\
 
-Three other interfaces should appear soon: for PolSARPro and for IDL.\\
+Three other interfaces should appear soon: for PolSARPro, for IDL and for OTB.\\
 
 So far, the command line version is the most stable one while others can crash,
 for instance, if you do not provide the good input in arguments. Feel free to fix
@@ -262,9 +262,9 @@ If you are using Python, update the Matlab environment as follows:
 
 Supported formats:
 \begin{itemize}
-  \item RAT format,
-  \item PolSARPro format.
-  \item XIMA format (read only)
+  \item RAT formats,
+  \item PolSARPro formats,
+  \item XIMA formats.
 \end{itemize}
 
 Note that
@@ -273,11 +273,18 @@ Other inputs will not produce what you want.
 If you have amplitude or complex images, use
 the program \texttt{sarjoin} which build an intensity image or
 an image of covariance matrices from amplitude or complex images
-(see Section \ref{sec:join}).
+(see Section \ref{sec:join}).\\
 
-\subsection{RAT format}
+Files can be encoded in little or big endian.
+The defaults behavior of NL-SAR is to interpret binary data according to your own architecture.
+You can specify NL-SAR that the data uses the other endianess by adding '[SWAP]' at the
+end of the file name (see Section \ref{sec:convert})
+
+\subsection{RAT formats}
 
 \begin{itemize}
+\item
+  NL-SAR can read RAT files of version 1 and 2, but it writes only RAT files in version 1.
 \item
   A RAT file is assumed to be an image of complex covariance matrices.
   A RAT file containing vectorial data will produce an error message.
@@ -293,17 +300,34 @@ an image of covariance matrices from amplitude or complex images
 
 \subsection{PolSARPro format}
 
-A PolSARPRo data is a directory containing binary files (with extensions \texttt{.bin})
-and a \texttt{config.txt} file,
-You can find more details about this format there: \url{http://earth.eo.esa.int/polsarpro/Manuals/PolSARpro_DataFormat.pdf}
-So far, only complex covariance matrix data formats are implemented.
 
+\begin{itemize}
+\item
+  NL-SAR can read Sinclar, Coherency and Complex matrices,
+  but it writes only Coherency and Complex matrices.
+  Fell free to contact me to extend to other modalities.
+\item
+  A PolSARPRo data is a directory containing binary files (with extensions \texttt{.bin})
+  and a \texttt{config.txt} file,
+  You can find more details about this format there:
+  \url{http://earth.eo.esa.int/polsarpro/Manuals/PolSARpro_DataFormat.pdf}
+\item
+  Note that NL-SAR can deal with a specific mode (\texttt{PolarType:~pp0})
+  for reading 1-dimensionnal data.
+\end{itemize}
 
 \subsection{XIMA format}
 
-An XIMA data is a binary file without header wich comes with a file with same name and extension .dim.
-You can find more details about this format there: \url{http://perso.telecom-paristech.fr/~nicolas/XIMA/index.html}.
-So far, only cxf (complex float) data formats are implemented.
+\begin{itemize}
+\item
+  An XIMA data is a binary file without header wich comes with a file with same name and extension .dim.
+  You can find more details about this format there: \url{http://perso.telecom-paristech.fr/~nicolas/XIMA/index.html}.
+\item
+  NL-SAR can read all XIMA formats (NB: all formats haven't been tested,
+  contact me if you have any troubles)
+  but write only in cxf (complex float) from a
+  1-dimensionnal SAR image.
+\end{itemize}
 
 \subsection{Reading information}
 
@@ -467,6 +491,7 @@ only one file in input, this function basically compute
 the intensity image from an amplitude or complex image.
 
 \subsection{Conversion}
+\label{sec:convert}
 
 The following example convert a RAT file to PolSARPro format:
 \begin{itemize}
@@ -508,6 +533,16 @@ The following example convert a RAT file to PolSARPro format:
 
     sardata_free(sarimage);
   \end{Verbatim}
+\end{itemize}
+
+The following example convert a PolSARPro format to the same PolSARPro format
+except it switches the endianess of the output:
+\begin{itemize}
+\item From command line
+  \begin{Verbatim}[frame=single]
+    > sarconvert file newfile[SWAP]
+  \end{Verbatim}
+\item Same principle from other interfaces.
 \end{itemize}
 
 \subsection{Extraction}
@@ -881,6 +916,17 @@ On Mac OS X run
   \begin{Verbatim}[frame=single]
     sudo /usr/libexec/locate.updatedb
   \end{Verbatim}
+
+
+\paragraph{\bf I've exported an intensity image in PolSARPro format
+  from the Next ESA SAR Toolbox (NEST), but NL-SAR Toolbox cannot read it, why?}
+
+When you export an intensity image from NEST to PolSARPro format, the directory contains
+a file \texttt{config.txt} and \texttt{Intensity\_HH.bin}.
+Rename \texttt{Intensity\_HH.bin} to \texttt{C11.bin} and change
+in the file \texttt{config.txt} the field \texttt{PolarType} from
+\texttt{pp1} to \texttt{pp0}.
+NL-SAR Toolbox will then read your file succesfuly, otherwise contact me.
 
 \section{Not documented yet}
 

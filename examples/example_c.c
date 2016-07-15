@@ -63,7 +63,7 @@ int main()
       sarerror_msg_msg("Cannot open file %s", "example.rat");
       sarprintf_error("%s\n", sarerror);
       sarprintf_error("Please run from command line:\n");
-      sarprintf_error("       sarmire example.rat 128 128 3 3\n");
+      sarprintf_error("       sarmire example.rat 256 256 3 3\n");
       return EXIT_FAILURE;
     }
   printf("M=%d N=%d D=%d &data=%p\n", sarimage->M, sarimage->N, sarimage->D, sarimage->array);

@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:48:54 2013 Charles-Alban Deledalle
-** Last update Fri Aug 23 17:08:03 2013 Charles-Alban Deledalle
+** Last update Mon Oct  7 18:58:13 2013 Charles-Alban Deledalle
 */
 
 #ifndef SARDATA_H_
@@ -50,12 +50,15 @@
   ((sar)->array[(((i) * (sar)->N + (j)) * (sar)->D + \
 		 (k)) * (sar)->D + (l)])
 
+#define SAR_EXTRA_SIZE 1024
+
 typedef struct
 {
   int    M;
   int    N;
   int    D;
   float complex* array;
+  char	 extra[SAR_EXTRA_SIZE];
 } sardata;
 
 sardata*	sardata_alloc();

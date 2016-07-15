@@ -40,7 +40,7 @@
 ## Last update Fri Aug 23 18:15:12 2013 Charles-Alban Deledalle
 ##
 
-sarmire example.rat 128 128 3 3
+sarmire example.rat 256 256 3 3
 
 sarinfo example.rat
 

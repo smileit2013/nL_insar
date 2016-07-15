@@ -62,4 +62,4 @@ try:
 except IOError as error:
 	print(error)
 	print("Please run from command line:")
-	print("	      sarmire example.rat 128 128 3 3")
+	print("	      sarmire example.rat 256 256 3 3")

@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:51:36 2013 Charles-Alban Deledalle
-** Last update Wed Jul 24 15:51:39 2013 Charles-Alban Deledalle
+** Last update Mon Oct  7 18:59:57 2013 Charles-Alban Deledalle
 */
 
 #include <stdio.h>
@@ -50,30 +50,39 @@
 sardata* sardata_alloc()
 {
   sardata* new = malloc(sizeof(sardata));
+  int k;
   new->M = 0;
   new->N = 0;
   new->D = 0;
   new->array = NULL;
+  for (k = 0; k < SAR_EXTRA_SIZE; ++k)
+    new->extra[k] = 0;
   return new;
 }
 
 sardata* sardata_alloc_size(int M, int N, int D)
 {
   sardata* new = malloc(sizeof(sardata));
+  int k;
   new->M = M;
   new->N = N;
   new->D = D;
   new->array = malloc(M * N * D * D * sizeof(float complex));
+  for (k = 0; k < SAR_EXTRA_SIZE; ++k)
+    new->extra[k] = 0;
   return new;
 }
 
 sardata* sardata_calloc_size(int M, int N, int D)
 {
   sardata* new = malloc(sizeof(sardata));
+  int k;
   new->M = M;
   new->N = N;
   new->D = D;
   new->array = calloc(M * N * D * D, sizeof(float complex));
+  for (k = 0; k < SAR_EXTRA_SIZE; ++k)
+    new->extra[k] = 0;
   return new;
 }
 
@@ -102,6 +111,7 @@ sardata* sardata_free(sardata* old)
 
 sardata* sardata_copy(const sardata* src, sardata* dst)
 {
+  int k;
   if (dst == src)
     return dst;
   if (dst->M != src->M || dst->N != src->N || dst->D != src->D)
@@ -112,6 +122,8 @@ sardata* sardata_copy(const sardata* src, sardata* dst)
       dst->array = realloc(dst->array,
 			   dst->M * dst->N * dst->D * dst->D * sizeof(float complex));
     }
+  for (k = 0; k < SAR_EXTRA_SIZE; ++k)
+    dst->extra[k] = src->extra[k];
   memcpy(dst->array, src->array, dst->M * dst->N * dst->D * dst->D * sizeof(float complex));
   return dst;
 }
@@ -128,6 +140,7 @@ sardata* sardata_extract(const sardata* src, sardata* dst,
 			 long int step)
 {
   long int i, j;
+  int k;
 
   if (xoffset < 0 ||
       yoffset < 0 ||
@@ -159,13 +172,15 @@ sardata* sardata_extract(const sardata* src, sardata* dst,
 	memcpy(&SARDATA_ACCESS(dst, i / step, j / step, 0, 0),
 	       &SARDATA_ACCESS(src, xoffset + i, yoffset + j, 0, 0),
 	       1 * dst->D * dst->D * sizeof(float complex));
+  for (k = 0; k < SAR_EXTRA_SIZE; ++k)
+    dst->extra[k] = src->extra[k];
   return dst;
 }
 
 sardata* sardata_cat(sardata* const* src_list, sardata* dst,
 		     int nx, int ny)
 {
-  int i, j, x, offset;
+  int i, j, k, x, offset;
   int M, N, D;
   for (i = 0; i < nx; ++i)
     for (j = 0; j < ny; ++j)
@@ -207,6 +222,9 @@ sardata* sardata_cat(sardata* const* src_list, sardata* dst,
 	}
       offset += dst->N * src_list[i * ny]->M - dst->N;
     }
+
+  for (k = 0; k < SAR_EXTRA_SIZE; ++k)
+    dst->extra[k] = src_list[0]->extra[k];
   return dst;
 }
 
@@ -249,5 +267,7 @@ sardata* sardata_join(sardata* const* src_list, sardata* dst, int D)
 	  SARDATA_ACCESS(dst, i, j, k, l) =
 	    SARDATA_ACCESS(src_list[k], i, j, 0, 0) *
 	    conjf(SARDATA_ACCESS(src_list[l], i, j, 0, 0));
-   return dst;
+  for (k = 0; k < SAR_EXTRA_SIZE; ++k)
+    dst->extra[k] = 0;
+  return dst;
 }

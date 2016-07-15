@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 14:44:53 2013 Charles-Alban Deledalle
-** Last update Fri Aug 23 17:45:37 2013 Charles-Alban Deledalle
+** Last update Tue Oct  8 11:14:34 2013 Charles-Alban Deledalle
 */
 
 #include <stdio.h>
@@ -53,7 +53,7 @@
 
 static int usage(const char* argv0)
 {
-  fprintf(stderr, "usage: %s filein.rat fileout.rat L [hW hP verbose noise.rat]\n\n", argv0);
+  fprintf(stderr, "usage: %s filein.rat fileout.rat L [verbose hW hP noise.rat]\n\n", argv0);
   fprintf(stderr, "\t L \t\t input number of look\n");
   fprintf(stderr, "\t verbose \t display progress bars (default 1)\n");
   fprintf(stderr, "\t hW \t\t radius of the largest search window (default 12)\n");

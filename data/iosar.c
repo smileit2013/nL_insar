@@ -37,12 +37,13 @@
 **
 **
 ** Started on  Wed Jul 24 15:53:11 2013 Charles-Alban Deledalle
-** Last update Wed Jul 24 15:53:15 2013 Charles-Alban Deledalle
+** Last update Thu Oct 10 18:02:11 2013 Charles-Alban Deledalle
 */
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "tools/sarerror.h"
 #include "sardata.h"
 #include "iorat.h"
 #include "iobin.h"
@@ -52,17 +53,80 @@
 sardata* sarread(const char* filename, sardata* sar)
 {
   int length;
-
+  char* fn = strdup(filename);
+  sardata* res = NULL;
   length = strlen(filename);
-  if (length >= 4 && !strcasecmp(filename + length - 4, ".rat"))
-    return ratread(filename, sar);
-  if (length >= 4 && !strcasecmp(filename + length - 4, ".cxf"))
-    return cxfread(filename, sar);
-  if (length >= 4 && !strcasecmp(filename + length - 4, ".imf"))
-    return imfread(filename, sar);
-  if (length >= 4 && !strcasecmp(filename + length - 4, ".imw"))
-    return imwread(filename, sar);
-  return binread(filename, sar);
+  int swap = 0;
+
+  if (length >= 6 && !strcasecmp(fn + length - 6, "[SWAP]"))
+    {
+      fn[length - 6] = '\0';
+      length -= 6;
+      swap = 1;
+    }
+  if (length >= 4 && !strcasecmp(fn + length - 4, ".rat"))
+    {
+      res = ratread(fn, sar);
+      free(fn);
+      return res;
+    }
+  if (!res && length >= 4 && !strcasecmp(fn + length - 4, ".ima"))
+    {
+      res = imaread(fn, sar, swap);
+      free(fn);
+      return res;
+    }
+  if (!res && length >= 4 && !strcasecmp(fn + length - 4, ".imw"))
+    {
+      res = imwread(fn, sar, swap);
+      free(fn);
+      return res;
+    }
+  if (!res && length >= 4 && !strcasecmp(fn + length - 4, ".ims"))
+    {
+      res = imsread(fn, sar, swap);
+      free(fn);
+      return res;
+    }
+  if (!res && length >= 4 && !strcasecmp(fn + length - 4, ".imf"))
+    {
+      res = imfread(fn, sar, swap);
+      free(fn);
+      return res;
+    }
+  if (!res && length >= 4 && !strcasecmp(fn + length - 4, ".imd"))
+    {
+      res = imdread(fn, sar, swap);
+      free(fn);
+      return res;
+    }
+  if (!res && length >= 4 && !strcasecmp(fn + length - 4, ".cxb"))
+    {
+      res = cxbread(fn, sar, swap);
+      free(fn);
+      return res;
+    }
+  if (!res && length >= 4 && !strcasecmp(fn + length - 4, ".cxs"))
+    {
+      res = cxsread(fn, sar, swap);
+      free(fn);
+      return res;
+    }
+  if (!res && length >= 4 && !strcasecmp(fn + length - 4, ".cxf"))
+    {
+      res = cxfread(fn, sar, swap);
+      free(fn);
+      return res;
+    }
+  if (!res && length >= 4 && !strcasecmp(fn + length - 4, ".cxd"))
+    {
+      res = cxdread(fn, sar, swap);
+      free(fn);
+      return res;
+    }
+  res = binread(fn, sar, swap);
+  free(fn);
+  return res;
 }
 
 sardata* sarread_extract(const char* filename, sardata* sar,
@@ -70,51 +134,187 @@ sardata* sarread_extract(const char* filename, sardata* sar,
 			 long int width, long int height)
 {
   int length;
-
+  char* fn = strdup(filename);
+  sardata* res;
   length = strlen(filename);
-  if (length >= 4 && !strcasecmp(filename + length - 4, ".rat"))
-    return ratread_extract(filename, sar,
-			   xoffset, yoffset,
-			   width, height);
-  if (length >= 4 && !strcasecmp(filename + length - 4, ".cxf"))
-    return cxfread_extract(filename, sar,
-			   xoffset, yoffset,
-			   width, height);
-  if (length >= 4 && !strcasecmp(filename + length - 4, ".imf"))
-    return imfread_extract(filename, sar,
-			   xoffset, yoffset,
-			   width, height);
-  if (length >= 4 && !strcasecmp(filename + length - 4, ".imw"))
-    return imwread_extract(filename, sar,
-			   xoffset, yoffset,
-			   width, height);
-  return binread_extract(filename, sar,
-			 xoffset, yoffset,
-			 width, height);
+  int swap = 0;
+
+  if (length >= 6 && !strcasecmp(fn + length - 6, "[SWAP]"))
+    {
+      fn[length - 6] = '\0';
+      length -= 6;
+      swap = 1;
+    }
+  if (length >= 4 && !strcasecmp(fn + length - 4, ".rat"))
+    {
+      res = ratread_extract(fn, sar,
+			    xoffset, yoffset,
+			    width, height);
+      free(fn);
+      return res;
+    }
+  if (length >= 4 && !strcasecmp(fn + length - 4, ".ima"))
+    {
+      res = imaread_extract(fn, sar, swap,
+			    xoffset, yoffset,
+			    width, height);
+      free(fn);
+      return res;
+    }
+  if (length >= 4 && !strcasecmp(fn + length - 4, ".imw"))
+    {
+      res = imwread_extract(fn, sar, swap,
+			    xoffset, yoffset,
+			    width, height);
+      free(fn);
+      return res;
+    }
+  if (length >= 4 && !strcasecmp(fn + length - 4, ".ims"))
+    {
+      res = imsread_extract(fn, sar, swap,
+			    xoffset, yoffset,
+			    width, height);
+      free(fn);
+      return res;
+    }
+  if (length >= 4 && !strcasecmp(fn + length - 4, ".imf"))
+    {
+      res = imfread_extract(fn, sar, swap,
+			    xoffset, yoffset,
+			    width, height);
+      free(fn);
+      return res;
+    }
+  if (length >= 4 && !strcasecmp(fn + length - 4, ".imd"))
+    {
+      res = imdread_extract(fn, sar, swap,
+			    xoffset, yoffset,
+			    width, height);
+      free(fn);
+      return res;
+    }
+  if (length >= 4 && !strcasecmp(fn + length - 4, ".cxb"))
+    {
+      res = cxbread_extract(fn, sar, swap,
+			    xoffset, yoffset,
+			    width, height);
+      free(fn);
+      return res;
+    }
+  if (length >= 4 && !strcasecmp(fn + length - 4, ".cxs"))
+    {
+      res = cxsread_extract(fn, sar, swap,
+			    xoffset, yoffset,
+			    width, height);
+      free(fn);
+      return res;
+    }
+  if (length >= 4 && !strcasecmp(fn + length - 4, ".cxf"))
+    {
+      res = cxfread_extract(fn, sar, swap,
+			    xoffset, yoffset,
+			    width, height);
+      free(fn);
+      return res;
+    }
+  if (length >= 4 && !strcasecmp(fn + length - 4, ".cxd"))
+    {
+      res = cxdread_extract(fn, sar, swap,
+			    xoffset, yoffset,
+			    width, height);
+      free(fn);
+      return res;
+    }
+  res = binread_extract(fn, sar, swap,
+			xoffset, yoffset,
+			width, height);
+  free(fn);
+  return res;
 }
 
 sardata* sarread_header(const char* filename, sardata* sar)
 {
   int length;
-
+  char* fn = strdup(filename);
+  sardata* res;
   length = strlen(filename);
-  if (length >= 4 && !strcasecmp(filename + length - 4, ".rat"))
-    return ratread_header(filename, sar);
+  int swap = 0;
+
+  if (length >= 6 && !strcasecmp(fn + length - 6, "[SWAP]"))
+    {
+      fn[length - 6] = '\0';
+      length -= 6;
+      swap = 1;
+    }
+  if (length >= 4 && !strcasecmp(fn + length - 4, ".rat"))
+    {
+      res = ratread_header(fn, sar);
+      free(fn);
+      return res;
+    }
   if (length >= 4 &&
-      (!strcasecmp(filename + length - 4, ".cxf") ||
-       !strcasecmp(filename + length - 4, ".imf") ||
-       !strcasecmp(filename + length - 4, ".imw")))
-    return ximaread_header(filename, sar);
-  return binread_header(filename, sar);
+      (!strcasecmp(fn + length - 4, ".ima") ||
+       !strcasecmp(fn + length - 4, ".imw") ||
+       !strcasecmp(fn + length - 4, ".ims") ||
+       !strcasecmp(fn + length - 4, ".imf") ||
+       !strcasecmp(fn + length - 4, ".imd") ||
+       !strcasecmp(fn + length - 4, ".cxb") ||
+       !strcasecmp(fn + length - 4, ".cxs") ||
+       !strcasecmp(fn + length - 4, ".cxf") ||
+       !strcasecmp(fn + length - 4, ".cxd")))
+    {
+      res = ximaread_header(fn, sar, swap);
+      free(fn);
+      return res;
+    }
+  res = binread_header(fn, sar, swap);
+  free(fn);
+  return res;
 }
 
 int sarwrite(const sardata* sar, const char* filename)
 {
   int length;
-
+  char* fn = strdup(filename);
+  int res;
   length = strlen(filename);
-  if (length >= 4 && !strcasecmp(filename + length - 4, ".rat"))
-    return ratwrite(sar, filename);
-  return binwrite(sar, filename);
+  int swap = 0;
+
+  if (length >= 6 && !strcasecmp(fn + length - 6, "[SWAP]"))
+    {
+      fn[length - 6] = '\0';
+      length -= 6;
+      swap = 1;
+    }
+  if (length >= 4 && !strcasecmp(fn + length - 4, ".rat"))
+    {
+      res = ratwrite(sar, fn);
+      free(fn);
+      return res;
+    }
+  if (length >= 4 &&
+      (!strcasecmp(fn + length - 4, ".ima") ||
+       !strcasecmp(fn + length - 4, ".imw") ||
+       !strcasecmp(fn + length - 4, ".ims") ||
+       !strcasecmp(fn + length - 4, ".imf") ||
+       !strcasecmp(fn + length - 4, ".imd") ||
+       !strcasecmp(fn + length - 4, ".cxb") ||
+       !strcasecmp(fn + length - 4, ".cxs") ||
+       !strcasecmp(fn + length - 4, ".cxf") ||
+       !strcasecmp(fn + length - 4, ".cxd")))
+    {
+      if (sar->D > 1 || strcasecmp(fn + length - 4, ".cxf"))
+	{
+	  sarerror_msg("Export to XIMA format is only for 1-dimensional data in cxf format");
+	  res = 0;
+	}
+      else
+	res = cxfwrite(sar, fn);
+      free(fn);
+      return res;
+    }
+  res = binwrite(sar, fn, swap);
+  free(fn);
+  return res;
 }
 

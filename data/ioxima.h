@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:49:32 2013 Charles-Alban Deledalle
-** Last update Wed Jul 24 15:49:41 2013 Charles-Alban Deledalle
+** Last update Thu Oct 10 18:05:49 2013 Charles-Alban Deledalle
 */
 
 #ifndef IOXIMA_H_
@@ -45,20 +45,46 @@
 
 #include "sardata.h"
 
-sardata*	ximaread_header(const char* filename, sardata* sar);
+sardata*	ximaread_header(const char* filename, sardata* sar, char swap);
 
-sardata*	cxfread(const char* filename, sardata* sar);
-sardata*	imfread(const char* filename, sardata* sar);
-sardata*	imwread(const char* filename, sardata* sar);
+sardata*	imaread(const char* filename, sardata* sar, char swap);
+sardata*	imwread(const char* filename, sardata* sar, char swap);
+sardata*	imsread(const char* filename, sardata* sar, char swap);
+sardata*	imfread(const char* filename, sardata* sar, char swap);
+sardata*	imdread(const char* filename, sardata* sar, char swap);
+sardata*	cxbread(const char* filename, sardata* sar, char swap);
+sardata*	cxsread(const char* filename, sardata* sar, char swap);
+sardata*	cxfread(const char* filename, sardata* sar, char swap);
+sardata*	cxdread(const char* filename, sardata* sar, char swap);
 
-sardata*	cxfread_extract(const char* filename, sardata* sar,
+sardata*	imaread_extract(const char* filename, sardata* sar, char swap,
 				long int xoffset, long int yoffset,
 				long int width, long int height);
-sardata*	imfread_extract(const char* filename, sardata* sar,
+sardata*	imwread_extract(const char* filename, sardata* sar, char swap,
 				long int xoffset, long int yoffset,
 				long int width, long int height);
-sardata*	imwread_extract(const char* filename, sardata* sar,
+sardata*	imsread_extract(const char* filename, sardata* sar, char swap,
 				long int xoffset, long int yoffset,
 				long int width, long int height);
+sardata*	imfread_extract(const char* filename, sardata* sar, char swap,
+				long int xoffset, long int yoffset,
+				long int width, long int height);
+sardata*	imdread_extract(const char* filename, sardata* sar, char swap,
+				long int xoffset, long int yoffset,
+				long int width, long int height);
+sardata*	cxbread_extract(const char* filename, sardata* sar, char swap,
+				long int xoffset, long int yoffset,
+				long int width, long int height);
+sardata*	cxsread_extract(const char* filename, sardata* sar, char swap,
+				long int xoffset, long int yoffset,
+				long int width, long int height);
+sardata*	cxfread_extract(const char* filename, sardata* sar, char swap,
+				long int xoffset, long int yoffset,
+				long int width, long int height);
+sardata*	cxdread_extract(const char* filename, sardata* sar, char swap,
+				long int xoffset, long int yoffset,
+				long int width, long int height);
+
+int		cxfwrite(const sardata* sar, const char* filename);
 
 #endif //!IOXIMA_H_

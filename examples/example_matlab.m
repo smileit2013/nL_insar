@@ -73,6 +73,6 @@ try
 catch error
   disp(error.message);
   disp('Please run from command line:');
-  disp('       sarmire example.rat 128 128 3 3');
+  disp('       sarmire example.rat 256 256 3 3');
 
 end

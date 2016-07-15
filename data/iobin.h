@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:50:41 2013 Charles-Alban Deledalle
-** Last update Wed Jul 24 16:38:15 2013 Charles-Alban Deledalle
+** Last update Mon Oct  7 18:48:54 2013 Charles-Alban Deledalle
 */
 
 #ifndef IOBIN_H_
@@ -45,11 +45,11 @@
 
 #include "sardata.h"
 
-sardata*	binread_extract(const char* dirname, sardata* sar,
+sardata*	binread_extract(const char* dirname, sardata* sar, char swap,
 				long int xoffset, long int yoffset,
 				long int width, long int height);
-sardata*	binread(const char* dirname, sardata* sar);
-sardata*	binread_header(const char* dirname, sardata* sar);
-int		binwrite(const sardata* sar, const char* dirname);
+sardata*	binread(const char* dirname, sardata* sar, char swap);
+sardata*	binread_header(const char* dirname, sardata* sar, char swap);
+int		binwrite(const sardata* sar, const char* dirname, char swap);
 
 #endif //!IOBIN_H_

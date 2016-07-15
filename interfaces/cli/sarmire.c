@@ -107,8 +107,8 @@ int main(int argc, char* argv[])
 		else
 		  z[k] = 4 * (randn() + I * randn());
 		if (3.0 / 4 + 0.025*cosf(8*2*PI*i*1.0/M) < j*1.0/N &&
-		    j*1.0/N < 3.0 / 4 + 5.0/N + 0.025*cosf(8*2*PI*i*1.0/M))
-		  z[k] = 1 * (randn() + I * randn());
+		    j*1.0/N < 3.0 / 4 + 7.0/N + 0.025*cosf(8*2*PI*i*1.0/M))
+		  z[k] = 0.5 * (randn() + I * randn());
 		if ((i == 7 * M / 8) && (j == 3 * N / 8))
 		  z[k] = 160 * (randn() + I * randn());
 	      }
