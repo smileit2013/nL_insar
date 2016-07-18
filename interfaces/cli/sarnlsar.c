@@ -1,10 +1,10 @@
 /*
 ** sarnlsar.c: CLI for the NL-SAR filter
 **
-** This file is part of NL-SAR Toolbox version 0.7.
+** This file is part of NL-SAR Toolbox version 0.8.
 **
-** Copyright Charles-Alban Deledalle (2015)
-** Email charles-alban.deledalle@math.u-bordeaux1.fr
+** Copyright Charles-Alban Deledalle (2016)
+** Email charles-alban.deledalle@math.u-bordeaux.fr
 **
 ** This software is a computer program whose purpose is to provide a
 ** suite of tools to manipulate SAR images.
@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 14:44:53 2013 Charles-Alban Deledalle
-** Last update Fri Jun 19 16:40:23 2015 Charles-Alban Deledalle
+** Last update Fri Jul 15 11:56:02 2016 Charles-Alban Deledalle
 */
 
 #include <stdio.h>
@@ -54,8 +54,11 @@
 
 static int usage(const char* argv0)
 {
-  fprintf(stderr, "usage: %s filein fileout stats.precomp [verbose enl.pgm]\n\n", argv0);
+  fprintf(stderr, "usage: %s filein fileout stats.precomp [verbose rho h enl.pgm]\n\n", argv0);
+  fprintf(stderr, "\t stats.precomp \t noise statistics (see sarnlstats)\n");
   fprintf(stderr, "\t verbose \t display progress bars (default 1)\n");
+  fprintf(stderr, "\t rho \t\t bias reduction sensitivity (default 1.0)\n");
+  fprintf(stderr, "\t h \t\t kernel bandwidth (default 1.0)\n");
   fprintf(stderr, "\t enl.pgm \t optional output image of estimated number of looks\n");
   return 1;
 }
@@ -69,6 +72,8 @@ int main(int argc, char* argv[])
   char* fn_stats = argv[3];
   char* fn_enl = NULL;
   int verbose = 1;
+  float rho = 1.0;
+  float h = 1.0;
   int argi = 4;
   sardata* input;
   sardata* output = NULL;
@@ -79,6 +84,12 @@ int main(int argc, char* argv[])
     if (sscanf(argv[argi++], "%d", &verbose) != 1)
       return usage(argv[0]);
   if (argc >= 6)
+    if (sscanf(argv[argi++], "%f", &rho) != 1)
+      return usage(argv[0]);
+  if (argc >= 7)
+    if (sscanf(argv[argi++], "%f", &h) != 1)
+      return usage(argv[0]);
+  if (argc >= 8)
     fn_enl = argv[argi++];
   argi++;
   input = sardata_alloc();
@@ -97,7 +108,7 @@ int main(int argc, char* argv[])
   output = sardata_alloc();
   if (fn_enl)
     look = fltdata_calloc_size(input->M, input->N, 1);
-  output = sarnlsar(input, output, stats, 2, verbose, look);
+  output = sarnlsar(input, output, stats, 4, verbose, rho, h, look);
   if (!output)
     {
       fprintf(stderr, "%s\n", sarerror);

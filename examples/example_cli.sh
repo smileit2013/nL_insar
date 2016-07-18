@@ -1,10 +1,10 @@
 #!/bin/sh
 ## example_cli.sh: Example of a shell script using NL-SAR Toolbox
 ##
-## This file is part of NL-SAR Toolbox version 0.7.
+## This file is part of NL-SAR Toolbox version 0.8.
 ##
-## Copyright Charles-Alban Deledalle (2015)
-## Email charles-alban.deledalle@math.u-bordeaux1.fr
+## Copyright Charles-Alban Deledalle (2016)
+## Email charles-alban.deledalle@math.u-bordeaux.fr
 ##
 ## This software is a computer program whose purpose is to provide a
 ## suite of tools to manipulate SAR images.
@@ -52,7 +52,7 @@ sargausscar       example.rat example_gauss.rat
 sarnoise          noise.rat 48 48 $D $L
 sarnlstats        noise.rat noise.stats $L
 sarnlsar          example.rat example_nl.rat noise.stats 1 example_enl.pgm
-sargetweights	  example.rat weights.pgm noise.stats 127 197 12 1 0
+sargetweights	  example.rat weights.pgm noise.stats 127 197 12 1 0 1
 
 sarcat            example.rat example_nl.rat example_gauss.rat example_fuzion.rat 1 3
 

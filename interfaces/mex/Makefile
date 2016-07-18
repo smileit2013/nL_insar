@@ -1,9 +1,9 @@
 #   Makefile: make program to compile the Matlab interface
 #
-#   This file is part of NL-SAR Toolbox version 0.7.
+#   This file is part of NL-SAR Toolbox version 0.8.
 #
-#   Copyright Charles-Alban Deledalle (2015)
-#   Email charles-alban.deledalle@math.u-bordeaux1.fr
+#   Copyright Charles-Alban Deledalle (2016)
+#   Email charles-alban.deledalle@math.u-bordeaux.fr
 #
 #   charles (dot) deledalle (at) gmail (dot) com
 #
@@ -41,10 +41,9 @@ MAKEFILE_DEPS=Makefile.deps
 
 include $(MAKEFILE_RULES)
 
-MEX=mex
 CFLAGS=$(CFLAGS_MEX) $(CFLAGS_COMMON)
-LDFLAGS=$(LDFLAGS_MEX) $(LDFLAGS_COMMON)
-STATICLIBS=../../lib/libnlsartoolbox.a $(STATICLIBS_MEX) $(STATICLIBS_COMMON)
+LDFLAGS=$(LDFLAGS_MEX)
+STATICLIBS=../../lib/libnlsartoolbox.a $(STATICLIBS_MEX)
 
 COMMON=	sarprintf.o sarwaitbar.o
 
@@ -75,10 +74,10 @@ install:
 	install -m 0644 $(ALL) $(PREFIX_MATLAB)/toolbox/nlsar/
 
 depend:
-	$(CC) -MM $(CFLAGS) $(SRC) > $(MAKEFILE_DEPS)
-	for file in $(MAIN:.o=) ; do		\
+	@$(CC) -MM $(CFLAGS) $(SRC) > $(MAKEFILE_DEPS)
+	@for file in $(MAIN:.o=) ; do		\
 		printf "$$file.$(MEXEXT): $$file.o $(COMMON) ../../lib/libnlsartoolbox.a\n";		\
-		printf "\t$(MEX) -cxx $(MEXFLAGS) LDFLAGS=\"$(LDFLAGS) -shared\" $(COMMON) $$file.o $(STATICLIBS) -output $$file.$(MEXEXT)\n\n"; \
+		printf "\t$(MEX) $(LDFLAGS_MEX) $(MEXFLAGS) $(COMMON) $$file.o $(STATICLIBS) -output $$file.$(MEXEXT)\n\n"; \
 	done >> $(MAKEFILE_DEPS)
 
 clean:

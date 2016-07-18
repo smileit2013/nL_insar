@@ -1,10 +1,10 @@
 /*
 ** sarnlsar.c: Matlab interface of the non-local SAR filter
 **
-** This file is part of NL-SAR Toolbox version 0.7.
+** This file is part of NL-SAR Toolbox version 0.8.
 **
-** Copyright Charles-Alban Deledalle (2015)
-** Email charles-alban.deledalle@math.u-bordeaux1.fr
+** Copyright Charles-Alban Deledalle (2016)
+** Email charles-alban.deledalle@math.u-bordeaux.fr
 **
 ** This software is a computer program whose purpose is to provide a
 ** suite of tools to manipulate SAR images.
@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 16:03:32 2013 Charles-Alban Deledalle
-** Last update Fri Aug 23 15:29:40 2013 Charles-Alban Deledalle
+** Last update Fri Jul 15 14:02:56 2016 Charles-Alban Deledalle
 */
 
 #include <mex.h>
@@ -50,7 +50,7 @@
 static void usage()
 {
   char str[1024];
-  sprintf(str, "usage: [sarout lookmap hWmap hPmap Smap] = sarnlsar(sarin, stats, verbose)\n");
+  sprintf(str, "usage: [sarout lookmap hWmap hPmap Smap alphamap] = sarnlsar(sarin, stats, verbose, h, rho)\n");
   mexErrMsgTxt(str);
 }
 
@@ -66,6 +66,8 @@ void mexFunction(int nlhs, mxArray *plhs[],
 		 int nrhs, const mxArray *prhs[])
 {
   int verbose = 1;
+  float rho = 1.0;
+  float h = 1.0;
   int M, N, D;
   sardata* input;
   sardata* output;
@@ -74,12 +76,13 @@ void mexFunction(int nlhs, mxArray *plhs[],
   fltdata* outhW = NULL;
   fltdata* outhP = NULL;
   fltdata* outS = NULL;
+  fltdata* outalpha = NULL;
   const mwSize* sizes;
   float* Pr;
   float* Pi;
   int i, j, k, l;
 
-  if (nrhs < 2 || nrhs > 3 || nlhs > 5)
+  if (nrhs < 2 || nrhs > 5 || nlhs > 7)
     {
       usage();
       return;
@@ -95,6 +98,8 @@ void mexFunction(int nlhs, mxArray *plhs[],
   s.d = (double) *mxGetPr(prhs[1]);
   stats = s.p;
   if (nrhs > 2) verbose = (int) *mxGetPr(prhs[2]);
+  if (nrhs > 3) rho = (float) *mxGetPr(prhs[3]);
+  if (nrhs > 4) h = (float) *mxGetPr(prhs[4]);
 
   // Load input image
   sizes = mxGetDimensions(prhs[0]);
@@ -136,9 +141,11 @@ void mexFunction(int nlhs, mxArray *plhs[],
     outhP = fltdata_calloc_size(M, N, 1);
   if (nlhs >= 5)
     outS = fltdata_calloc_size(M, N, 1);
+  if (nlhs >= 6)
+    outalpha = fltdata_calloc_size(M, N, 1);
 
-  output = sarnlsar(input, output, stats, 5, verbose,
-		    outlook, outhW, outhP, outS);
+  output = sarnlsar(input, output, stats, 8, verbose, rho, h,
+		    outlook, outhW, outhP, outS, outalpha);
 
   if (!output)
     {
@@ -220,6 +227,19 @@ void mexFunction(int nlhs, mxArray *plhs[],
 	for (j = 0; j < N; ++j)
 	  Pr[i * N + j] = FLTDATA_ACCESS(outS, i, j, 0);
     }
+  if (nlhs > 5)
+    {
+      mwSize sizes[2];
+      M = outalpha->M;
+      N = outalpha->N;
+      sizes[0] = N;
+      sizes[1] = M;
+      plhs[5] = mxCreateNumericArray(2, sizes, mxSINGLE_CLASS, mxREAL);
+      float* Pr = mxGetData(plhs[5]);
+      for (i = 0; i < M; ++i)
+	for (j = 0; j < N; ++j)
+	  Pr[i * N + j] = FLTDATA_ACCESS(outalpha, i, j, 0);
+    }
   sardata_free(input);
   sardata_free(output);
   if (outlook)
@@ -230,4 +250,6 @@ void mexFunction(int nlhs, mxArray *plhs[],
     fltdata_free(outhP);
   if (outS)
     fltdata_free(outS);
+  if (outalpha)
+    fltdata_free(outalpha);
 }

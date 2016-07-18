@@ -1,10 +1,23 @@
 /*
 ** sarwaitbar.c: wrapper for waitbar in Matlab interface
 **
-** This file is part of NL-SAR Toolbox version 0.7.
+** This file is part of NL-SAR Toolbox version 0.8.
 **
-** Copyright Charles-Alban Deledalle (2015)
-** Email charles-alban.deledalle@math.u-bordeaux1.fr
+** Includes waitmex code:
+**   Copyright (c) 2014, Timothy A. Davis
+**
+**   Redistribution and use in source and binary forms, with or without
+**   modification, are permitted provided that the following conditions are
+**   met:
+**
+**     * Redistributions of source code must retain the above copyright
+**       notice, this list of conditions and the following disclaimer.
+**     * Redistributions in binary form must reproduce the above copyright
+**       notice, this list of conditions and the following disclaimer in
+**       the documentation and/or other materials provided with the distribution
+**
+** Copyright Charles-Alban Deledalle (2016)
+** Email charles-alban.deledalle@math.u-bordeaux.fr
 **
 ** This software is a computer program whose purpose is to provide a
 ** suite of tools to manipulate SAR images.
@@ -41,29 +54,128 @@
 */
 
 #include <mex.h>
+#include <time.h>
+#ifdef OMP
+# include <omp.h>
+#endif //!OMP
 #include "tools/sarwaitbar.h"
 
-int sarwaitbar_matlab_open(void)
+// Waitmex code -----------------------------------------------------------
+
+typedef struct
 {
-  mexEvalStringWithTrap("h_nlsartoolbox = waitbar(0, 'Please wait...');");
-  return 0;
+    mxArray *inputs[3];        /* waitbar inputs */
+    mxArray *outputs[2];       /* waitbar outputs */
+    mxArray *handle;           /* handle from waitbar */
+    mxArray *fraction;         /* fraction from 0 to 1 (a scalar) */
+    mxArray *message;          /* waitbar message */
+
+} waitbar;
+
+waitbar *waitbar_create(double fraction, char *message)
+{
+  mxArray* error;
+  waitbar *h;
+
+  h = mxMalloc(sizeof(waitbar));
+  h->fraction = mxCreateDoubleScalar(fraction);
+  h->message = mxCreateString(message);
+
+  /* h = waitbar(fraction, message); */
+  h->inputs[0] = h->fraction;
+  h->inputs[1] = h->message;
+  error = mexCallMATLABWithTrap(1, h->outputs, 2, h->inputs, "waitbar");
+  if (error)
+    return NULL;
+
+  /* save the MATLAB handle h in the waitbar struct */
+  h->handle = h->outputs[0];
+
+  return h;
 }
 
-int sarwaitbar_matlab_update(int percent)
+void waitbar_update(double fraction, waitbar *h, char *message)
 {
-  char tmp[2048] = { 0, };
-  if (sprintf(tmp, "waitbar(%d/100, h_nlsartoolbox);", percent) < 0)
+  if (h == NULL) return;                 /* nothing to do */
+  (* mxGetPr(h->fraction)) = fraction;  /* update the fraction */
+  h->inputs[0] = h->fraction;           /* define the inputs x and h */
+  h->inputs[1] = h->handle;
+
+  if (message == NULL)
+    {
+      /* use the existing message; waitbar(x,h) in MATLAB */
+      mexCallMATLABWithTrap(0, h->outputs, 2, h->inputs, "waitbar");
+    }
+  else
+    {
+      /* define a new message; waitbar(x,h,message) in MATLAB */
+      mxDestroyArray(h->message);
+      h->message = mxCreateString(message);
+      h->inputs[2] = h->message;
+      mexCallMATLABWithTrap(0, h->outputs, 3, h->inputs, "waitbar");
+    }
+}
+
+void waitbar_destroy(waitbar *h)
+{
+  if (h == NULL) return;             /* nothing to do */
+  h->inputs [0] = h->handle;
+  mxDestroyArray(h->fraction);      /* free the internal mxArrays */
+  mxDestroyArray(h->message);
+  mexCallMATLABWithTrap(0, h->outputs, 1, h->inputs, "close");
+  mxDestroyArray(h->handle);
+  mxFree(h);
+}
+
+// End of waitmex code ----------------------------------------------------
+
+typedef struct
+{
+  time_t	init_time;
+  waitbar*	hwait;
+} time_and_waitbar;
+
+void* sarwaitbar_matlab_open(void)
+{
+  time_and_waitbar* h;
+#ifdef OMP
+  if (omp_get_thread_num() != 0)
+    return NULL;
+#endif //!OMP
+  h = malloc(sizeof(time_and_waitbar));
+  h->init_time = time(NULL);
+  h->hwait = waitbar_create(0, "Please wait (0%)");
+  return h;
+}
+
+int sarwaitbar_matlab_update(void* handle, int percent)
+{
+  float spent_time = time(NULL) - ((time_and_waitbar*) handle)->init_time;
+  float remaining_time = spent_time / percent * (100. - percent);
+  char msg[1024];
+#ifdef OMP
+  if (omp_get_thread_num() != 0)
     return 1;
-  mexEvalStringWithTrap(tmp);
+#endif //!OMP
+  if (spent_time > 7)
+    sprintf(msg, "Please wait (%d%%, remaining time %d secs)", percent, (int) remaining_time);
+  else
+    sprintf(msg, "Please wait (%d%%)", percent);
+  waitbar_update(((double) percent) / 100., ((time_and_waitbar*) handle)->hwait, msg);
   return 0;
 }
 
-int sarwaitbar_matlab_close(void)
+int sarwaitbar_matlab_close(void* handle)
 {
-  mexEvalStringWithTrap("close(h_nlsartoolbox); clear h_nlsartoolbox;");
+#ifdef OMP
+  if (omp_get_thread_num() != 0)
+    return 1;
+#endif //!OMP
+  waitbar_destroy(((time_and_waitbar*) handle)->hwait);
+  free(handle);
   return 0;
 }
 
-int (*sarwaitbar_open)(void) = &sarwaitbar_matlab_open;
-int (*sarwaitbar_update)(int percent) = &sarwaitbar_matlab_update;
-int (*sarwaitbar_close)(void) = &sarwaitbar_matlab_close;
+void* (*sarwaitbar_open)(void) = &sarwaitbar_matlab_open;
+int   (*sarwaitbar_update)(void*, int percent) = &sarwaitbar_matlab_update;
+int   (*sarwaitbar_close)(void*) = &sarwaitbar_matlab_close;

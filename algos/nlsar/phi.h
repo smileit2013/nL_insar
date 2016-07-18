@@ -1,10 +1,10 @@
 /*
 ** phi.h: declaration of the noise-aware kernel
 **
-** This file is part of NL-SAR Toolbox version 0.7.
+** This file is part of NL-SAR Toolbox version 0.8.
 **
-** Copyright Charles-Alban Deledalle (2015)
-** Email charles-alban.deledalle@math.u-bordeaux1.fr
+** Copyright Charles-Alban Deledalle (2016)
+** Email charles-alban.deledalle@math.u-bordeaux.fr
 **
 ** This software is a computer program whose purpose is to provide a
 ** suite of tools to manipulate SAR images.
@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:43:02 2013 Charles-Alban Deledalle
-** Last update Wed Jul 24 15:44:24 2013 Charles-Alban Deledalle
+** Last update Fri Jul 15 10:08:06 2016 Charles-Alban Deledalle
 */
 
 #ifndef PHI_H_
@@ -45,6 +45,6 @@
 
 # include "sarsimstats.h"
 
-float phi(float disimilarity, sarsimstats_data* stats);
+float phi(float disimilarity, sarsimstats_data* stats, float h);
 
 #endif //!PHI_H_

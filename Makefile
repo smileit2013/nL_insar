@@ -1,10 +1,10 @@
 ##
 ## Makefile: compilation script for th NL-SAR Toolbox
 ##
-## This file is part of NL-SAR Toolbox version 0.7.
+## This file is part of NL-SAR Toolbox version 0.8.
 ##
-## Copyright Charles-Alban Deledalle (2015)
-## Email charles-alban.deledalle@math.u-bordeaux1.fr
+## Copyright Charles-Alban Deledalle (2016)
+## Email charles-alban.deledalle@math.u-bordeaux.fr
 ##
 ## This software is a computer program whose purpose is to provide a
 ## suite of tools to manipulate SAR images.
@@ -37,7 +37,7 @@
 ##
 ##
 ## Started on  Wed Jul 24 14:55:39 2013 Charles-Alban Deledalle
-## Last update Mon May 11 15:43:32 2015 Charles-Alban Deledalle
+## Last update Wed Jul 13 11:29:21 2016 Charles-Alban Deledalle
 ##
 
 MAKEFILE_RULES=Makefile.rules
@@ -45,8 +45,8 @@ MAKEFILE_DEPS=Makefile.deps
 
 include $(MAKEFILE_RULES)
 
-CFLAGS=$(CFLAGS_LIB) $(CFLAGS_COMMON)
-LDFLAGS=$(LDFLAGS_LIB) $(LDFLAGS_COMMON)
+CFLAGS=$(CFLAGS_LIB) $(CFLAGS_COMMON) #-pg
+LDFLAGS=$(LDFLAGS_LIB) $(LDFLAGS_COMMON) #-pg
 # gprof -pg
 
 SRC=	tools/sarerror.c tools/sarprintf.c tools/sarwaitbar.c \
@@ -59,9 +59,12 @@ SRC=	tools/sarerror.c tools/sarprintf.c tools/sarwaitbar.c \
 	algos/carfilter/sardiskcar.c \
 	algos/carfilter/sargausscar.c \
 	algos/carfilter/fltboxcar.c \
+	algos/carfilter/fltdilate.c \
 	algos/nlsar/nlsar.c \
 	algos/nlsar/sarsimstats.c \
 	algos/nlsar/sarsim_glrwishart.c \
+	algos/nlsar/sarsim_klwishart.c \
+	algos/nlsar/sarsim_geowishart.c \
 	algos/nlsar/phi.c \
 	algos/nlsar/spirale.c \
 	algos/nlsar/getweights.c \
@@ -92,7 +95,7 @@ lib/libnlsartoolbox.a: $(DST)
 
 lib/libnlsartoolbox.$(LDEXT): $(DST)
 	mkdir -p lib
-	$(CC) -o $@ $(DST) -shared $(LDFLAGS)
+	$(CC) -shared -o $@ $(DST) $(LDFLAGS)
 
 .c.o:
 	$(CC) $(CFLAGS) -c $< -o $@

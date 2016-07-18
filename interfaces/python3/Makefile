@@ -1,9 +1,9 @@
 #   Makefile: make program to compile the Python interface
 #
-#   This file is part of NL-SAR Toolbox version 0.7.
+#   This file is part of NL-SAR Toolbox version 0.8.
 #
-#   Copyright Charles-Alban Deledalle (2015)
-#   Email charles-alban.deledalle@math.u-bordeaux1.fr
+#   Copyright Charles-Alban Deledalle (2016)
+#   Email charles-alban.deledalle@math.u-bordeaux.fr
 #
 #   This software is a computer program whose purpose is to provide a
 #   suite of tools to manipulate SAR images.
@@ -43,7 +43,7 @@ CFLAGS=-Wno-missing-field-initializers $(CFLAGS_PYTHON3) $(CFLAGS_COMMON)
 LDFLAGS=$(LDFLAGS_LIB) $(LDFLAGS_COMMON)
 STATICLIBS=../../lib/libnlsartoolbox.a $(STATICLIBS_PYTHON3) $(STATICLIBS_COMMON)
 
-COMMON=	sarprintf.o sarwaitbar.o
+COMMON=	sarprintf.o
 
 MAIN=	nlsartoolbox.o
 

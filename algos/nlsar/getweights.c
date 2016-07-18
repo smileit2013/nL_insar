@@ -1,10 +1,10 @@
 /*
 ** nlsar.c: implementation of the NL-SAR filter
 **
-** This file is part of NL-SAR Toolbox version 0.7.
+** This file is part of NL-SAR Toolbox version 0.8.
 **
-** Copyright Charles-Alban Deledalle (2015)
-** Email charles-alban.deledalle@math.u-bordeaux1.fr
+** Copyright Charles-Alban Deledalle (2016)
+** Email charles-alban.deledalle@math.u-bordeaux.fr
 **
 ** This software is a computer program whose purpose is to provide a
 ** suite of tools to manipulate SAR images.
@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:46:54 2013 Charles-Alban Deledalle
-** Last update Fri Jun 19 16:40:28 2015 Charles-Alban Deledalle
+** Last update Fri Jul 15 15:42:20 2016 Charles-Alban Deledalle
 */
 
 #include <stdlib.h>
@@ -66,119 +66,76 @@
 
 static fltdata* getweights_core(const sardata*			input,
 				fltdata*			outweights,
+				const sarsimfuncs*		simfunc,
 				const sarsimstats* const	stats,
 				int				x,
 				int				y,
-				int hW, int hP, int S)
+				int hW, int hP, int S, float alpha)
 {
   sardata*	binput;
-  sardata*	stack;
   sarsimdata*	inputsarsim;
   int M = input->M;
   int N = input->N;
   int D = input->D;
   int W, l;
   int i, j;
-  int k, r;
+  int k, s;
   int dx, dy, x_dx, y_dy;
-  float d, w;
-  float span;
-  float sum_w;
-  float sum_w2;
-  float* sum_wspan;
-  float* sum_wspan2;
-  float       			L = stats->L;
+  float d, sum_w, w;
+  float L = stats->L*(2*S+1)*(2*S+1);
 
-  k = (hP-stats->hPmin)/stats->hR;
+  k = hP-stats->hPmin;
 
   { // Allocations
     binput = sardata_dup(input);
     if (S)
       binput = sargausscar(input, binput, S);
-    if (!(inputsarsim = sarsim_glrwishart.create(L, binput)))
+    if (!(inputsarsim = simfunc->create(L, binput)))
       return NULL;
     sardata_free(binput);
-    if (!(stack = sardata_calloc_size(1, 1, D)))
-      {
-	sarerror_perror();
-	return NULL;
-      }
-    if (!(sum_wspan  = calloc(D, sizeof(float))) ||
-	!(sum_wspan2 = calloc(D, sizeof(float))))
-      {
-	sarerror_perror();
-	return NULL;
-      }
   }
+
+  sum_w = 0;
   {
     // Central pixel
-    w = 1;
-    for (i = 0; i < D; ++i)
-      for (j = 0; j < D; ++j)
-	SARDATA_ACCESS(stack, 0, 0, i, j) =
-	  w * SARDATA_ACCESS(input, 0, 0, i, j);
-    sum_w = w;
-    sum_w2= w * w;
-    for (i = 0; i < D; ++i)
-      {
-	span = SARDATA_ACCESS(input, x, y, i, i);
-	sum_wspan[i] = w * span;
-	sum_wspan2[i] = w * span * span;
-      }
     for (i = 0; i < 2*hW+1; ++i)
       for (j = 0; j < 2*hW+1; ++j)
 	FLTDATA_ACCESS(outweights, i, j, 0) = 0;
     FLTDATA_ACCESS(outweights, hW, hW , 0) = 1;
+    sum_w += 1;
 
     // Other pixels
     W = stats->spirale_lengths[hW];
-    if (stats->hR > 1)
-      r = 1;
-    else
-      r = 0;
-    for (l = 0; l < W-1; ++l)//l += stats->hR*stats->hR+r)
-      {
-	r *= -1;
+    for (s = -1; s <= 1; s += 2)
+      for (l = 0; l < W-1; ++l)
+	{
+	  dx = s*stats->spirale_shifts[l+1][0];
+	  dy = s*stats->spirale_shifts[l+1][1];
 
-	dx = stats->spirale_shifts[l+1][0];
-	dy = stats->spirale_shifts[l+1][1];
+	  x_dx = MOD(x + dx, M);
+	  y_dy = MOD(y + dy, N);
 
-	x_dx = MOD(x + dx, M);
-	y_dy = MOD(y + dy, N);
-
-	// Extract weights for current patch size
-	d = 0;
-	for (i = -hP; i <= hP; ++i)
-	  for (j = -hP; j <= hP; ++j)
-	    d +=
-	      sarsim_glrwishart.lsarsim(D, L,
-					SARSIMDATA_ACCESS(inputsarsim,
-							  MOD(x + i, M), MOD(y + j, N)),
-					SARSIMDATA_ACCESS(inputsarsim,
-							  MOD(x_dx + i, M), MOD(y_dy + j, N)));
-	d /= (2*hP+1) * (2*hP+1);
-	w = phi(d, SARSIMSTATS_ACCESS(stats, S, k, l));
-
-	// Accumulation
-	for (i = 0; i < D; ++i)
-	  for (j = 0; j < D; ++j)
-	    SARDATA_ACCESS(stack, 0, 0, i, j) +=
-	      w * SARDATA_ACCESS(input, x_dx, y_dy, i, j);
-	sum_w += w;
-	sum_w2 += w * w;
-	for (i = 0; i < D; ++i)
-	  {
-	    span = SARDATA_ACCESS(input, x_dx, y_dy, i, i);
-	    sum_wspan[i] += w * span;
-	    sum_wspan2[i] += w * span * span;
-	  }
-	FLTDATA_ACCESS(outweights, hW + dx, hW + dy, 0) = w;
-      }
+	  // Extract weights for current patch size
+	  d = 0;
+	  for (i = -hP; i <= hP; ++i)
+	    for (j = -hP; j <= hP; ++j)
+	      d +=
+		simfunc->lsarsim(D,
+				 SARSIMDATA_ACCESS(inputsarsim,
+						   MOD(x + i, M), MOD(y + j, N)),
+				 SARSIMDATA_ACCESS(inputsarsim,
+						   MOD(x_dx + i, M), MOD(y_dy + j, N)));
+	  w = phi(d, SARSIMSTATS_ACCESS(stats, S, k, l), 1.0);
+	  w *= expf(-(dx*dx+dy*dy)/(2*hP+1.5)/(2*hP+1.5));
+	  FLTDATA_ACCESS(outweights, hW + dx, hW + dy, 0) = w;
+	  sum_w += w;
+	}
   }
-  sardata_free(stack);
-  free(sum_wspan);
-  free(sum_wspan2);
-  sarsim_glrwishart.free(inputsarsim);
+  for (i = 0; i < 2*hW+1; ++i)
+    for (j = 0; j < 2*hW+1; ++j)
+      FLTDATA_ACCESS(outweights, i, j, 0) *= (1 - alpha) / sum_w;
+  FLTDATA_ACCESS(outweights, hW, hW, 0) += alpha;
+  simfunc->free(inputsarsim);
   return outweights;
 }
 
@@ -186,11 +143,30 @@ fltdata* sargetweights(const sardata* input,
 		       fltdata* outweights,
 		       const sarsimstats* const		stats,
 		       int x, int y,
-		       int hW, int hP, int S)
+		       int hW, int hP, int S, float alpha)
 {
-  outweights = fltdata_realloc_size(outweights, 2*hW+1, 2*hW+1, 1);
-  outweights = getweights_core(input, outweights, stats, x, y, hW, hP, S);
+  sardata* subinput;
+  int x1, y1, x2, y2, w, h;
 
+  if (!(0 <= x && x <= input->M && 0 <= y && y <= input->N))
+    {
+      sarerror_msg("Index out of bounds");
+      return NULL;
+    }
+  x1 = MAX(x - 2*hW, 0);
+  x2 = MIN(x + 2*hW, input->M - 1);
+  y1 = MAX(y - 2*hW, 0);
+  y2 = MIN(y + 2*hW, input->N - 1);
+  w = x2 - x1 + 1;
+  h = y2 - y1 + 1;
+  subinput   = sardata_alloc_size(w, h, input->D);
+  subinput   = sardata_extract(input, subinput,
+			       x1, y1, w, h, 1);
+  outweights = fltdata_realloc_size(outweights, 2*hW+1, 2*hW+1, 1);
+  outweights = getweights_core(subinput, outweights, &sarsim_glrwishart, stats,
+			       x - x1, y - y1,
+			       hW, hP, S, alpha);
+  sardata_free(subinput);
   if (!outweights)
     {
       sarerror_msg_msg("Cannot compute the weights");

@@ -1,10 +1,10 @@
 /*
 ** sarsimstats.c: estimation of the statistis of similarity criteria
 **
-** This file is part of NL-SAR Toolbox version 0.7.
+** This file is part of NL-SAR Toolbox version 0.8.
 **
-** Copyright Charles-Alban Deledalle (2015)
-** Email charles-alban.deledalle@math.u-bordeaux1.fr
+** Copyright Charles-Alban Deledalle (2016)
+** Email charles-alban.deledalle@math.u-bordeaux.fr
 **
 ** This software is a computer program whose purpose is to provide a
 ** suite of tools to manipulate SAR images.
@@ -37,11 +37,12 @@
 **
 **
 ** Started on  Wed Jul 24 15:45:50 2013 Charles-Alban Deledalle
-** Last update Wed Jul 22 13:59:49 2015 Charles-Alban Deledalle
+** Last update Fri Jul 15 17:10:33 2016 Charles-Alban Deledalle
 */
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <math.h>
 #include "data/sardata.h"
 #include "tools/sarerror.h"
@@ -63,7 +64,7 @@ static int compf(const void *p1, const void *p2)
 
 static sardata* suppress_zero(sardata* data)
 {
-  int i, j, k;
+  int i, j, k, l;
   double min = INFINITY;
   double minp = INFINITY;
   double value;
@@ -82,12 +83,19 @@ static sardata* suppress_zero(sardata* data)
       for (j = 0; j < data->N; ++j)
 	for (k = 0; k < data->D; ++k)
 	  if (cabsf(SARDATA_ACCESS(data, i, j, k, k)) == min)
-	    SARDATA_ACCESS(data, i, j, k, k) = minp;
+	    {
+	      for (l = 0; l < data->D; ++l)
+		{
+		  SARDATA_ACCESS(data, i, j, k, l) = 0;
+		  SARDATA_ACCESS(data, i, j, l, k) = 0;
+		}
+	      SARDATA_ACCESS(data, i, j, k, k) = minp;
+	    }
   return data;
 }
 
 static sarsimstats_data* sarnlstats_create_core(const sardata* input,
-						const sarsimfuncs* funcs,
+						const sarsimfuncs* simfunc,
 						int dx, int dy,
 						int L,
 						int hP,
@@ -116,13 +124,15 @@ static sarsimstats_data* sarnlstats_create_core(const sardata* input,
       sarerror_msg("Number of bins should be at least 2");
       return NULL;
     }
-  if (!(stats = malloc(sizeof(sarsimstats_data))))
+  if (!(stats = calloc(1, sizeof(sarsimstats_data))))
     {
       sarerror_msg("Cannot allocate memory");
       return NULL;
     }
   stats->alpha = NULL;
   stats->quantile = NULL;
+  stats->val2idxsup = NULL;
+  stats->val2idxinf = NULL;
   stats->N = nb;
   float* diff_cum = malloc(Mext * Next * sizeof(float));
   float* diff = malloc(M * N * sizeof(float));
@@ -131,7 +141,7 @@ static sarsimstats_data* sarnlstats_create_core(const sardata* input,
       sarerror_msg("Cannot allocate memory");
       return NULL;
     }
-  sarsimdata* inputsarsim = funcs->create(L, input);
+  sarsimdata* inputsarsim = simfunc->create(L, input);
   if (!inputsarsim)
     {
       sarerror_perror();
@@ -147,9 +157,9 @@ static sarsimstats_data* sarnlstats_create_core(const sardata* input,
 	  x_dx = MOD(x + dx, M);
 	  y_dy = MOD(y + dy, N);
 	  diff_cum[(x+1+hP) * Next + (y+1+hP)] =
-	    funcs->lsarsim(D, L,
-			   SARSIMDATA_ACCESS(inputsarsim, MOD(x, M), MOD(y, N)),
-			   SARSIMDATA_ACCESS(inputsarsim, x_dx, y_dy));
+	    simfunc->lsarsim(D,
+	  		     SARSIMDATA_ACCESS(inputsarsim, MOD(x, M), MOD(y, N)),
+	  		     SARSIMDATA_ACCESS(inputsarsim, x_dx, y_dy));
 	}
     }
   // Compute commulative sums
@@ -176,25 +186,24 @@ static sarsimstats_data* sarnlstats_create_core(const sardata* input,
 	  - diff_cum[(x+1+hP+hP)   * Next + (y+1+hP-hP-1)]
 	  - diff_cum[(x+1+hP-hP-1) * Next + (y+1+hP+hP)]
 	  + diff_cum[(x+1+hP-hP-1) * Next + (y+1+hP-hP-1)];
-	diff[x * N + y] /= (2*hP+1) * (2*hP+1);
       }
 
   // Compute statistics
   stats->selfsim =
-    funcs->lsarsim(D, L,
-		   SARSIMDATA_ACCESS(inputsarsim, MOD(dx, M), MOD(dy, N)),
-		   SARSIMDATA_ACCESS(inputsarsim, MOD(dx, M), MOD(dy, N)));
-  funcs->free(inputsarsim);
+    simfunc->lsarsim(D,
+		     SARSIMDATA_ACCESS(inputsarsim, MOD(dx, M), MOD(dy, N)),
+		     SARSIMDATA_ACCESS(inputsarsim, MOD(dx, M), MOD(dy, N)));
+  simfunc->free(inputsarsim);
   mean = diff[0];
-  m2 = diff[0] * diff[0];
-  min = diff[0];
-  max = diff[0];
+  m2   = diff[0] * diff[0];
+  min  = diff[0];
+  max  = diff[0];
   for (k = 1; k < M * N; ++k)
     {
       mean += diff[k];
-      m2 += diff[k] * diff[k];
-      min  = MIN(diff[k], min);
-      max  = MAX(diff[k], max);
+      m2   += diff[k] * diff[k];
+      min   = MIN(diff[k], min);
+      max   = MAX(diff[k], max);
     }
   mean /= M * N;
   m2 /= M * N;
@@ -205,8 +214,8 @@ static sarsimstats_data* sarnlstats_create_core(const sardata* input,
   qsort(diff, M * N, sizeof(float), compf);
   q_min = diff[(int) ((M * N - 1) * alpha_min)];
   q_max = diff[(int) ((M * N - 1) * alpha_max)];
-  q_min = q_min;
-  q_max = q_max;
+  stats->q_min = q_min;
+  stats->q_max = q_max;
   if (!stats->alpha)
     if (!(stats->alpha = malloc(nb * sizeof(float))))
       {
@@ -219,6 +228,18 @@ static sarsimstats_data* sarnlstats_create_core(const sardata* input,
 	sarerror_perror();
 	return NULL;
       }
+  if (!stats->val2idxsup)
+    if (!(stats->val2idxsup = malloc(nb * sizeof(int))))
+      {
+	sarerror_perror();
+	return NULL;
+      }
+  if (!stats->val2idxinf)
+    if (!(stats->val2idxinf = malloc(nb * sizeof(int))))
+      {
+	sarerror_perror();
+	return NULL;
+      }
   float alpha;
   for (k = 0; k < nb; ++k)
     {
@@ -227,6 +248,26 @@ static sarsimstats_data* sarnlstats_create_core(const sardata* input,
       stats->alpha[k] = alpha;
       stats->quantile[k] = q;
     }
+  int l = 0;
+  for (k = 0; k < nb; ++k)
+    {
+      q = q_min + (k+1) * (q_max - q_min) / (nb - 1);
+      while (l < nb && stats->quantile[l] <= q)
+	++l;
+      if (l >= nb)
+	l = nb - 1;
+      stats->val2idxsup[k] = l;
+    }
+  for (k = nb - 1; k >= 0; --k)
+    {
+      q = q_min + (k-1) * (q_max - q_min) / (nb - 1);
+      while (l >= 0 && stats->quantile[l] > q)
+	--l;
+      if (l < 0)
+	l = 0;
+      stats->val2idxinf[k] = l;
+    }
+  stats->q_step = (q_max - q_min) / (nb - 1);
   free(diff);
   free(diff_cum);
 
@@ -234,7 +275,7 @@ static sarsimstats_data* sarnlstats_create_core(const sardata* input,
 }
 
 static sarsimstats* sarnlstats_create(const sardata* input,
-				      const sarsimfuncs* funcs,
+				      sarsimtype simtype,
 				      float L,
 				      int verbose,
 				      int hWmin, int hWmax,
@@ -244,17 +285,43 @@ static sarsimstats* sarnlstats_create(const sardata* input,
 				      float alpha_max,
 				      int nb)
 {
+  const sarsimfuncs* simfunc;
   sardata* binput;
   sarsimstats* stats;
   int2* spirale_shifts;
   int*  spirale_lengths;
   int x, y, dx, dy;
-  float span, eta2, corr, sum_span, sum_span2;
-  int Wmax, hR, K;
+  int hStep;
+  float eta2, zeta2, corr;
+  float sum_span, sum_span2, frob2, tmp, tmp2;
+  float complex ctmp;
+  int Wmax, K;
   int s, k, l;
   int is_corr;
   int gl_cpt = 0;
   int percent;
+  void* hwaitbar = NULL;
+
+  switch (simtype)
+    {
+      case simtype_glr:
+	simfunc = &sarsim_glrwishart;
+	break;
+      case simtype_kl:
+	simfunc = &sarsim_klwishart;
+	break;
+      case simtype_geo:
+	simfunc = &sarsim_geowishart;
+	break;
+      default:
+	sarerror_msg("Unkown similarity criterion");
+	return NULL;
+    }
+  if (input->M * input->N > 256 * 256)
+    sarprintf_warning("The noise image is very large (comutation might be very long).\n"
+		      "\tTypical sizes should be ranging from 32x32 to 128x128,\n"
+		      "\tMake sure the image contains only noise without structures,\n"
+		      "\tand it reflects the targeted speckle statistics.");
 
   { // Noise analysis
     sum_span = 0;
@@ -262,64 +329,119 @@ static sarsimstats* sarnlstats_create(const sardata* input,
     for (x = 0; x < input->M; ++x)
       for (y = 0; y < input->N; ++y)
 	{
-	  span = SARDATA_ACCESS(input, x, y, 0, 0);
-	  sum_span += span;
-	  sum_span2 += span * span;
+	  tmp = 0;
+	  for (k = 0; k < 1; ++k)
+	    tmp += SARDATA_ACCESS(input, x, y, k, k);
+	  sum_span  += tmp;
+	  sum_span2 += tmp * tmp;
 	}
-    sum_span /= input->M * input->N;
+    frob2 = 0;
+    for (k = 0; k < 1; ++k)
+      for (l = 0; l < 1; ++l)
+	{
+	  ctmp = 0;
+	  for (x = 0; x < input->M; ++x)
+	    for (y = 0; y < input->N; ++y)
+	      ctmp += SARDATA_ACCESS(input, x, y, k, l);
+	  ctmp /= input->M * input->N;
+	  frob2 += cabsf(ctmp) * cabsf(ctmp);
+	}
+    sum_span  /= input->M * input->N;
     sum_span2 /= input->M * input->N;
     eta2 = sum_span2 - sum_span * sum_span;
+    sum_span = 0;
     sum_span2 = 0;
     for (x = 0; x < input->M-1; ++x)
       for (y = 0; y < input->N; ++y)
-	sum_span2 +=
-	  SARDATA_ACCESS(input, x, y, 0, 0) *
-	  SARDATA_ACCESS(input, x+1, y, 0, 0);
-    sum_span2 /= input->M * input->N;
+	{
+	  tmp  = 0;
+	  tmp2 = 0;
+	  for (k = 0; k < 1; ++k)
+	    {
+	      tmp  += SARDATA_ACCESS(input, x, y, k, k);
+	      tmp2 += SARDATA_ACCESS(input, x+1, y, k, k);
+	    }
+	  sum_span  += tmp;
+	  sum_span2 += tmp * tmp2;
+	}
+    sum_span  /= (input->M - 1) * input->N;
+    sum_span2 /= (input->M - 1) * input->N;
     corr = fabsf(sum_span2 - sum_span * sum_span) / eta2;
-    eta2 = eta2 / sum_span / sum_span;
-    is_corr = corr > 0.25;
+    eta2 = eta2 / frob2;
+    is_corr = corr > 0.25; // /eta2;
   }
   S = 3;
-  if (is_corr)
-    hR = 2;
-  else
-    hR = 1;
-  hWmax *= hR;
-  hPmin *= hR;
-  hPmax *= hR;
+  {
+    sum_span2 = 0;
+    for (x = 0; x < input->M-1; ++x)
+      for (y = 0; y < input->N; ++y)
+	{
+	  tmp = 0;
+	  for (k = 0; k < 1; ++k)
+	    tmp +=
+	      SARDATA_ACCESS(input, x, y, k, k) -
+	      SARDATA_ACCESS(input, x+1, y, k, k);
+	  sum_span2 += tmp * tmp;
+	}
+    sum_span2 /= (input->M - 1) * input->N;
+    zeta2 = sum_span2 / frob2;
+  }
   if (fabsf(eta2 * L - 1) > 0.1)
     sarprintf_warning("Empirical eta2 deviates more than 10%% w.r.t theoretical value.\n"
 		      "\tIs the theoretical number of look correct?\n"
 		      "\tDoes the image of noise contain only noise? No structures?\n"
 		      "\tIs the image of noise big enough?");
-  K = (hPmax-hPmin+1)/hR;
+  if (is_corr)
+    {
+      hWmax  = floor(hWmax * sqrt(2) / 2) * 2;
+      hPmax *= 2;
+      hWmin  = ceil(hWmin * sqrt(2) / 2) * 2;
+      hPmin *= 2;
+      hStep  = 2;
+    }
+  else
+    hStep = 1;
+  K = hPmax-hPmin+1;
   if (K < 1)
     K = 1;
-
   Wmax = (2*hWmax+1)*(2*hWmax+1);
-  spirale_shifts = malloc(Wmax * sizeof(int2));
-  spirale_lengths = malloc((hWmax+1) * sizeof(int));
-  spirale(hWmax, spirale_shifts, spirale_lengths);
+  spirale_shifts = calloc(Wmax, sizeof(int2));
+  spirale_lengths = calloc(hWmax+1, sizeof(int));
+  spirale(hWmax, spirale_shifts, spirale_lengths, hStep);
   Wmax = spirale_lengths[hWmax];
 
-  stats = malloc(sizeof(sarsimstats));
+  if (is_corr)
+    sarprintf_warning("Noise is significantly spatially correlated.\n"
+		      "\tHalf search window size has been increased to %d-%d,\n"
+		      "\tHalf patch size has been increased to %d-%d,\n"
+		      "\tOnly 1 over %d windows will be considered.",
+		      hWmin, hWmax, hPmin, hPmax, hStep);
+
+  stats = calloc(1, sizeof(sarsimstats));
+  stats->simtype = simtype;
   stats->hWmin = hWmin;
   stats->hWmax = hWmax;
-  stats->Wmax = Wmax;
+  stats->Wmax  = Wmax;
   stats->hPmin = hPmin;
   stats->hPmax = hPmax;
-  stats->hR = hR;
+  stats->hStep = hStep;
   stats->K = K;
   stats->S = S;
   stats->L = L;
   stats->eta2 = eta2;
-  stats->data = malloc((Wmax-1) * S * hPmax * sizeof(sarsimstats_data*));
+  stats->zeta2 = zeta2;
+  stats->is_corr = is_corr;
+  stats->data = calloc(S * K * (Wmax-1), sizeof(sarsimstats_data*));
   stats->spirale_shifts = spirale_shifts;
   stats->spirale_lengths = spirale_lengths;
 
   if (verbose)
-    sarwaitbar_open();
+    {
+      sarprintf("eta2=%.2f [theoretical=%.2f] zeta2=%.2f corr=%.2f\n",
+		eta2, 1./L, zeta2, corr);
+      sarprintf("=> #scales=%d, Wmax=%d\n", S, Wmax);
+      hwaitbar = sarwaitbar_open();
+    }
   binput = sardata_dup(input);
   for (s = 0; s < S; ++s)
     {
@@ -338,30 +460,28 @@ static sarsimstats* sarnlstats_create(const sardata* input,
 	      dy = spirale_shifts[l+1][1];
 
 	      stats->data[(s*K+k)*(Wmax-1)+l] =
-		sarnlstats_create_core(binput, funcs,
-				       dx, dy, L, k*hR+hPmin,
+		sarnlstats_create_core(binput, simfunc,
+				       dx, dy, L, k+hPmin,
 				       alpha_min, alpha_max, nb);
 	      if (verbose)
 #pragma omp critical
 		{
 		  percent = (100 * gl_cpt / S / K / (Wmax-1));
 		  if (percent != (100 * (gl_cpt-1) / S / K / (Wmax-1)))
-		    sarwaitbar_update(percent);
+		    sarwaitbar_update(hwaitbar, percent);
 		}
 	    }
       }
     }
   if (verbose)
     {
-      sarwaitbar_close();
-      sarprintf("eta2=%.2f [theoretical=%.2f] corr=%.2f\n", eta2, 1./L, corr);
-      sarprintf("=> #scales=%d step=%d\n", S, hR);
+      sarwaitbar_close(hwaitbar);
       for (s = 0; s < S; ++s)
 	for (k = 0; k < K; k += MAX(1, K-1))
 	  sarprintf("s=%d hP=%2d mean=%f std=%f\n",
-		    s+1, k*hR+hPmin,
-		    stats->data[(s*K+k)*(Wmax-1)+Wmax-2]->mean,
-		    stats->data[(s*K+k)*(Wmax-1)+Wmax-2]->std);
+		    s+1, k+hPmin,
+		    stats->data[(s*K+k)*(Wmax-1)+Wmax-2]->mean / (2*(k+hPmin)+1) / (2*(k+hPmin)+1),
+		    stats->data[(s*K+k)*(Wmax-1)+Wmax-2]->std / (2*(k+hPmin)+1) / (2*(k+hPmin)+1));
     }
   sardata_free(binput);
   return stats;
@@ -374,7 +494,7 @@ sarsimstats* sarnlstats(const sardata* noise,
 {
   int hWmin = 1;
   int hWmax = 12;
-  int hPmin = 1;
+  int hPmin = 0;
   int hPmax = 5;
   int S = 3;
   int verbose = 1;
@@ -382,6 +502,8 @@ sarsimstats* sarnlstats(const sardata* noise,
   va_list ap;
   sardata* bnoise;
   sarsimstats* stats;
+  sarsimtype simtype;
+  char *sim = "glr";
 
   va_start(ap, n_args);
   for (i = 0; i < n_args; i++)
@@ -402,6 +524,9 @@ sarsimstats* sarnlstats(const sardata* noise,
 	case 4:
 	  hPmax = va_arg(ap, int);
 	  break;
+	case 5:
+	  sim = va_arg(ap, char*);
+	  break;
 	default:
 	  sarerror_msg("Too many arguments");
 	  return NULL;
@@ -410,18 +535,36 @@ sarsimstats* sarnlstats(const sardata* noise,
 
   if (hWmin < 0 || hPmin < 0 || hWmin > hWmax || hPmin > hPmax)
     {
-      sarerror_msg_msg("Window sizes are inconsistent");
+      sarerror_msg("Window sizes are inconsistent");
       return NULL;
     }
 
+  if (!strcasecmp(sim, "glr"))
+    simtype = simtype_glr;
+  else
+    if (!strcasecmp(sim, "kl"))
+      simtype = simtype_kl;
+    else
+      if (!strcasecmp(sim, "geo"))
+	simtype = simtype_geo;
+      else
+	{
+	  sarerror_msg("Unkown similarity criterion");
+	  return NULL;
+	}
+  if (verbose)
+    sarprintf("Compute %s statistics\n", sim);
+
   bnoise = sardata_dup(noise);
   bnoise = suppress_zero(bnoise);
-  stats = sarnlstats_create(bnoise, &sarsim_glrwishart, L, verbose,
-			    hWmin, hWmax, hPmin, hPmax, S, 0, 1, 1024);
+  if (!(stats = sarnlstats_create(bnoise, simtype, L, verbose,
+				  hWmin, hWmax, hPmin, hPmax, S, 0.01, 0.99, 1024)))
+    return NULL;
+
   sardata_free(bnoise);
   if (!stats)
     {
-      sarerror_msg_msg("Cannot precompute necessary stuffs");
+      sarerror_msg("Cannot precompute necessary stuffs");
       return NULL;
     }
 
@@ -440,6 +583,10 @@ sarsimstats* sarnlstats_free(sarsimstats* stats)
 	    free(stats->data[k]->quantile);
 	  if (stats->data[k]->alpha)
 	    free(stats->data[k]->alpha);
+	  if (stats->data[k]->val2idxsup)
+	    free(stats->data[k]->val2idxsup);
+	  if (stats->data[k]->val2idxinf)
+	    free(stats->data[k]->val2idxinf);
 	  free(stats->data[k]);
 	}
       free(stats->data);
@@ -488,6 +635,18 @@ sarsimstats* sarnlstats_read(const char* filename)
 	  sarerror_msg("Invalid file");
 	  return NULL;
 	}
+      stats->data[k]->val2idxsup = malloc(stats->data[k]->N * sizeof(float));
+      if ((int) fread(stats->data[k]->val2idxsup, sizeof(float), stats->data[k]->N, f) != stats->data[k]->N)
+	{
+	  sarerror_msg("Invalid file");
+	  return NULL;
+	}
+      stats->data[k]->val2idxinf = malloc(stats->data[k]->N * sizeof(float));
+      if ((int) fread(stats->data[k]->val2idxinf, sizeof(float), stats->data[k]->N, f) != stats->data[k]->N)
+	{
+	  sarerror_msg("Invalid file");
+	  return NULL;
+	}
     }
   stats->spirale_shifts = malloc(stats->Wmax * sizeof(int2));
   if ((int) fread(stats->spirale_shifts, sizeof(int2), stats->Wmax, f) != stats->Wmax)
@@ -496,7 +655,7 @@ sarsimstats* sarnlstats_read(const char* filename)
       return NULL;
     }
   stats->spirale_lengths = malloc(stats->Wmax * sizeof(int));
-  if ((int) fread(stats->spirale_lengths, sizeof(int), stats->Wmax, f) != stats->Wmax)
+  if ((int) fread(stats->spirale_lengths, sizeof(int), stats->hWmax+1, f) != stats->hWmax + 1)
     {
       sarerror_msg("Invalid file");
       return NULL;
@@ -523,9 +682,11 @@ int sarnlstats_write(sarsimstats* stats, const char* filename)
 	  fwrite(stats->data[k], sizeof(sarsimstats_data), 1, f);
 	  fwrite(stats->data[k]->alpha, sizeof(float), stats->data[k]->N, f);
 	  fwrite(stats->data[k]->quantile, sizeof(float), stats->data[k]->N, f);
+	  fwrite(stats->data[k]->val2idxsup, sizeof(float), stats->data[k]->N, f);
+	  fwrite(stats->data[k]->val2idxinf, sizeof(float), stats->data[k]->N, f);
 	}
       fwrite(stats->spirale_shifts, sizeof(int2), stats->Wmax, f);
-      fwrite(stats->spirale_lengths, sizeof(int), stats->Wmax, f);
+      fwrite(stats->spirale_lengths, sizeof(int), stats->hWmax+1, f);
       fclose(f);
       return 1;
     }

@@ -1,10 +1,10 @@
 #!/bin/sh
 ## configure: configuration script of the NL-SAR Toolbox
 ##
-## This file is part of NL-SAR Toolbox version 0.7.
+## This file is part of NL-SAR Toolbox version 0.8.
 ##
-## Copyright Charles-Alban Deledalle (2015)
-## Email charles-alban.deledalle@math.u-bordeaux1.fr
+## Copyright Charles-Alban Deledalle (2016)
+## Email charles-alban.deledalle@math.u-bordeaux.fr
 ##
 ## This software is a computer program whose purpose is to provide a
 ## suite of tools to manipulate SAR images.
@@ -37,26 +37,26 @@
 ##
 ##
 ## Started on  Wed Jul 24 14:53:54 2013 Charles-Alban Deledalle
-## Last update Mon Jul 20 17:11:49 2015 Charles-Alban Deledalle
+## Last update Fri Aug 28 15:32:55 2015 Charles-Alban Deledalle
 ##
 
 # does the same as "readlink -f" which is not
 # supported on MacOS X Lion
 readlinkrec()
 {
-    targetfile=$1
-    curdir=`pwd`
-    cd `dirname $targetfile`
-    targetfile=`basename $targetfile`
+    targetfile="$1"
+    curdir="`pwd`"
+    cd "`dirname "$targetfile"`"
+    targetfile="`basename "$targetfile"`"
     while [ -L "$targetfile" ]
     do
-	targetfile=`readlink $targetfile`
-	cd `dirname $targetfile`
-	targetfile=`basename $targetfile`
+	targetfile="`readlink "$targetfile"`"
+	cd "`dirname "$targetfile"`"
+	targetfile="`basename "$targetfile"`"
     done
-    physdir=`pwd -P`
-    echo $physdir/$targetfile
-    cd $curdir
+    physdir="`pwd -P`"
+    echo "$physdir/$targetfile"
+    cd "$curdir"
 }
 
 WORKDIR=`dirname $0`
@@ -65,14 +65,14 @@ MAKEFILE_RULES=$WORKDIR/Makefile.rules
 
 searchbin()
 {
-    binname=$1
-    binpath=`which $binname 2>/dev/null`
+    binname="$1"
+    binpath="`which "$binname" 2>/dev/null`"
     if [ "$?" != "0" ] ; then
 	return 1;
     fi
-    binpath=`readlinkrec $binpath`
-    binpath=`dirname $binpath`
-    echo $binpath
+    binpath="`readlinkrec "$binpath"`"
+    binpath="`dirname "$binpath"`"
+    echo "$binpath"
     return 0
 }
 
@@ -112,7 +112,7 @@ is64bits()
 # Get options
 # Set prefix
 PREFIX="/usr/"
-DOBLAS=0
+DOBLAS=1
 DOLAPACK=1
 DOGSL=0
 DOOMP=1
@@ -238,7 +238,7 @@ printf "$gccversion \n"
 
 printf 'Checking for OpenMP activation '
 if [ "$DOOMP" = "1" ] ; then
-    if [ `echo "$gccversion < 4.2" | bc` -eq 1 ] ; then
+    if which bc > /dev/null 2>&1 2> /dev/null && [ `echo "$gccversion < 4.2" | bc` -eq 1 ] ; then
 	CFLAGS_COMMON="-Wno-unknown-pragmas $CFLAGS_COMMON"
 	printf '[ko] (gcc version too old)\n'
     else
@@ -273,12 +273,22 @@ else
 fi
 
 # For mac user
-if [ `uname` = 'Darwin' ] ; then
-    LDFLAGS_COMMON="-undefined dynamic_lookup $LDFLAGS_COMMON"
-    LDEXT=dylib
-else
-    LDEXT=so
-fi
+case `uname` in
+    'Darwin')
+	LDFLAGS_COMMON="-undefined dynamic_lookup $LDFLAGS_COMMON"
+	LDEXT=dylib
+	LDEXT2=dylib
+	LSEXT=a
+	;;
+    'CYGWIN'*)
+	LDEXT=dll
+	LDEXT2=dll.a
+	;;
+    *)
+	LDEXT=so
+	LDEXT2=so
+	;;
+esac
 
 CFLAGS_COMMON="-I$WORKDIR $CFLAGS_COMMON"
 DOCLI=1
@@ -340,9 +350,14 @@ else
 fi
 
 printf 'Checking for fftw3f '
-FFTW3F_PATH=`searchlib libfftw3f.$LDEXT`
+FFTW3F_PATH=`searchlib libfftw3f.$LDEXT2`
 if [ "$?" = "0" ] ; then
-    CFLAGS_COMMON="-DFFTW3F -I`readlinkrec $FFTW3F_PATH/../include` $CFLAGS_COMMON"
+    for try in "$FFTW3F_PATH/../include" "$FFTW3F_PATH" ; do
+	if [ -f "$try/fftw3.h" ] ; then
+	    CFLAGS_COMMON="-I`readlinkrec $try` $CFLAGS_COMMON"
+	fi
+    done
+    CFLAGS_COMMON="-DFFTW3F $CFLAGS_COMMON"
     LDFLAGS_COMMON="-lpthread -lfftw3f -L$FFTW3F_PATH $LDFLAGS_COMMON"
     printf '[ok]\n'
 else
@@ -440,19 +455,24 @@ fi
 
 printf 'Checking for matlab '
 if [ "$DOMEX" = "1" ] ; then
-    MATLAB_PATH=`searchbin matlab`
+    MATLAB_PATH="`searchbin matlab`"
     if [ "$?" = "0" ] ; then
 	if [ "$PREFIX_MATLAB" = "" ] ; then
-	    PREFIX_MATLAB=`readlinkrec $MATLAB_PATH/../`
+	    PREFIX_MATLAB=`readlinkrec "$MATLAB_PATH/../"`
 	fi
 	printf '[ok]\n'
 	DOMEX=1
-	MEXEXT=`$MATLAB_PATH/mexext`
+	case `uname` in
+	    'CYGWIN'*)
+		MEXSCRIPTEXT='.bat'
+		;;
+	esac
+	MEXEXT="`"$MATLAB_PATH/mexext$MEXSCRIPTEXT"`"
 	if is64bits ; then
 	    MEXFLAGS="-largeArrayDims $MEXFLAGS"
 	fi
 	CFLAGS_MEX="-DMATLAB_MEX_FILE $CFLAGS_MEX"
-	CFLAGS_MEX="-I`readlinkrec $MATLAB_PATH/../extern/include` $CFLAGS_MEX"
+	CFLAGS_MEX="-I\"`readlinkrec "$MATLAB_PATH/../extern/include"`\" $CFLAGS_MEX"
 	printf 'Checking for matlab compability with CPU architecture '
 	if ! is64bits || echo $MEXEXT | grep 64 >/dev/null 2>/dev/null ; then
 	    printf '[ok]\n'
@@ -460,6 +480,37 @@ if [ "$DOMEX" = "1" ] ; then
 	    DOMEX=0
 	    printf '[ko]\n'
 	fi
+	LDFLAGS_MEX=$LDFLAGS_COMMON
+	case `uname` in
+	    'CYGWIN'*)
+		LDFLAGS_MEX="LINKFLAGS='-lmwblas -lmwlapack -lmwfftw3f -fopenmp -shared'"
+		;;
+	    *)
+		printf 'Checking for linking matlab with static fftw3f '
+		STATICLIBS_FFTW3F_PATH=`searchlib libfftw3f.a`
+		if [ "$?" = "0" ] ; then
+		    STATICLIBS_MEX="$STATICLIBS_FFTW3F_PATH/libfftw3f.a $STATICLIBS_MEX"
+		    LDFLAGS_MEX=`echo $LDFLAGS_MEX | \
+	                         sed -s 's/[^[:blank:]]*fftw3f[^[:blank:]]*//g'`
+		    printf '[ok]\n'
+		else
+		    printf '[ko]\n'
+		fi
+		if [ "$DOLAPACK" = "1" ] ; then
+		    printf 'Checking for linking matlab with static gfortran '
+		    STATICLIBS_GFORTRAN_PATH=`searchlib libgfortran.a`
+		    if [ "$?" = "0" ] ; then
+			STATICLIBS_MEX="$STATICLIBS_GFORTRAN_PATH/libgfortran.a $STATICLIBS_MEX"
+			LDFLAGS_MEX=`echo $LDFLAGS_MEX | \
+	                         sed -s 's/[^[:blank:]]*lapack[^[:blank:]]*//g'`
+			printf '[ok]\n'
+		    else
+			printf '[ko]\n'
+		    fi
+		fi
+		LDFLAGS_MEX="-cxx LDFLAGS='$LDFLAGS_MEX -shared'"
+		;;
+	esac
     else
 	DOMEX=0
 	printf '[ko]\n'
@@ -497,7 +548,14 @@ fi
 
 # Set default parameters
 
-CFLAGS_COMMON="-O3 -W -Wall -g -fexceptions -fPIC $CFLAGS_COMMON "
+case `uname` in
+    'CYGWIN'*)
+	CFLAGS_COMMON="-O3 -W -Wall -g -fexceptions $CFLAGS_COMMON "
+	;;
+    *)
+	CFLAGS_COMMON="-O3 -W -Wall -g -fexceptions -fPIC $CFLAGS_COMMON "
+	;;
+esac
 LDFLAGS_COMMON="-lm $LDFLAGS_COMMON"
 
 # Create Makefile.rules
@@ -508,6 +566,7 @@ echo CC=$CC >> $MAKEFILE_RULES
 
 echo LDEXT=$LDEXT >> $MAKEFILE_RULES
 echo MEXEXT=$MEXEXT >> $MAKEFILE_RULES
+echo MEX=mex$MEXSCRIPTEXT >> $MAKEFILE_RULES
 
 echo DOCLI=$DOCLI >> $MAKEFILE_RULES
 echo DOIDL=$DOIDL >> $MAKEFILE_RULES

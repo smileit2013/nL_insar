@@ -1,10 +1,10 @@
 /*
 ** sarsim.h: declarations for similarity measures between sardata
 **
-** This file is part of NL-SAR Toolbox version 0.7.
+** This file is part of NL-SAR Toolbox version 0.8.
 **
-** Copyright Charles-Alban Deledalle (2015)
-** Email charles-alban.deledalle@math.u-bordeaux1.fr
+** Copyright Charles-Alban Deledalle (2016)
+** Email charles-alban.deledalle@math.u-bordeaux.fr
 **
 ** This software is a computer program whose purpose is to provide a
 ** suite of tools to manipulate SAR images.
@@ -56,12 +56,14 @@ typedef struct {
 typedef struct {
   sarsimdata*	(*create)	(int L, const sardata* sar);
   sarsimdata*	(*free)		(sarsimdata* sar);
-  float		(*lsarsim)	(int D, int L, const void* C1, const void* C2);
+  float		(*lsarsim)	(int D, const void* C1, const void* C2);
 } sarsimfuncs;
 
 #define SARSIMDATA_ACCESS(sarsimdata, i, j) ((void *) (((char*) (sarsimdata)->data) + \
 					     ((i) * (sarsimdata)->N + (j)) * (sarsimdata)->size))
 
 extern const sarsimfuncs sarsim_glrwishart;
+extern const sarsimfuncs sarsim_klwishart;
+extern const sarsimfuncs sarsim_geowishart;
 
 #endif //SARSIM_H_

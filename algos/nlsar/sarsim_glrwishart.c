@@ -1,10 +1,10 @@
 /*
 ** sarsim_glrwishart.c: GLR between data following a Wishart distribution
 **
-** This file is part of NL-SAR Toolbox version 0.7.
+** This file is part of NL-SAR Toolbox version 0.8.
 **
-** Copyright Charles-Alban Deledalle (2015)
-** Email charles-alban.deledalle@math.u-bordeaux1.fr
+** Copyright Charles-Alban Deledalle (2016)
+** Email charles-alban.deledalle@math.u-bordeaux.fr
 **
 ** This software is a computer program whose purpose is to provide a
 ** suite of tools to manipulate SAR images.
@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:46:27 2013 Charles-Alban Deledalle
-** Last update Mon Feb 24 09:20:04 2014 Charles-Alban Deledalle
+** Last update Mon Aug 17 15:48:22 2015 Charles-Alban Deledalle
 */
 
 #include <stdio.h>
@@ -46,6 +46,7 @@
 #include <math.h>
 #include <complex.h>
 #include "tools/sarerror.h"
+#include "tools/sarprintf.h"
 #include "tools/mathtools.h"
 #include "tools/matrixtools.h"
 #include "sarsim.h"
@@ -64,6 +65,12 @@ sarsimdata* glrdata_wishart_create(int L, const sardata* sar)
   int i, j, k, l;
   sardata* sar_norm = sardata_dup(sar);
   float norm = 0;
+
+  if (D > 16)
+    {
+      sarprintf_error("GLR distance implemented for matrices not larger than 16 x 16\n");
+      exit(3);
+    }
   for (i = 0; i < M; ++i)
     for (j = 0; j < N; ++j)
       for (k = 0; k < D; ++k)
@@ -97,7 +104,7 @@ sarsimdata* glrdata_wishart_create(int L, const sardata* sar)
 		   &SARDATA_ACCESS(sar_norm, i, j, 0, 0),
 		   D * D * sizeof(float complex));
 	    *GLRDATA_WISHART_DET(res, i, j) =
-	      det(D, &GLRDATA_WISHART_C(res, i, j, 0, 0));
+	      fabsf(det(D, &GLRDATA_WISHART_C(res, i, j, 0, 0)));
 	  }
     }
   else
@@ -113,9 +120,20 @@ sarsimdata* glrdata_wishart_create(int L, const sardata* sar)
 		if (k != l)
 		  GLRDATA_WISHART_C(res, i, j, k, l) *= powf(L / (float) D, 1.0/3.0);
 	    *GLRDATA_WISHART_DET(res, i, j) =
-		det(D, &GLRDATA_WISHART_C(res, i, j, 0, 0));
+	      fabsf(det(D, &GLRDATA_WISHART_C(res, i, j, 0, 0)));
 	  }
     }
+  for (i = 0; i < M; ++i)
+    for (j = 0; j < N; ++j)
+      if (*GLRDATA_WISHART_DET(res, i, j) <= 0)
+	{
+	  for (k = 0; k < D; ++k)
+	    for (l = 0; l < D; ++l)
+	      if (k != l)
+		GLRDATA_WISHART_C(res, i, j, k, l) *= 0;
+	  *GLRDATA_WISHART_DET(res, i, j) =
+	    fabsf(det(D, &GLRDATA_WISHART_C(res, i, j, 0, 0)));
+	}
   sardata_free(sar_norm);
   return res;
 }
@@ -131,20 +149,32 @@ sarsimdata* glrdata_wishart_free(sarsimdata* sarsimdata)
   return NULL;
 }
 
-#define LOG2 0.6931471805599452862267639829951804131269
-float lglr_wishart(int D, int L, const void* C1, const void* C2)
+#define TWOLOG2 1.386294361119890572453527965990
+float lglr_wishart(int D, const void* C1, const void* C2)
 {
   int D2 = D * D;
   int k;
-  float complex* C12 = malloc(D2 * sizeof(float complex));
+  float complex C12[256]; // Here is the 16 x 16 limitation
   for (k = 0; k < D2; ++k)
     C12[k] = ((float complex*) C1)[k] + ((float complex*) C2)[k];
   float detC1 = *DATA_WISHART_DET(C1);
   float detC2 = *DATA_WISHART_DET(C2);
   float detC12 = det(D, C12);
-  free(C12);
 
-  return L * logf(detC12 * detC12 / detC1 / detC2) - 2 * L * D * LOG2;
+  /* if (isinf(logf(detC12 * detC12 / detC1 / detC2) - D * TWOLOG2) || */
+  /*     isnan(logf(detC12 * detC12 / detC1 / detC2) - D * TWOLOG2)) */
+  /*   { */
+  /*     printf("%f %f\n\n", detC1, detC2); */
+  /*     int i, j; */
+  /*     for (i = 0; i < D; ++i) */
+  /* 	{ */
+  /* 	  for (j = 0; j < D; ++j) */
+  /* 	    printf("%.2g ", cabsf(DATA_WISHART_C(C1, i, j))); */
+  /* 	  printf("\n"); */
+  /* 	} */
+  /*     printf("\n"); */
+  /*   } */
+  return logf(detC12 * detC12 / detC1 / detC2) - D * TWOLOG2;
 }
 
 const sarsimfuncs sarsim_glrwishart =

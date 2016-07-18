@@ -1,10 +1,10 @@
 /*
 ** interface.h: Interface to NL-SAR Toolbox
 **
-** This file is part of NL-SAR Toolbox version 0.7.
+** This file is part of NL-SAR Toolbox version 0.8.
 **
-** Copyright Charles-Alban Deledalle (2015)
-** Email charles-alban.deledalle@math.u-bordeaux1.fr
+** Copyright Charles-Alban Deledalle (2016)
+** Email charles-alban.deledalle@math.u-bordeaux.fr
 **
 ** This software is a computer program whose purpose is to provide a
 ** suite of tools to manipulate SAR images.
@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Mon Aug 19 10:19:23 2013 Charles-Alban Deledalle
-** Last update Fri Aug 23 17:09:02 2013 Charles-Alban Deledalle
+** Last update Fri Jul 15 10:26:13 2016 Charles-Alban Deledalle
 */
 
 #ifndef NLSARTOOLBOX_H_
@@ -123,22 +123,26 @@ void*		sarnlstats(const sardata*		noise,
 			   float			L,
 			   int n_args, ...
 			   // int verbose = 1,
-			   // int hW = 12,
-			   // int hP = 5,
+			   // int hWmin = 1,
+			   // int hWax = 12,
+			   // int hPmin = 0,
+			   // int hPmax = 5,
+			   // char* simfunc = "glr"
 			   );
 int		sarnlstats_write(void* stats, const char* filename);
-  void*		sarnlstats_read(const char* filename);
-  void*		sarnlstats_free(void* stats);
+void*		sarnlstats_read(const char* filename);
+void*		sarnlstats_free(void* stats);
 
 sardata*	sarnlsar(const sardata*			input,
 			 sardata*			output,
 			 const void* const		stats,
 			 int n_args, ...
 			 // int verbose = 1,
+			 // float h = 1.0,
 			 // fltdata* lookmap = NULL,
 			 // fltdata* hWmap = NULL,
 			 // fltdata* hPmap = NULL,
-			 // fltdata* Smap = NULL,
+			 // fltdata* Smap = NULL
 			 );
 
 // SAR -> RGB rendering

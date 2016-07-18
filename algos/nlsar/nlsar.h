@@ -1,10 +1,10 @@
 /*
 ** nlsar.h: declaration of the NL-SAR filter
 **
-** This file is part of NL-SAR Toolbox version 0.7.
+** This file is part of NL-SAR Toolbox version 0.8.
 **
-** Copyright Charles-Alban Deledalle (2015)
-** Email charles-alban.deledalle@math.u-bordeaux1.fr
+** Copyright Charles-Alban Deledalle (2016)
+** Email charles-alban.deledalle@math.u-bordeaux.fr
 **
 ** This software is a computer program whose purpose is to provide a
 ** suite of tools to manipulate SAR images.
@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:45:20 2013 Charles-Alban Deledalle
-** Last update Mon Aug 19 14:02:14 2013 Charles-Alban Deledalle
+** Last update Fri Jul 15 10:12:05 2016 Charles-Alban Deledalle
 */
 
 #ifndef NLSAR_H_
@@ -52,6 +52,7 @@ sardata*	sarnlsar(const sardata*			input,
 			 const sarsimstats* const	stats,
 			 int n_args, ...
 			 // int verbose = 1,
+			 // float h = 1,
 			 // fltdata* lookmap = NULL,
 			 // fltdata* hWmap = NULL,
 			 // fltdata* hPmap = NULL,
@@ -62,7 +63,7 @@ fltdata*	sargetweights(const sardata* input,
 			      fltdata* outweights,
 			      const sarsimstats* const		stats,
 			      int x, int y,
-			      int hW, int hP, int S);
+			      int hW, int hP, int S, float alpha);
 
 #endif //NLSAR_H_
 

@@ -1,10 +1,10 @@
 /*
 ** sar2rgb.c: RGB representation of a SAR data
 **
-** This file is part of NL-SAR Toolbox version 0.7.
+** This file is part of NL-SAR Toolbox version 0.8.
 **
-** Copyright Charles-Alban Deledalle (2015)
-** Email charles-alban.deledalle@math.u-bordeaux1.fr
+** Copyright Charles-Alban Deledalle (2016)
+** Email charles-alban.deledalle@math.u-bordeaux.fr
 **
 ** This software is a computer program whose purpose is to provide a
 ** suite of tools to manipulate SAR images.
@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:51:53 2013 Charles-Alban Deledalle
-** Last update Fri Aug 23 17:07:42 2013 Charles-Alban Deledalle
+** Last update Wed Jul 13 17:06:53 2016 Charles-Alban Deledalle
 */
 
 #include <stdio.h>
@@ -118,10 +118,10 @@ rgbdata*	 sar2rgb(const sardata* sar, rgbdata* rgb, float alpha, float gamma)
 	  for (j = 0; j < N; ++j)
 	    {
 	      zeta = 1;
-	      if (cargf(cpowf(SARDATA_ACCESS(sar, i, j, 0, 1),zeta)) > 0)
-		v = ((cargf(cpowf(SARDATA_ACCESS(sar, i, j, 0, 1),zeta))) / (PI));
+	      if (cargf(cpowf(SARDATA_ACCESS(sar, i, j, 0, 1), zeta)) > 0)
+		v = ((cargf(cpowf(SARDATA_ACCESS(sar, i, j, 0, 1), zeta))) / (PI));
 	      else
-		v = ((-cargf(cpowf(SARDATA_ACCESS(sar, i, j, 0, 1),zeta))) / (PI));
+		v = ((-cargf(cpowf(SARDATA_ACCESS(sar, i, j, 0, 1), zeta))) / (PI));
 	      //v = (int) ((cargf(cpowf(SARDATA_ACCESS(sar, i, j, 0, 1),zeta))+PI) / (PI) * 255);
 	      RGBDATA_ACCESS(rgb, i, j + N, 0) =
 		RGBDATA_ACCESS(rgb, i, j + N, 1) =

@@ -1,10 +1,10 @@
 /*
 ** matrixtools.c: implementation of matrix tools
 **
-** This file is part of NL-SAR Toolbox version 0.7.
+** This file is part of NL-SAR Toolbox version 0.8.
 **
-** Copyright Charles-Alban Deledalle (2015)
-** Email charles-alban.deledalle@math.u-bordeaux1.fr
+** Copyright Charles-Alban Deledalle (2016)
+** Email charles-alban.deledalle@math.u-bordeaux.fr
 **
 ** This software is a computer program whose purpose is to provide a
 ** suite of tools to manipulate SAR images.
@@ -43,21 +43,11 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <math.h>
 #include <complex.h>
 #include "mathtools.h"
 #include "matrixtools.h"
 #include "sarprintf.h"
-
-#ifdef LAPACK
- int cpotrf_(const char *uplo, long int *n, float complex *a,
-	     long int *lda, long int *info);
-#endif
-#ifdef BLAS
- int ctrsm_(char *side, char *uplo, char *transa, char *diag, 
-	    long int *m, long int *n,
-	    float complex *alpha, float complex *a, long int *lda,
-	    float complex *b, long int *ldb);
-#endif
 
 float trace(int D, const float complex* C)
 {
@@ -86,7 +76,7 @@ float det(int D, const float complex* C)
 	  - CABS2(MATRIX_ACCESS(C, D, 1, 0));
       case 3:
       	return
-      	  + (MATRIX_ACCESS(C, D, 0, 0)) * cabsf(MATRIX_ACCESS(C, D, 1, 1)) * cabsf(MATRIX_ACCESS(C, D, 2, 2))
+      	  + (MATRIX_ACCESS(C, D, 0, 0)) * (MATRIX_ACCESS(C, D, 1, 1)) * (MATRIX_ACCESS(C, D, 2, 2))
       	  - (MATRIX_ACCESS(C, D, 0, 0)) * CABS2(MATRIX_ACCESS(C, D, 1, 2))
       	  - (MATRIX_ACCESS(C, D, 1, 1)) * CABS2(MATRIX_ACCESS(C, D, 0, 2))
       	  - (MATRIX_ACCESS(C, D, 2, 2)) * CABS2(MATRIX_ACCESS(C, D, 0, 1))
@@ -114,35 +104,27 @@ float det(int D, const float complex* C)
     }
 }
 
-float complex trace_prod_invC1_C2(int D,
-				  const float complex* C1,
-				  const float complex* C2)
+float complex trace_invC1_C2(int D,
+			     const float complex* C1,
+			     const float complex* C2)
 {
-#if defined(BLAS) && defined(LAPACK)
-  int k, l;
-  float complex* CHO_C1;
-  float complex* INV_L1_L2;
-  long int info, longD = D;
-  float res;
-  float complex alpha = 1;
-#endif //BLAS && LAPACK
   switch (D)
     {
       case 1:
-	return crealf(MATRIX_ACCESS(C2, D, 0, 0)) / crealf(MATRIX_ACCESS(C1, D, 0, 0));
+      	return crealf(MATRIX_ACCESS(C2, D, 0, 0)) / crealf(MATRIX_ACCESS(C1, D, 0, 0));
       case 2:
-	return
-	  (+ crealf(MATRIX_ACCESS(C1, D, 1, 1)) * crealf(MATRIX_ACCESS(C2, D, 0, 0))
-	   - 2 * crealf(MATRIX_ACCESS(C1, D, 0, 1) * MATRIX_ACCESS(C2, D, 1, 0))
-	   + crealf(MATRIX_ACCESS(C1, D, 0, 0)) * crealf(MATRIX_ACCESS(C2, D, 1, 1))) /
-	  det(D, C1);
+      	return
+      	  (+ crealf(MATRIX_ACCESS(C1, D, 1, 1)) * crealf(MATRIX_ACCESS(C2, D, 0, 0))
+      	   - 2 * crealf(MATRIX_ACCESS(C1, D, 0, 1) * MATRIX_ACCESS(C2, D, 1, 0))
+      	   + crealf(MATRIX_ACCESS(C1, D, 0, 0)) * crealf(MATRIX_ACCESS(C2, D, 1, 1))) /
+      	  det(D, C1);
       case 3:
       	return
       	  ((crealf(MATRIX_ACCESS(C1, D, 1, 1)) * crealf(MATRIX_ACCESS(C1, D, 2, 2))
       	    - CABS2(MATRIX_ACCESS(C1, D, 1, 2)))
-	   * crealf(MATRIX_ACCESS(C2, D, 0, 0))
+      	   * crealf(MATRIX_ACCESS(C2, D, 0, 0))
       	   +
-	   2 * crealf((MATRIX_ACCESS(C1, D, 0, 2) * MATRIX_ACCESS(C1, D, 2, 1)
+      	   2 * crealf((MATRIX_ACCESS(C1, D, 0, 2) * MATRIX_ACCESS(C1, D, 2, 1)
       		       - MATRIX_ACCESS(C1, D, 0, 1) * MATRIX_ACCESS(C1, D, 2, 2))
       		      * MATRIX_ACCESS(C2, D, 1, 0))
       	   +
@@ -163,34 +145,79 @@ float complex trace_prod_invC1_C2(int D,
       	   * crealf(MATRIX_ACCESS(C2, D, 2, 2))) /
       	  det(D, C1);
       default:
-#if defined(BLAS) && defined(LAPACK)
-	// tr(C1^-1 * C2) = Sum(k,l) | (L1^-1 * L2)(k,l) |^2
-	// with L1 and L2 the cholesky lower matrix of C1 and C2
-	CHO_C1 = malloc(D * D * sizeof(float complex));
-	INV_L1_L2 = malloc(D * D * sizeof(float complex));
-	for (k = 0; k < D; ++k)
-	  for (l = k; l < D; ++l)
-	    {
-	      CHO_C1[k * D + l] = MATRIX_ACCESS(C1, D, k, l);
-	      INV_L1_L2[k * D + l] = MATRIX_ACCESS(C2, D, k, l);
-	    }
-	cpotrf_("L", &longD, CHO_C1, &longD, &info);
-	cpotrf_("L", &longD, INV_L1_L2, &longD, &info);
-	ctrsm_("L", "L", "N", "N",
-	       &longD, &longD, &alpha,
-	       CHO_C1, &longD, INV_L1_L2, &longD);
-	free(CHO_C1);
+	sarprintf_std_error("Calculus for matrix of dimension %d is not implemented yet.\n", D);
+	exit(3);
+	return 1;
+    }
+}
+
+float complex trace_C1_C2(int D,
+			  const float complex* C1,
+			  const float complex* C2)
+{
+  float complex res;
+  int k, l;
+
+  switch (D)
+    {
+      case 1:
+      	return crealf(MATRIX_ACCESS(C1, D, 0, 0)) * crealf(MATRIX_ACCESS(C2, D, 0, 0));
+      default:
 	res = 0;
 	for (k = 0; k < D; ++k)
-	  for (l = k; l < D; ++l)
-	    res += CABS2(INV_L1_L2[k * D + l]);
-	free(INV_L1_L2);
+	  for (l = 0; l < D; ++l)
+	    res += crealf(MATRIX_ACCESS(C1, D, k, l)) * crealf(MATRIX_ACCESS(C2, D, l, k));
+      	return res;
+    }
+}
+
+float norm2_logspectrum_C1_C2(int D,
+			      const float complex* C1,
+			      const float complex* C2)
+{
+  float res;
+#if defined(BLAS) && defined(LAPACK)
+  int k;
+  float complex C1_C2[144];
+  float complex E_C1_C2[12];
+  float complex work[24];
+  float rwork[24];
+  long int info, longD = D;
+  long int lwork, ldv;
+  float complex alpha = 1, beta = 0;
+#endif //BLAS && LAPACK
+  switch (D)
+    {
+      case 1:
+	res = logf(cabsf(MATRIX_ACCESS(C1, D, 0, 0) * MATRIX_ACCESS(C2, D, 0, 0)));
+	return res * res;
+      default:
+#if defined(BLAS) && defined(LAPACK)
+	if (D > 12)
+	  {
+	    sarprintf_std_error("Calculus for matrix of dimension %d is not implemented yet\n");
+	    exit(3);
+	  }
+	/* chemm_("L", "L", &longD, &longD, &alpha, */
+	/*        C2, &longD, C1, &longD, &beta, C1_C2, &longD); */
+	cgemm_("N", "N", &longD, &longD, &longD, &alpha,
+	       C2, &longD, C1, &longD, &beta, C1_C2, &longD);
+	lwork = 2 * longD;
+	ldv = 1;
+	cgeev_("N", "N", &longD, C1_C2, &longD,
+	       E_C1_C2, NULL, &ldv, NULL, &ldv,
+	       work, &lwork, rwork, &info);
+	for (k = 0; k < D; ++k)
+	  E_C1_C2[k] = logf(crealf(E_C1_C2[k]));
+	res = 0;
+	for (k = 0; k < D; ++k)
+	  res += E_C1_C2[k] * E_C1_C2[k];
 	return res;
-#else //BLAS && LAPCK
+#else //BLAS && LAPACK
 	sarprintf_std_error("Calculus for matrix of dimension %d required BLAS and LAPACK to be installed.\n", D);
 	sarprintf_std_error("Please install LAPACK, CBLAS, configure and recompile\n");
 	exit(3);
 	return 1;
-#endif //BLAS && LAPCK
+#endif //BLAS && LAPACK
     }
 }

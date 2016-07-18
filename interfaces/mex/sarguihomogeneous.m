@@ -4,10 +4,10 @@ function noise = sarguihomogeneous(filename)
 %% sarguihomogeneous.m: An experimental GUI interface for
 %% extracting homogeneous regions
 %%
-%% This file is part of NL-SAR Toolbox version 0.7.
+%% This file is part of NL-SAR Toolbox version 0.8.
 %%
-%% Copyright Charles-Alban Deledalle (2015)
-%% Email charles-alban.deledalle@math.u-bordeaux1.fr
+%% Copyright Charles-Alban Deledalle (2016)
+%% Email charles-alban.deledalle@math.u-bordeaux.fr
 %%
 %% This software is a computer program whose purpose is to provide a
 %% suite of tools to manipulate SAR images.
@@ -40,11 +40,16 @@ function noise = sarguihomogeneous(filename)
 %%
 %%
 %% Started on  Wed Jul 24 16:00:24 2013 Charles-Alban Deledalle
-%% Last update Wed Jul 24 16:01:00 2013 Charles-Alban Deledalle
+%% Last update Fri Jul 15 08:38:32 2016 Charles-Alban Deledalle
 
     if nargin < 1
         [fn, pn] = uigetfile('*.rat', 'Open as');
+        if fn == 0
+            return;
+        end
         filename = [ pn '/' fn ];
+    else
+        pn = pwd;
     end
     if isnumeric(filename)
         ima = filename;
@@ -93,10 +98,16 @@ function noise = sarguihomogeneous(filename)
          ];
     for l = 1:3
         W = Ws(l);
+        if M < W || N < W
+            continue
+        end
         hom = sarhomogeneous(ima, W);
         [~, idx] = sort(hom(:), 'descend');
         for k = 1:3
-            [i, j] = ind2sub([N, M], idx(1+(k-1)*W*W));
+            if 1+(k-1)*(W*W) > length(idx)
+                continue
+            end
+            [i, j] = ind2sub([N, M], idx(1+(k-1)*(W*W)));
 
             %axes(ga((l-1)*3+k));
             set(gcf, 'CurrentAxes', ga((l-1)*3+k));
@@ -117,6 +128,9 @@ function noise = sarguihomogeneous(filename)
     set(g.pushbutton2, 'Callback', @(gco, event, dumy) quit());
     set(h, 'Visible', 'on');
     waitfor(h);
+    if nargout == 0
+        clear noise;
+    end
 
     function refresh_mainvisu(i, j, W1, W2)
         i1 = max(i - 128 + floor(W1/2), 1);
@@ -196,7 +210,11 @@ function noise = sarguihomogeneous(filename)
     end
 
     function save()
-        [fn, pn] = uiputfile('*.rat', 'Save as', 'noise.rat');
+        [fn, pnn] = uiputfile('*.rat', 'Save as', [pn '/' 'noise.rat']);
+        if fn == 0
+            return;
+        end
+        pn = pnn;
         sarwrite(noise, [pn '/' fn]);
     end
 

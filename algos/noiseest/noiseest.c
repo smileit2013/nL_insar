@@ -7,10 +7,10 @@
 **   detection of homogeneous image regions.
 **   HAL Id : hal-01138809, version 1
 **
-** This file is part of NL-SAR Toolbox version 0.7.
+** This file is part of NL-SAR Toolbox version 0.8.
 **
-** Copyright Charles-Alban Deledalle (2015)
-** Email charles-alban.deledalle@math.u-bordeaux1.fr
+** Copyright Charles-Alban Deledalle (2016)
+** Email charles-alban.deledalle@math.u-bordeaux.fr
 **
 ** This software is a computer program whose purpose is to provide a
 ** suite of tools to manipulate SAR images.
@@ -771,7 +771,6 @@ const double normpvalues_2sided[] = {
 -14.321236, -14.327557, -14.333881, -14.340206, -14.346532,
 -14.352860, -14.359189, -14.365519, -14.371851 };
 
-#define MOD(a, b)		(((b) + (a) % (b)) % (b))
 #define GET(buf, M, N, i, j)	(buf[MOD(i, M) * N + MOD(j, N)])
 #define SIGN(a)	((a) < 0 ? -1 : ((a) > 0 ? 1 : 0))
 

@@ -1,10 +1,10 @@
 /*
 ** mathtools.h: declarations for math calculus
 **
-** This file is part of NL-SAR Toolbox version 0.7.
+** This file is part of NL-SAR Toolbox version 0.8.
 **
-** Copyright Charles-Alban Deledalle (2015)
-** Email charles-alban.deledalle@math.u-bordeaux1.fr
+** Copyright Charles-Alban Deledalle (2016)
+** Email charles-alban.deledalle@math.u-bordeaux.fr
 **
 ** This software is a computer program whose purpose is to provide a
 ** suite of tools to manipulate SAR images.
@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 16:07:01 2013 Charles-Alban Deledalle
-** Last update Wed Jul 24 16:07:04 2013 Charles-Alban Deledalle
+** Last update Mon Aug 17 15:47:31 2015 Charles-Alban Deledalle
 */
 
 #ifndef MATHTOOLS_H_
@@ -46,7 +46,7 @@
 # include <complex.h>
 
 # define SHRINK(v, m, M)	((v) >= (m) ? ((v) <= (M) ? (v) : (M)) : (m))
-# define MOD(a, b)		(((b) + (a) % (b)) % (b))
+# define MOD(a, b)		(((b<<2) + (a)) % (b))
 # define MAX(a, b)		((a) < (b) ? (b) : (a))
 # define MIN(a, b)		((a) < (b) ? (a) : (b))
 # define MAX3(a, b, c)		MAX(MAX((a), (b)), (c))

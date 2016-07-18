@@ -1,10 +1,10 @@
 /*
 ** carfilter.h: function declarations for car filters
 **
-** This file is part of NL-SAR Toolbox version 0.7.
+** This file is part of NL-SAR Toolbox version 0.8.
 **
-** Copyright Charles-Alban Deledalle (2015)
-** Email charles-alban.deledalle@math.u-bordeaux1.fr
+** Copyright Charles-Alban Deledalle (2016)
+** Email charles-alban.deledalle@math.u-bordeaux.fr
 **
 ** This software is a computer program whose purpose is to provide a
 ** suite of tools to manipulate SAR images.
@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 14:57:42 2013 Charles-Alban Deledalle
-** Last update Wed Nov 20 17:59:50 2013 Charles-Alban Deledalle
+** Last update Wed Jul 13 11:16:01 2016 Charles-Alban Deledalle
 */
 
 #ifndef CARFILTER_H_
@@ -46,10 +46,19 @@
 #include "data/sardata.h"
 #include "data/fltdata.h"
 
-sardata* sarboxcar(const sardata*	input, sardata* output, int hW);
+sardata* sarboxcar(const sardata*	input, sardata* output, int hWx, int hWy);
+sardata* sarcboxcar(const sardata*	input, sardata* output, int hWx, int hWy);
 sardata* sardiskcar(const sardata*	input, sardata* output, int hW);
 sardata* sargausscar(const sardata*	input, sardata* output, int hW);
+sardata* sardiagcar(const sardata*	input, sardata* output, float diag, int hWx, int hWy);
+sardata* sarcdiagcar(const sardata*	input, sardata* output, float diag, int hWx, int hWy);
+sardata* sarcrosscar(const sardata*	input, sardata* output, int hWx, int hWy);
 
-fltdata* fltboxcar(const fltdata*	input, fltdata* output, int hW);
+fltdata* fltboxcar(const fltdata*	input, fltdata* output, int hWx, int hWy);
+fltdata* fltdiskcar(const fltdata*	input, fltdata* output, int hW);
+fltdata* fltboxdilate(const fltdata*	input, fltdata* output, int hW);
+fltdata* fltdiskdilate(const fltdata*	input, fltdata* output, int hW);
+fltdata* fltboxerode(const fltdata*	input, fltdata* output, int hW);
+fltdata* fltdiskerode(const fltdata*	input, fltdata* output, int hW);
 
 #endif //!CARFILTER_H_

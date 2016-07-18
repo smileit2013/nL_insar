@@ -1,10 +1,10 @@
 /*
 ** sar2ppm.c: CLI for exporting SAR data files to PPM images
 **
-** This file is part of NL-SAR Toolbox version 0.7.
+** This file is part of NL-SAR Toolbox version 0.8.
 **
-** Copyright Charles-Alban Deledalle (2015)
-** Email charles-alban.deledalle@math.u-bordeaux1.fr
+** Copyright Charles-Alban Deledalle (2016)
+** Email charles-alban.deledalle@math.u-bordeaux.fr
 **
 ** This software is a computer program whose purpose is to provide a
 ** suite of tools to manipulate SAR images.
@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 14:50:10 2013 Charles-Alban Deledalle
-** Last update Fri Aug 23 17:09:35 2013 Charles-Alban Deledalle
+** Last update Wed Jul 13 17:16:22 2016 Charles-Alban Deledalle
 */
 
 #include <stdio.h>

@@ -1,10 +1,10 @@
 /*
 ** sarnlsar.c: CLI for the NL-SAR filter
 **
-** This file is part of NL-SAR Toolbox version 0.7.
+** This file is part of NL-SAR Toolbox version 0.8.
 **
-** Copyright Charles-Alban Deledalle (2015)
-** Email charles-alban.deledalle@math.u-bordeaux1.fr
+** Copyright Charles-Alban Deledalle (2016)
+** Email charles-alban.deledalle@math.u-bordeaux.fr
 **
 ** This software is a computer program whose purpose is to provide a
 ** suite of tools to manipulate SAR images.
@@ -54,7 +54,7 @@
 
 static int usage(const char* argv0)
 {
-  fprintf(stderr, "usage: %s filein fileout statsfile x y hW hP S\n\n", argv0);
+  fprintf(stderr, "usage: %s filein fileout statsfile x y hW hP S alpha\n\n", argv0);
   return 1;
 }
 
@@ -66,6 +66,7 @@ int main(int argc, char* argv[])
   char* fn_out = argv[2];
   char* fn_stats = argv[3];
   int hW = 12, hP = 5, S = 0;
+  float alpha = 0;
   int x, y;
   int i, j;
   int argi = 4;
@@ -83,6 +84,8 @@ int main(int argc, char* argv[])
     return usage(argv[0]);
   if (sscanf(argv[argi++], "%d", &S) != 1)
     return usage(argv[0]);
+  if (sscanf(argv[argi++], "%f", &alpha) != 1)
+    return usage(argv[0]);
   argi++;
 
   input = sardata_alloc();
@@ -99,7 +102,7 @@ int main(int argc, char* argv[])
       return 2;
     }
   output = fltdata_alloc();
-  output = sargetweights(input, output, stats, x, y, hW, hP, S);
+  output = sargetweights(input, output, stats, x, y, hW, hP, S, alpha);
   if (!output)
     {
       fprintf(stderr, "%s\n", sarerror);

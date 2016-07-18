@@ -1,10 +1,10 @@
 /*
 ** nlsartoolbox.c: Python interface of NL-SAR Toolbox
 **
-** This file is part of NL-SAR Toolbox version 0.7.
+** This file is part of NL-SAR Toolbox version 0.8.
 **
-** Copyright Charles-Alban Deledalle (2015)
-** Email charles-alban.deledalle@math.u-bordeaux1.fr
+** Copyright Charles-Alban Deledalle (2016)
+** Email charles-alban.deledalle@math.u-bordeaux.fr
 **
 ** This software is a computer program whose purpose is to provide a
 ** suite of tools to manipulate SAR images.
@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Fri Aug 23 18:10:47 2013 Charles-Alban Deledalle
-** Last update Wed Jul 22 14:06:42 2015 Charles-Alban Deledalle
+** Last update Fri Jul 15 10:28:47 2016 Charles-Alban Deledalle
 */
 
 #include <Python.h>
@@ -268,7 +268,7 @@ static PyObject* py_sarshow(PyObject* self, PyObject* args)
 static PyObject* py_sarnlstats(PyObject* self, PyObject* args)
 {
   float L = 1;
-  int verbose = 1, hWmin = 1, hWmax = 12, hPmin = 1, hPmax = 5;
+  int verbose = 1, hWmin = 1, hWmax = 12, hPmin = 0, hPmax = 5;
   PyArrayObject* py_in;
   sarsimstats* stats;
   sardata* input;
@@ -365,6 +365,7 @@ static PyObject* py_sarnlstats_write(PyObject* self, PyObject* args)
 static PyObject* py_sarnlsar(PyObject* self, PyObject* args)
 {
   int verbose = 1;
+  float h = 1.0;
   PyArrayObject* py_in;
   PyObject* py_out;
   PyObject* py_look;
@@ -379,7 +380,7 @@ static PyObject* py_sarnlsar(PyObject* self, PyObject* args)
   PYINIT;
 
   // Input
-  if (!PyArg_ParseTuple(args, "Od|i", (PyObject *) &py_in, &s.d, &verbose))
+  if (!PyArg_ParseTuple(args, "Od|if", (PyObject *) &py_in, &s.d, &verbose, &h))
     return NULL;
   if (py_in == NULL)
     return NULL;
@@ -391,7 +392,7 @@ static PyObject* py_sarnlsar(PyObject* self, PyObject* args)
   // Processing
   output = sardata_alloc();
   look = fltdata_alloc_size(input->M, input->N, 1);
-  if (!(output = sarnlsar(input, output, stats, 2, verbose, look)))
+  if (!(output = sarnlsar(input, output, stats, 3, verbose, h, look)))
     {
       PyErr_SetString(PyExc_StandardError, sarerror);
       return NULL;
@@ -444,7 +445,7 @@ static PyObject* py_sarboxcar(PyObject* self, PyObject* args)
 
   // Processing
   output = sardata_alloc();
-  if (!(output = sarboxcar(input, output, hW)))
+  if (!(output = sarboxcar(input, output, hW, hW)))
     {
       PyErr_SetString(PyExc_StandardError, sarerror);
       return NULL;

@@ -3,10 +3,10 @@ function ima_fil = sarguinlsar(filename)
 %%
 %% sarguinlsar.m: An experimental GUI interface for NL-SAR
 %%
-%% This file is part of NL-SAR Toolbox version 0.7.
+%% This file is part of NL-SAR Toolbox version 0.8.
 %%
-%% Copyright Charles-Alban Deledalle (2015)
-%% Email charles-alban.deledalle@math.u-bordeaux1.fr
+%% Copyright Charles-Alban Deledalle (2016)
+%% Email charles-alban.deledalle@math.u-bordeaux.fr
 %%
 %% This software is a computer program whose purpose is to provide a
 %% suite of tools to manipulate SAR images.
@@ -39,16 +39,20 @@ function ima_fil = sarguinlsar(filename)
 %%
 %%
 %% Started on  Wed Jul 24 16:00:24 2013 Charles-Alban Deledalle
-%% Last update Wed Jul 24 16:01:00 2013 Charles-Alban Deledalle
+%% Last update Fri Jul 15 15:41:52 2016 Charles-Alban Deledalle
 
     if nargin < 1
         [fn, pn] = uigetfile('*.rat', 'Open as');
+        if fn == 0
+            return
+        end
         filename = [ pn '/' fn ];
+    else
+        pn = pwd;
     end
-    if ~exist(filename)
+    if ischar(filename) && ~exist(filename)
         error(sprintf('%s: no such file or directory'));
     end
-
     stats = 0;
     noise = [];
     ima_nse = [];
@@ -57,6 +61,7 @@ function ima_fil = sarguinlsar(filename)
     ima_hW = [];
     ima_hP = [];
     ima_S = [];
+    ima_alpha = [];
     ima_weights = [];
     ima_weights_signal = [];
     var = 'enl';
@@ -71,26 +76,54 @@ function ima_fil = sarguinlsar(filename)
     set(gcf, 'CurrentAxes', g.axes3); axis off; axis image
     set(gcf, 'CurrentAxes', g.axes4); axis off; axis image
     set(gcf, 'CurrentAxes', g.axes5); axis off; axis image
-    set(gcf,'toolbar','figure');
-    linkaxes([g.axes1 g.axes3 g.axes4])
+    set(gcf, 'toolbar',' figure');
 
     openimage(filename)
 
-    set(g.pushbutton1, 'Callback', @(gco, event, dumy) updatenoise());
-    set(g.pushbutton2, 'Callback', @(gco, event, dumy) runnlsar('default'));
-    set(g.pushbutton3, 'Callback', @(gco, event, dumy) save());
-    set(g.pushbutton4, 'Callback', @(gco, event, dumy) opennoise());
-    set(g.pushbutton5, 'Callback', @(gco, event, dumy) openimage());
-    set(g.pushbutton8, 'Callback', @(gco, event, dumy) runnlsar('preview'));
-    set(g.slider1, 'Callback',     @(gco, event, dumy) slidevar());
-    set(g.slider2, 'Callback',     @(gco, event, dumy) slide2var());
-    set(g.slider3, 'Callback',     @(gco, event, dumy) slide3var());
-    set(g.slider4, 'Callback',     @(gco, event, dumy) slide2var());
-    set(g.slider5, 'Callback',     @(gco, event, dumy) slide3var());
+    set(g.pushbutton1, 'Callback', @(gco, event, dumy) callback('updatenoise()'));
+    set(g.pushbutton2, 'Callback', @(gco, event, dumy) callback('runnlsar(''default'')'));
+    set(g.pushbutton3, 'Callback', @(gco, event, dumy) callback('save()'));
+    set(g.pushbutton4, 'Callback', @(gco, event, dumy) callback('opennoise()'));
+    set(g.pushbutton5, 'Callback', @(gco, event, dumy) callback('openimage()'));
+    set(g.pushbutton8, 'Callback', @(gco, event, dumy) callback('runnlsar(''preview'')'));
+    set(g.pushbutton9, 'Callback', @(gco, event, dumy) callback('saveparam()'));
+    set(g.pushbutton10, 'Callback', @(gco, event, dumy) callback('saveweight()'));
+    set(g.slider1, 'Callback',     @(gco, event, dumy) callback('slidevar()'));
+    set(g.slider2, 'Callback',     @(gco, event, dumy) callback('slide2var()'));
+    set(g.slider3, 'Callback',     @(gco, event, dumy) callback('slide3var()'));
+    set(g.slider4, 'Callback',     @(gco, event, dumy) callback('slide2var()'));
+    set(g.slider5, 'Callback',     @(gco, event, dumy) callback('slide3var()'));
     set(h, 'Visible', 'on');
     waitfor(h);
     if stats ~= 0
         sarnlstats_free(stats);
+    end
+    if nargout == 0
+        clear ima_fil;
+    end
+
+    function callback(string)
+        disable();
+        eval(string);
+        enable();
+    end
+
+    function disable()
+        fng = fieldnames(g);
+        for k = 1:length(fng)
+            if isprop(getfield(g, fng{k}), 'Enable')
+                set(getfield(g, fng{k}), 'Enable', 'off')
+            end
+        end
+    end
+
+    function enable()
+        fng = fieldnames(g);
+        for k = 1:length(fng)
+            if isprop(getfield(g, fng{k}), 'Enable')
+                set(getfield(g, fng{k}), 'Enable', 'on')
+            end
+        end
     end
 
     function updatenoise()
@@ -103,31 +136,35 @@ function ima_fil = sarguinlsar(filename)
     end
 
     function runnlsar(mode)
+        hfil = double(str2num(get(g.edit1, 'String')));
+        hfil
         switch mode
           case 'preview'
             hWmin = get(g.popupmenu7, 'Value');
-            hPmin = get(g.popupmenu8, 'Value');
+            hPmin = get(g.popupmenu8, 'Value')-1;
             hWmax = get(g.popupmenu3, 'Value');
-            hPmax = get(g.popupmenu4, 'Value');
+            hPmax = get(g.popupmenu4, 'Value')-1;
           otherwise
             hWmin = get(g.popupmenu5, 'Value');
-            hPmin = get(g.popupmenu6, 'Value');
+            hPmin = get(g.popupmenu6, 'Value')-1;
             hWmax = get(g.popupmenu1, 'Value');
-            hPmax = get(g.popupmenu2, 'Value');
+            hPmax = get(g.popupmenu2, 'Value')-1;
         end
-        h_nlsartoolbox = 0; % For the waitbar to appear
         if stats ~= 0
             sarnlstats_free(stats);
         end
-        stats = sarnlstats(noise, 1, 1, hWmin, hWmax, hPmin, hPmax);
-        [ima_fil, ima_look, ima_hW, ima_hP, ima_S] = ...
-            sarnlsar(ima_nse, stats, 1);
 
+        stats = sarnlstats(noise, 1, 1, hWmin, hWmax, hPmin, hPmax);
+        [ima_fil, ima_look, ima_hW, ima_hP, ima_S, ima_alpha] = ...
+            sarnlsar(ima_nse, stats, 1, hfil);
         figure(h)
+
         set(gcf, 'CurrentAxes', g.axes3);
+        xl = get(g.axes1, 'XLim');
+        yl = get(g.axes1, 'YLim');
         sarshow(ima_fil);
-        xlim([0 size(ima_fil, 3)]+0.5);
-        ylim([0 size(ima_fil, 4)]+0.5);
+        set(g.axes3, 'XLim', xl);
+        set(g.axes3, 'YLim', yl);
 
         set(get(g.axes3,'Children'), 'ButtonDownFcn', ...
                           @(gco, event) getweights());
@@ -138,6 +175,8 @@ function ima_fil = sarguinlsar(filename)
         var = 'enl';
         set(g.slider1, 'Value', sqrt(2/(2*hWmax+1)));
         slidevar();
+
+        linkaxes([g.axes1 g.axes3 g.axes4])
     end
 
     function changevar()
@@ -152,6 +191,9 @@ function ima_fil = sarguinlsar(filename)
             var = 'S';
             set(g.slider1, 'Value', 0.99);
           case 'S'
+            var = 'alpha';
+            set(g.slider1, 'Value', 1);
+          case 'alpha'
             var = 'enl';
             set(g.slider1, 'Value', sqrt(2/(2*hWmax+1)));
         end
@@ -160,6 +202,8 @@ function ima_fil = sarguinlsar(filename)
 
     function slidevar()
         set(gcf, 'CurrentAxes', g.axes4);
+        xl = get(g.axes1, 'XLim');
+        yl = get(g.axes1, 'YLim');
         switch var
           case 'enl'
             set(g.text10, 'String', 'Local ENL');
@@ -177,29 +221,52 @@ function ima_fil = sarguinlsar(filename)
             set(g.text10, 'String', 'Local scale');
             imagesc(ima_S');
             caxis([0 get(g.slider1, 'Value')*max(ima_S(:))]);
+          case 'alpha'
+            set(g.text10, 'String', 'Local alpha');
+            imagesc(ima_alpha');
+            caxis([0 get(g.slider1, 'Value')]);
         end
         colormap(gray);
         axis image;
         axis off;
+        set(g.axes4, 'XLim', xl);
+        set(g.axes4, 'YLim', yl);
 
         set(get(gca,'Children'), 'ButtonDownFcn', @(x, y) changevar());
     end
 
     function openimage(filename)
         if nargin < 1
-            [fn, pn] = uigetfile('*.rat', 'Open as');
+            [fn, pnn] = uigetfile('*.rat', 'Open as', pn);
+            if pnn == 0
+                return
+            end
+            pn = pnn;
             filename = [ pn '/' fn ];
         end
-        if ~exist(filename)
-            error(sprintf('%s: no such file or directory'));
-        end
+        if ischar(filename)
+            if ~exist(filename)
+                error(sprintf('%s: no such file or directory'));
+            end
 
-        [M, N, D] = sarinfo(filename);
-        xoffset = double(floor((M - min(M, 512)) / 2));
-        yoffset = double(floor((N - min(N, 512)) / 2));
-        M = double(min(M, 512));
-        N = double(min(N, 512));
-        ima_nse = sarread(filename, double(xoffset), double(yoffset), double(M), double(N));
+            [M, N, D] = sarinfo(filename);
+            xoffset = double(floor((M - min(M, 512)) / 2));
+            yoffset = double(floor((N - min(N, 512)) / 2));
+            M = double(min(M, 512));
+            N = double(min(N, 512));
+            ima_nse = sarread(filename, double(xoffset), double(yoffset), ...
+                              double(M), double(N));
+        else
+            ima_nse = filename;
+            [D, D, N, M] = size(ima_nse);
+            xoffset = double(floor((M - min(M, 512)) / 2));
+            yoffset = double(floor((N - min(N, 512)) / 2));
+            M = double(min(M, 512));
+            N = double(min(N, 512));
+            ima_nse = ima_nse(:, :, ...
+                              yoffset + (1:N), ...
+                              xoffset + (1:M));
+        end
 
         W = 48;
         hom = sarhomogeneous(ima_nse, W);
@@ -208,6 +275,8 @@ function ima_fil = sarguinlsar(filename)
         noise = ima_nse(:, :, ...
                         mod(i-1 + (1:W) - 1, N) + 1, ...
                         mod(j-1 + (1:W) - 1, M) + 1);
+
+        linkaxes([g.axes1 g.axes3 g.axes4], 'off')
 
         set(gcf, 'CurrentAxes', g.axes1);
         sarshow(ima_nse);
@@ -225,6 +294,7 @@ function ima_fil = sarguinlsar(filename)
 
         set(g.slider2, 'Value', 3/12);
         set(g.slider4, 'Value', 0.7/2);
+        slide2var()
 
         set(gcf, 'CurrentAxes', g.axes3); axis off; axis image
         set(gcf, 'CurrentAxes', g.axes4); axis off; axis image
@@ -234,7 +304,11 @@ function ima_fil = sarguinlsar(filename)
 
     function opennoise(filename)
         if nargin < 1
-            [fn, pn] = uigetfile('*.rat', 'Open as');
+            [fn, pnn] = uigetfile('*.rat', 'Open as', pn);
+            if fn == 0
+                return
+            end
+            pn = pnn;
             filename = [ pn '/' fn ];
         end
         if ~exist(filename)
@@ -256,13 +330,19 @@ function ima_fil = sarguinlsar(filename)
         a = double(ima_hW(x, y));
         b = double(ima_hP(x, y));
         c = double(ima_S(x, y));
+        d = double(ima_alpha(x, y));
         ima_weights = sargetweights(ima_nse, stats, y-1, x-1, ...
-                                    a, b, c);
+                                    a, b, c, d);
         [~, ~, N, M] = size(ima_nse);
         ima_weights_signal = ima_nse(:,:, ...
                                      mod(x+(-a:a) - 1, N) + 1, ...
                                      mod(y+(-a:a) - 1, M) + 1);
-        %ima_weights(a+1, a+1) = 0;
+        ima_weights(a+1, a+1) = 0;
+        if max(ima_weights(:)) == 0
+            ima_weights(a+1, a+1) = 1;
+        else
+            ima_weights(a+1, a+1) = max(ima_weights(:));
+        end
         weight = 'weight';
         switchweights();
         set(get(g.axes5,'Children'), 'ButtonDownFcn', ...
@@ -292,16 +372,20 @@ function ima_fil = sarguinlsar(filename)
 
     function slide2var()
         set(gcf, 'CurrentAxes', g.axes1);
+        xl = get(g.axes1, 'XLim');
+        yl = get(g.axes1, 'YLim');
         sarshow(ima_nse, get(g.slider2, 'Value')*12, get(g.slider4, 'Value')*2);
-        xlim([0 size(ima_nse, 3)]+0.5);
-        ylim([0 size(ima_nse, 4)]+0.5);
+        set(g.axes1, 'XLim', xl);
+        set(g.axes1, 'YLim', yl);
     end
 
     function slide3var()
         set(gcf, 'CurrentAxes', g.axes3);
+        xl = get(g.axes3, 'XLim');
+        yl = get(g.axes3, 'YLim');
         sarshow(ima_fil, get(g.slider3, 'Value')*12, get(g.slider5, 'Value')*2);
-        xlim([0 size(ima_fil, 3)]+0.5);
-        ylim([0 size(ima_fil, 4)]+0.5);
+        set(g.axes3, 'XLim', xl);
+        set(g.axes3, 'YLim', yl);
 
         set(get(g.axes3,'Children'), 'ButtonDownFcn', ...
                           @(gco, event) getweights());
@@ -311,9 +395,65 @@ function ima_fil = sarguinlsar(filename)
         if isempty(ima_fil)
             return
         end
-        [fn, pn] = uiputfile('*.rat', 'Save as', 'result.rat');
+        [fn, pnn] = uiputfile('*.rat', 'Save as', [pn '/' 'result.rat']);
+        if fn == 0
+            return
+        end
+        pn = pnn;
         sarwrite(ima_fil, [pn '/' fn]);
+        sarwrite(ima_nse, [pn '/' fn(1:end-4) '.noisy.rat']);
         sarwrite(noise, [pn '/' fn(1:end-4) '.noise.rat']);
         sarnlstats_write(stats, [pn '/' fn(1:end-4) '.noise.stats']);
+    end
+
+    function saveparam()
+        if isempty(ima_fil)
+            return
+        end
+        [fn, pnn] = uiputfile('*.png', 'Save as', [pn '/' 'result.png']);
+        if fn == 0
+            return
+        end
+        pn = pnn;
+        switch var
+          case 'enl'
+            imwrite(sqrt(ima_look') / ...
+                    (get(g.slider1, 'Value')*max(sqrt(ima_look(:)))), ...
+                    [pn '/' fn]);
+          case 'hW'
+            imwrite(ima_hW' / ...
+                    (get(g.slider1, 'Value')*max(ima_hW(:))), ...
+                    [pn '/' fn]);
+          case 'hP'
+            imwrite(ima_hP' / ...
+                    (get(g.slider1, 'Value')*max(ima_hP(:))), ...
+                    [pn '/' fn]);
+          case 'S'
+            imwrite(ima_S' / ...
+                    (get(g.slider1, 'Value')*max(ima_S(:))), ...
+                    [pn '/' fn]);
+          case 'alpha'
+            imwrite(ima_alpha' / ...
+                    (get(g.slider1, 'Value')), ...
+                    [pn '/' fn]);
+        end
+    end
+
+    function saveweight()
+
+        if isempty(ima_fil)
+            return
+        end
+        [fn, pnn] = uiputfile('*.png', 'Save as', [pn '/' 'result.png']);
+        if fn == 0
+            return
+        end
+        pn = pnn;
+        switch weight
+          case 'signal'
+            imwrite(ima_weights' / max(ima_weights(:)), [pn '/' fn]);
+          case 'weight'
+            sar2png(ima_weights_signal, [pn '/' fn]);
+        end
     end
 end

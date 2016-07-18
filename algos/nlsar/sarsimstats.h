@@ -1,10 +1,10 @@
 /*
 ** sarsimstats.h: declarations for statistics of similarity criteria
 **
-** This file is part of NL-SAR Toolbox version 0.7.
+** This file is part of NL-SAR Toolbox version 0.8.
 **
-** Copyright Charles-Alban Deledalle (2015)
-** Email charles-alban.deledalle@math.u-bordeaux1.fr
+** Copyright Charles-Alban Deledalle (2016)
+** Email charles-alban.deledalle@math.u-bordeaux.fr
 **
 ** This software is a computer program whose purpose is to provide a
 ** suite of tools to manipulate SAR images.
@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:42:05 2013 Charles-Alban Deledalle
-** Last update Wed Jul 22 13:36:57 2015 Charles-Alban Deledalle
+** Last update Fri Jul 15 10:25:52 2016 Charles-Alban Deledalle
 */
 
 #ifndef SARSIMSTATS_H_
@@ -47,6 +47,12 @@
 #include "sarsim.h"
 #include "spirale.h"
 
+typedef enum {
+  simtype_glr,
+  simtype_kl,
+  simtype_geo
+} sarsimtype;
+
 typedef struct {
   int	N;
   float mean;
@@ -54,21 +60,29 @@ typedef struct {
   float min;
   float max;
   float selfsim;
+  float q_min;
+  float q_max;
+  float q_step;
   float* alpha;
   float* quantile;
+  int* val2idxsup;
+  int* val2idxinf;
 } sarsimstats_data;
 
 typedef struct {
-  int	hWmin; // Smallest half search window size (radius)
-  int	hWmax; // Largest half search window size (radius)
-  int	Wmax;  // Number of elements in the largest search window
-  int	hPmin; // Smallest half patch size (radius)
-  int	hPmax; // Smallest half patch size (radius)
-  int	hR;    // Step
-  int	K;     // Number of different used patch sizes
-  int	S;     // Number of different used patch sizes
-  float L;     // Input ENL
-  float eta2;  // Input CV
+  sarsimtype simtype; // Type of criterion used to compared covariances
+  int	hWmin;  // Smallest half search window size (radius)
+  int	hWmax;  // Largest half search window size (radius)
+  int	Wmax;   // Number of elements in the largest search window
+  int	hPmin;  // Smallest half patch size (radius)
+  int	hPmax;  // Smallest half patch size (radius)
+  int	hStep;  // Half step size between two consecutive windows
+  int	K;      // Number of different used patch sizes
+  int	S;      // Number of different used patch sizes
+  float L;      // Input ENL
+  float eta2;   // Input CV
+  float zeta2;  // Input CV of finite diff
+  int	is_corr;// Indicates if noise is spatially correlated
   sarsimstats_data** data;
   int2* spirale_shifts;
   int*  spirale_lengths;
@@ -80,8 +94,11 @@ sarsimstats*	sarnlstats(const sardata*		noise,
 			   float			L,
 			   int n_args, ...
 			   // int verbose = 1,
-			   // int hW = 12,
-			   // int hP = 5,
+			   // int hWmin = 1,
+			   // int hWax = 12,
+			   // int hPmin = 0,
+			   // int hPmax = 5,
+			   // char* simfunc = "glr",
 			   );
 
 sarsimstats*	sarnlstats_free(sarsimstats* stats);

@@ -1,10 +1,10 @@
 /*
 ** sarboxcar.c: CLI for the boxcar filter
 **
-** This file is part of NL-SAR Toolbox version 0.7.
+** This file is part of NL-SAR Toolbox version 0.8.
 **
-** Copyright Charles-Alban Deledalle (2015)
-** Email charles-alban.deledalle@math.u-bordeaux1.fr
+** Copyright Charles-Alban Deledalle (2016)
+** Email charles-alban.deledalle@math.u-bordeaux.fr
 **
 ** This software is a computer program whose purpose is to provide a
 ** suite of tools to manipulate SAR images.
@@ -78,7 +78,7 @@ int main(int argc, char* argv[])
       fprintf(stderr, "%s\n", sarerror);
       return 2;
     }
-  output = sarboxcar(input, output, hW);
+  output = sarboxcar(input, output, hW, hW);
   if (!(sarwrite(output, fn_out)))
     {
       sarerror_msg_msg("Cannot create file %s", fn_out);

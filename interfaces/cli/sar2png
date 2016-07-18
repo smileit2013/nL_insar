@@ -1,10 +1,10 @@
 #!/bin/sh
 ## sar2png: CLI for exporting SAR data files to PNG images
 ##
-## This file is part of NL-SAR Toolbox version 0.7.
+## This file is part of NL-SAR Toolbox version 0.8.
 ##
-## Copyright Charles-Alban Deledalle (2015)
-## Email charles-alban.deledalle@math.u-bordeaux1.fr
+## Copyright Charles-Alban Deledalle (2016)
+## Email charles-alban.deledalle@math.u-bordeaux.fr
 ##
 ## This software is a computer program whose purpose is to provide a
 ## suite of tools to manipulate SAR images.
@@ -37,7 +37,7 @@
 ##
 ##
 ## Started on  Wed Jul 24 14:51:20 2013 Charles-Alban Deledalle
-## Last update Wed Jul 24 14:51:25 2013 Charles-Alban Deledalle
+## Last update Wed Jul 13 17:56:24 2016 Charles-Alban Deledalle
 ##
 
 if [ $# -lt 2 ] ; then
@@ -81,5 +81,8 @@ case $? in
 	;;
 esac
 rm -f $log
+echo "Warning: because some version of ImageMagick are bugged,"
+echo "         the rendering might be unsatisfying."
+echo "         It is safer to use sar2ppm."
 convert $2.ppm $2
 rm -f $2.ppm

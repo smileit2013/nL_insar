@@ -1,10 +1,10 @@
 /*
 ** sarnlsar.c: Matlab interface of the non-local SAR filter
 **
-** This file is part of NL-SAR Toolbox version 0.7.
+** This file is part of NL-SAR Toolbox version 0.8.
 **
-** Copyright Charles-Alban Deledalle (2015)
-** Email charles-alban.deledalle@math.u-bordeaux1.fr
+** Copyright Charles-Alban Deledalle (2016)
+** Email charles-alban.deledalle@math.u-bordeaux.fr
 **
 ** This software is a computer program whose purpose is to provide a
 ** suite of tools to manipulate SAR images.
@@ -50,7 +50,7 @@
 static void usage()
 {
   char str[1024];
-  sprintf(str, "usage: [weights] = sargetweights(sarin, stats, x, y, hW, hP, S)\n");
+  sprintf(str, "usage: [weights] = sargetweights(sarin, stats, x, y, hW, hP, S, alpha)\n");
   mexErrMsgTxt(str);
 }
 
@@ -74,8 +74,9 @@ void mexFunction(int nlhs, mxArray *plhs[],
   float* Pr;
   float* Pi;
   int x, y, i, j, k, l;
+  float alpha;
 
-  if (nrhs < 7 || nrhs > 7 || nlhs > 1)
+  if (nrhs < 8 || nrhs > 8 || nlhs > 1)
     {
       usage();
       return;
@@ -86,7 +87,8 @@ void mexFunction(int nlhs, mxArray *plhs[],
       !isScalarValue(prhs[3]) ||
       !isScalarValue(prhs[4]) ||
       !isScalarValue(prhs[5]) ||
-      !isScalarValue(prhs[6]))
+      !isScalarValue(prhs[6]) ||
+      !isScalarValue(prhs[7]))
     {
       usage();
       return;
@@ -100,7 +102,8 @@ void mexFunction(int nlhs, mxArray *plhs[],
   y  = (int)   *mxGetPr(prhs[3]);
   hW = (int)   *mxGetPr(prhs[4]);
   hP = (int)   *mxGetPr(prhs[5]);
-  S =  (int)   *mxGetPr(prhs[6]);
+  S  =  (int)   *mxGetPr(prhs[6]);
+  alpha = (float)   *mxGetPr(prhs[7]);
 
   // Load input image
   sizes = mxGetDimensions(prhs[0]);
@@ -135,7 +138,7 @@ void mexFunction(int nlhs, mxArray *plhs[],
 
   // Compute wieghts
   outweights = fltdata_alloc();
-  outweights = sargetweights(input, outweights, stats, x, y, hW, hP, S);
+  outweights = sargetweights(input, outweights, stats, x, y, hW, hP, S, alpha);
 
   if (!outweights)
     {

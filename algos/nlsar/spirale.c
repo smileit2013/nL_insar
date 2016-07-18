@@ -2,45 +2,9 @@
 #include <math.h>
 #include "spirale.h"
 
-#ifdef SPIRALESQUARE
-void spirale(int hW, int2* shifts, int* lengths)
-{
-  int idx, k, x, y;
-
-  idx = 0;
-  for (k = 0; k <= hW; ++k)
-    {
-      for (x = -k; x <= k; ++x)
-	{
-	  shifts[idx][0] = x;
-	  shifts[idx][1] = -k;
-	  idx = idx + 1;
-	}
-      for (y = (-k+1); y <= k; ++y)
-	{
-	  shifts[idx][0] = k;
-	  shifts[idx][1] = y;
-	  idx = idx + 1;
-	}
-      for (x = (k-1); x >= -k; --x)
-	{
-	  shifts[idx][0] = x;
-	  shifts[idx][1] = k;
-	  idx = idx + 1;
-	}
-      for (y = (k-1); y >= (-k+1); --y)
-	{
-	  shifts[idx][0] = -k;
-	  shifts[idx][1] = y;
-	  idx = idx + 1;
-	}
-      lengths[k] = idx;
-    }
-}
-#else
 # define PI (3.14159265358979311599796346854419)
 
-void spirale(int hW, int2* shifts, int* lengths)
+void spirale(int hW, int2* shifts, int* lengths, int hStep)
 {
   float cx, cy;
   int idx, k, s, x, y;
@@ -51,6 +15,11 @@ void spirale(int hW, int2* shifts, int* lengths)
   idx = 0;
   for (k = 0; k <= hW; ++k)
     {
+      if (k % hStep != 0)
+	{
+	  lengths[k] = lengths[k-1];
+	  continue;
+	}
       if (k == 0)
 	{
 	  mask[(hW+2)*(2*hW+3)+(hW+2)] = 1;
@@ -86,8 +55,26 @@ void spirale(int hW, int2* shifts, int* lengths)
 		    }
 		}
 	  }
+      if (k > 0)
+      	idx = idx - (idx - lengths[k-1]) / 2;
       lengths[k] = idx;
+    }
+  if (hStep > 1)
+    {
+      for (idx = 1; idx < lengths[hW]; ++idx)
+	{
+	  x = shifts[idx][0] + rand() % 3 - 1;
+	  y = shifts[idx][1] + rand() % 3 - 1;
+	  if ((x+hW+2)*(2*hW+3)+(y+hW+2) < (2*hW+3)*(2*hW+3) &&
+	      !mask[(x+hW+2)*(2*hW+3)+(y+hW+2)])
+	    {
+	      mask[(x+hW+2)*(2*hW+3)+(y+hW+2)] = 1;
+	      mask[(shifts[idx][0]+hW+2)*(2*hW+3)+(shifts[idx][1]+hW+2)] = 0;
+	      shifts[idx][0] = x;
+	      shifts[idx][1] = y;
+	    }
+	}
     }
   free(mask);
 }
-#endif //!SPIRALESQUARE
+

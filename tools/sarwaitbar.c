@@ -1,10 +1,10 @@
 /*
 ** sarwaitbar.c: wrapper for waitbar outputs in CLI
 **
-** This file is part of NL-SAR Toolbox version 0.7.
+** This file is part of NL-SAR Toolbox version 0.8.
 **
-** Copyright Charles-Alban Deledalle (2015)
-** Email charles-alban.deledalle@math.u-bordeaux1.fr
+** Copyright Charles-Alban Deledalle (2016)
+** Email charles-alban.deledalle@math.u-bordeaux.fr
 **
 ** This software is a computer program whose purpose is to provide a
 ** suite of tools to manipulate SAR images.
@@ -37,26 +37,40 @@
 **
 **
 ** Started on  Wed Jul 24 14:44:11 2013 Charles-Alban Deledalle
-** Last update Wed Jul 24 16:03:20 2013 Charles-Alban Deledalle
+** Last update Mon Aug 24 12:21:49 2015 Charles-Alban Deledalle
 */
 
+#include <stdlib.h>
 #include "tools/sarwaitbar.h"
 #include "tools/sarprintf.h"
 
-int sarwaitbar_std_open(void)
+void* sarwaitbar_std_open(void)
 {
+  int* init_time;
+  init_time = malloc(sizeof(int));
+  *init_time = time(NULL);
+  return init_time;
+}
+
+int sarwaitbar_std_update(void* init_time, int percent)
+{
+  float spent_time = time(NULL) - * (int*) init_time;
+  float remaining_time = spent_time / percent * (100. - percent);
+  sarprintf_std_ret("|%.*s%.*s| %00d%%",
+		percent / 2,         "==================================================",
+		(50 - percent / 2),  "                                                  ",
+		percent);
+  if (spent_time > 7)
+    sarprintf_std("  (remaining time %d secs)          ", (int) remaining_time);
   return 0;
 }
 
-int sarwaitbar_std_update(int percent)
+int sarwaitbar_std_close(void* handle)
 {
-  return sarprintf_std_ret("|%.*s%.*s| %00d%%",
-			   percent / 2,         "==================================================",
-			   (50 - percent / 2),  "                                                  ",
-			   percent) < 0;
-}
-
-int sarwaitbar_std_close(void)
-{
+  free(handle);
   return sarprintf_std_ret("|==================================================| 100%%\n") < 0;
 }
+
+void* (*sarwaitbar_open)(void) = &sarwaitbar_std_open;
+int   (*sarwaitbar_update)(void*, int percent) = &sarwaitbar_std_update;
+int   (*sarwaitbar_close)(void*) = &sarwaitbar_std_close;

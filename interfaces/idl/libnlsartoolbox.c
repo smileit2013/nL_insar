@@ -1,10 +1,10 @@
 /*
 *   libsarnlsar.c: IDL interface to NL-SAR Toolbox
 *
-*   This file is part of NL-SAR Toolbox version 0.7.
+*   This file is part of NL-SAR Toolbox version 0.8.
 *
-*   Copyright Charles-Alban Deledalle (2015)
-*   Email charles-alban.deledalle@math.u-bordeaux1.fr
+*   Copyright Charles-Alban Deledalle (2016)
+*   Email charles-alban.deledalle@math.u-bordeaux.fr
 *
 *   This software is a computer program whose purpose is to provide a
 *   suite of tools to manipulate SAR images.
@@ -232,19 +232,19 @@ IDL_VPTR IDL_sarnlstats(int argc, IDL_VPTR* argv)
   IDL_VPTR res;
   sarsimstats* stats = NULL;
   float L = 1;
-  int hWmin = 1, hWmax = 12, hPmin = 1, hPmax = 5, verbose = 1;
+  int hWmin = 1, hWmax = 12, hPmin = 0, hPmax = 5, verbose = 1;
 
   // Input
   IDL_ENSURE_ARRAY(argv[0]);
   if (argv[0]->type != IDL_TYP_COMPLEX)
     {
-      sarerror_msg("SARNLSAR: First argument is expected to be an array of float complex");
+      sarerror_msg("SARNLSTATS: First argument is expected to be an array of float complex");
       IDL_Message(IDL_M_GENERIC, IDL_MSG_LONGJMP, sarerror);
       return IDL_GettmpInt(EXIT_FAILURE);;
     }
   if (argv[0]->value.arr->n_dim != 4)
     {
-      sarerror_msg("SARNLSAR: First argument should have 4 dimensions");
+      sarerror_msg("SARNLSTATS: First argument should have 4 dimensions");
       IDL_Message(IDL_M_GENERIC, IDL_MSG_LONGJMP, sarerror);
       return IDL_GettmpInt(EXIT_FAILURE);;
     }
@@ -252,7 +252,7 @@ IDL_VPTR IDL_sarnlstats(int argc, IDL_VPTR* argv)
   input->D = argv[0]->value.arr->dim[0];
   if (argv[0]->value.arr->dim[1] != input->D)
     {
-      sarerror_msg("SARNLSAR: First argument is expected to be an array with equal dimenions 1 and 2");
+      sarerror_msg("SARNLSTATS: First argument is expected to be an array with equal dimenions 1 and 2");
       IDL_Message(IDL_M_GENERIC, IDL_MSG_LONGJMP, sarerror);
       return IDL_GettmpInt(EXIT_FAILURE);;
     }
@@ -364,6 +364,7 @@ IDL_VPTR IDL_sarnlsar(int argc, IDL_VPTR* argv)
   IDL_VPTR res;
   long_and_ptr stats;
   int verbose = 1;
+  float h = 1.0;
 
   // Input
   IDL_ENSURE_ARRAY(argv[0]);
@@ -399,10 +400,15 @@ IDL_VPTR IDL_sarnlsar(int argc, IDL_VPTR* argv)
       IDL_ENSURE_SCALAR(argv[2]);
       verbose = IDL_LongScalar(argv[2]);
     }
+  if (argc >= 4)
+    {
+      IDL_ENSURE_SCALAR(argv[3]);
+      h = IDL_LongScalar(argv[3]);
+    }
 
   // Processing
   sardata* output = sardata_alloc();
-  if (!(output = sarnlsar(input, output, stats.p, 1, verbose)))
+  if (!(output = sarnlsar(input, output, stats.p, 2, verbose, h)))
     {
       IDL_Message(IDL_M_GENERIC, IDL_MSG_LONGJMP, sarerror);
       return IDL_GettmpInt(EXIT_FAILURE);
@@ -464,7 +470,7 @@ IDL_VPTR IDL_sarboxcar(int argc, IDL_VPTR* argv)
 
   // Processing
   sardata* output = sardata_alloc();
-  if (!(output = sarboxcar(input, output, hW)))
+  if (!(output = sarboxcar(input, output, hW, hW)))
     {
       IDL_Message(IDL_M_GENERIC, IDL_MSG_LONGJMP, sarerror);
       return IDL_GettmpInt(EXIT_FAILURE);
@@ -629,7 +635,7 @@ int IDL_Load(void)
   static IDL_SYSFUN_DEF2 sarnlstats_read_addr[] = {
     {(IDL_FUN_RET) IDL_sarnlstats_read, (char *)"SARNLSTATS_READ", 1, 1, 0, 0}, };
   static IDL_SYSFUN_DEF2 sarnlsar_addr[] = {
-    {(IDL_FUN_RET) IDL_sarnlsar, (char *)"SARNLSAR", 2, 3, 0, 0}, };
+    {(IDL_FUN_RET) IDL_sarnlsar, (char *)"SARNLSAR", 2, 4, 0, 0}, };
   static IDL_SYSFUN_DEF2 sarboxcar_addr[] = {
     {(IDL_FUN_RET) IDL_sarboxcar, (char *)"SARBOXCAR", 1, 2, 0, 0}, };
   static IDL_SYSFUN_DEF2 sardiskcar_addr[] = {

@@ -1,10 +1,10 @@
 /*
 ** fltboxcar.c: implementation of the boxcar filter
 **
-** This file is part of NL-SAR Toolbox version 0.7.
+** This file is part of NL-SAR Toolbox version 0.8.
 **
-** Copyright Charles-Alban Deledalle (2015)
-** Email charles-alban.deledalle@math.u-bordeaux1.fr
+** Copyright Charles-Alban Deledalle (2016)
+** Email charles-alban.deledalle@math.u-bordeaux.fr
 **
 ** This software is a computer program whose purpose is to provide a
 ** suite of tools to manipulate SAR images.
@@ -47,7 +47,7 @@
 #include "tools/mathtools.h"
 #include "carfilter.h"
 
-fltdata* fltboxcar(const fltdata* input, fltdata* output, int hW)
+fltdata* fltboxcar(const fltdata* input, fltdata* output, int hWx, int hWy)
 {
   int M = input->M;
   int N = input->N;
@@ -63,7 +63,83 @@ fltdata* fltboxcar(const fltdata* input, fltdata* output, int hW)
   sizes[1] = N;
   sizes[2] = D;
 
-  output = fltdata_realloc_size(output, M, N, D);
+  if (input == output)
+    output = fltdata_alloc_size(M, N, D);
+  else
+    output = fltdata_realloc_size(output, M, N, D);
+
+  tmparray = malloc(M * N * D * sizeof(float complex));
+  int i, j, k;
+  for (i = 0; i < M; ++i)
+    for (j = 0; j < N; ++j)
+      for (k = 0; k < D; ++k)
+	tmparray[(i * N + j) * D + k] = FLTDATA_ACCESS(input, i, j, k);
+
+  fftwf_complex* kernel = fftwf_malloc(M * N * D * sizeof(fftwf_complex));
+  for (t = 0; t < M * N * D; ++t)
+    kernel[t] = 0;
+  norm = 0;
+  for (di = -hWx; di <= hWx; ++di)
+    for (dj = -hWy; dj <= hWy; ++dj)
+      {
+	i_di = MOD(di, M);
+	j_dj = MOD(dj, N);
+	kernel[(i_di * N + j_dj) * D] = 1;
+	norm++;
+      }
+  plan = fftwf_plan_dft(3, sizes,
+			kernel, kernel,
+			FFTW_FORWARD, FFTW_ESTIMATE);
+  fftwf_execute(plan);
+  fftwf_destroy_plan(plan);
+
+  plan = fftwf_plan_dft(3, sizes,
+			tmparray, tmparray,
+			FFTW_FORWARD, FFTW_ESTIMATE);
+  fftwf_execute(plan);
+  fftwf_destroy_plan(plan);
+
+  for (t = 0; t < M * N * D; ++t)
+    tmparray[t] *= conj(kernel[t]) / (M * N * D) / norm;
+
+  plan = fftwf_plan_dft(3, sizes,
+			tmparray, tmparray,
+			FFTW_BACKWARD, FFTW_ESTIMATE);
+  fftwf_execute(plan);
+  fftwf_destroy_plan(plan);
+  fftwf_free(kernel);
+  fftwf_cleanup();
+
+  for (i = 0; i < M; ++i)
+    for (j = 0; j < N; ++j)
+      for (k = 0; k < D; ++k)
+	FLTDATA_ACCESS(output, i, j, k) =
+	  crealf(tmparray[(i * N + j) * D + k]);
+  free(tmparray);
+
+  return output;
+}
+
+fltdata* fltdiskcar(const fltdata* input, fltdata* output, int hW)
+{
+  int M = input->M;
+  int N = input->N;
+  int D = input->D;
+  int di, dj, t, i_di, j_dj;
+  int norm;
+  float complex* tmparray;
+
+  fftwf_plan plan;
+
+  int sizes[3];
+  sizes[0] = M;
+  sizes[1] = N;
+  sizes[2] = D;
+
+  if (input == output)
+    output = fltdata_alloc_size(M, N, D);
+  else
+    output = fltdata_realloc_size(output, M, N, D);
 
   tmparray = malloc(M * N * D * sizeof(float complex));
   int i, j, k;
@@ -78,12 +154,13 @@ fltdata* fltboxcar(const fltdata* input, fltdata* output, int hW)
   norm = 0;
   for (di = -hW; di <= hW; ++di)
     for (dj = -hW; dj <= hW; ++dj)
-      {
-	i_di = MOD(di, M);
-	j_dj = MOD(dj, N);
-	kernel[(i_di * N + j_dj) * D] = 1;
-	norm++;
-      }
+      if (di * di + dj * dj <= (hW+0.5) * (hW+0.5))
+	{
+	  i_di = MOD(di, M);
+	  j_dj = MOD(dj, N);
+	  kernel[(i_di * N + j_dj) * D] = 1;
+	  norm++;
+	}
   plan = fftwf_plan_dft(3, sizes,
 			kernel, kernel,
 			FFTW_FORWARD, FFTW_ESTIMATE);

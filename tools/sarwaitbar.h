@@ -1,10 +1,10 @@
 /*
 ** sarwaitbar.h: declarations of wrappers for waitbar
 **
-** This file is part of NL-SAR Toolbox version 0.7.
+** This file is part of NL-SAR Toolbox version 0.8.
 **
-** Copyright Charles-Alban Deledalle (2015)
-** Email charles-alban.deledalle@math.u-bordeaux1.fr
+** Copyright Charles-Alban Deledalle (2016)
+** Email charles-alban.deledalle@math.u-bordeaux.fr
 **
 ** This software is a computer program whose purpose is to provide a
 ** suite of tools to manipulate SAR images.
@@ -37,20 +37,28 @@
 **
 **
 ** Started on  Wed Jul 24 16:06:20 2013 Charles-Alban Deledalle
-** Last update Wed Jul 24 16:06:22 2013 Charles-Alban Deledalle
+** Last update Mon Aug 24 12:21:45 2015 Charles-Alban Deledalle
 */
 
 #ifndef SARWAITBAR_H_
 # define SARWAITBAR_H_
 
+# include <time.h>
+
 // Functions for waitbar on standard input/ouput
-int sarwaitbar_std_update(int percent);
-int sarwaitbar_std_open(void);
-int sarwaitbar_std_close(void);
+void* sarwaitbar_std_open(void);
+int   sarwaitbar_std_update(void*, int percent);
+int   sarwaitbar_std_close(void*);
 
 // Wrappers for waitbar on interface dependent input/ouput
-extern int (*sarwaitbar_open)(void);
-extern int (*sarwaitbar_update)(int percent);
-extern int (*sarwaitbar_close)(void);
+#ifdef __ELF__
+extern void* __attribute__((weak)) (*sarwaitbar_open)(void);
+extern int   __attribute__((weak)) (*sarwaitbar_update)(void*, int percent);
+extern int   __attribute__((weak)) (*sarwaitbar_close)(void*);
+#else
+extern void* (*sarwaitbar_open)(void);
+extern int   (*sarwaitbar_update)(void*, int percent);
+extern int   (*sarwaitbar_close)(void*);
+#endif
 
 #endif //SARWAITBAR_H_

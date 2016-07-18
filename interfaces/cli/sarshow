@@ -1,10 +1,10 @@
 #!/bin/sh
 ## sarshow: CLI to display a SAR data with an RGB rendering
 ##
-## This file is part of NL-SAR Toolbox version 0.7.
+## This file is part of NL-SAR Toolbox version 0.8.
 ##
-## Copyright Charles-Alban Deledalle (2015)
-## Email charles-alban.deledalle@math.u-bordeaux1.fr
+## Copyright Charles-Alban Deledalle (2016)
+## Email charles-alban.deledalle@math.u-bordeaux.fr
 ##
 ## This software is a computer program whose purpose is to provide a
 ## suite of tools to manipulate SAR images.
@@ -37,7 +37,7 @@
 ##
 ##
 ## Started on  Wed Jul 24 14:52:50 2013 Charles-Alban Deledalle
-## Last update Wed Jul 24 14:52:54 2013 Charles-Alban Deledalle
+## Last update Wed Jul 13 17:58:01 2016 Charles-Alban Deledalle
 ##
 
 if [ $# -lt 1 ] ; then
@@ -64,9 +64,9 @@ mktempu()
 }
 
 filein=$1
-bn=`mktempu $(basename filein)XXX.png`
+bn=`mktempu $(basename filein)XXX.ppm`
 log=`mktempu logXXX.txt`
-`dirname $0`/sar2png $filein $bn $2 $3 2> $log
+`dirname $0`/sar2ppm $filein $bn $2 $3 2> $log
 case $? in
     0)
 	;;

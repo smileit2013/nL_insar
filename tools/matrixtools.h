@@ -1,10 +1,10 @@
 /*
 ** matrixtools.h: declarations for matrix calculus
 **
-** This file is part of NL-SAR Toolbox version 0.7.
+** This file is part of NL-SAR Toolbox version 0.8.
 **
-** Copyright Charles-Alban Deledalle (2015)
-** Email charles-alban.deledalle@math.u-bordeaux1.fr
+** Copyright Charles-Alban Deledalle (2016)
+** Email charles-alban.deledalle@math.u-bordeaux.fr
 **
 ** This software is a computer program whose purpose is to provide a
 ** suite of tools to manipulate SAR images.
@@ -46,13 +46,41 @@
 # include <sys/types.h>
 # include <complex.h>
 
+# ifdef LAPACK
+int cpotrf_(const char* uplo, long int* n, float complex* a,
+	    long int* lda, long int* info);
+void cgeev_(char* jobvl, char* jobvr, long int* n, float complex* a,
+	    long int* lda, float complex* w,
+	    float complex* vl, long int* ldvl, float complex* vr, long int* ldvr,
+	    float complex* work, long int* lwork, float* rwork, long int* info );
+int cgetrf_(long int*, long int*, float complex*, long int*, int*, long int*);
+int cgetri_(long int*, float complex*, long int*, int*, float complex*, int*, long int*);
+# endif
+
+# ifdef BLAS
+int cgemm_(char *, char *, long int *, long int *, long int *,
+	   float complex *, const float complex *, long int *,
+	   const float complex *, long int *, const float complex *,
+	   float complex *, long int *);
+int ctrsm_(char *side, char *uplo, char *transa, char *diag,
+	   long int *m, long int *n,
+	   float complex *alpha, const float complex *a, long int *lda,
+	   float complex *b, long int *ldb);
+# endif
+
 # define MATRIX_ACCESS(matrix, D, k, l)		\
   ((matrix)[((k)) * (D) + (l)])
 
 float trace(int D, const float complex* C);
 float det(int D, const float complex* C);
-float complex trace_prod_invC1_C2(int D,
-				  const float complex* C1,
-				  const float complex* C2);
+float complex trace_C1_C2(int D,
+			  const float complex* C1,
+			  const float complex* C2);
+float complex trace_invC1_C2(int D,
+			     const float complex* C1,
+			     const float complex* C2);
+float norm2_logspectrum_C1_C2(int D,
+			      const float complex* C1,
+			      const float complex* C2);
 
 #endif //!MATRIXTOOLS_H_

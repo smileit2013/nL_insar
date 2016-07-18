@@ -1,10 +1,10 @@
 /*
 ** sarnlsar_precomp.c: CLI for the precomputation NL-SAR filter
 **
-** This file is part of NL-SAR Toolbox version 0.7.
+** This file is part of NL-SAR Toolbox version 0.8.
 **
-** Copyright Charles-Alban Deledalle (2015)
-** Email charles-alban.deledalle@math.u-bordeaux1.fr
+** Copyright Charles-Alban Deledalle (2016)
+** Email charles-alban.deledalle@math.u-bordeaux.fr
 **
 ** This software is a computer program whose purpose is to provide a
 ** suite of tools to manipulate SAR images.
@@ -54,13 +54,14 @@
 
 static int usage(const char* argv0)
 {
-  fprintf(stderr, "usage: %s filein fileout L [verbose hWmin hWmax hPmin hPmax]\n\n", argv0);
+  fprintf(stderr, "usage: %s filein fileout L [verbose hWmin hWmax hPmin hPmax simfunc]\n\n", argv0);
   fprintf(stderr, "\t L \t\t input number of look\n");
   fprintf(stderr, "\t verbose \t display progress bars (default 1)\n");
-  fprintf(stderr, "\t hWmax \t\t radius of the smallest search window (default 1)\n");
+  fprintf(stderr, "\t hWmin \t\t radius of the smallest search window (default 1)\n");
   fprintf(stderr, "\t hWmax \t\t radius of the largest search window (default 12)\n");
-  fprintf(stderr, "\t hPmin \t\t half width of the smallest patches (default 1)\n");
+  fprintf(stderr, "\t hPmin \t\t half width of the smallest patches (default 0)\n");
   fprintf(stderr, "\t hPmax \t\t half width of the largest patches (default 5)\n");
+  fprintf(stderr, "\t simfunc \t similarity function to be used glr/kl/geo (default glr)\n");
   return 1;
 }
 
@@ -68,13 +69,15 @@ int main(int argc, char* argv[])
 {
   if (argc < 4)
     return usage(argv[0]);
+
   char* fn_in = argv[1];
   char* fn_out = argv[2];
   float L;
-  int hWmin = 1, hWmax = 12, hPmin = 1, hPmax = 5, verbose = 1;
+  int hWmin = 1, hWmax = 12, hPmin = 0, hPmax = 5, verbose = 1;
   int argi = 3;
   sardata* input;
   sarsimstats* output = NULL;
+  char simfunc[1024] = "glr";
 
   if (sscanf(argv[argi++], "%f", &L) != 1)
     return usage(argv[0]);
@@ -93,6 +96,8 @@ int main(int argc, char* argv[])
   if (argc >= 9)
     if (sscanf(argv[argi++], "%d", &hPmax) != 1)
       return usage(argv[0]);
+  if (argc >= 10)
+    sscanf(argv[argi++], "%s", simfunc);
   argi++;
   input = sardata_alloc();
   if (!(input = sarread(fn_in, input)))
@@ -101,9 +106,9 @@ int main(int argc, char* argv[])
       fprintf(stderr, "%s\n", sarerror);
       return 2;
     }
-  output = sarnlstats(input, L, 5, verbose,
-		      hWmin, hWmax, hPmin, hPmax);
-  if (!output)
+  if (!(output = sarnlstats(input, L, 6, verbose,
+			    hWmin, hWmax, hPmin, hPmax,
+			    simfunc)))
     {
       fprintf(stderr, "%s\n", sarerror);
       return 2;

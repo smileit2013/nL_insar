@@ -1,10 +1,10 @@
 /*
 ** example_c.c: Example of a C program using NL-SAR Toolbox
 **
-** This file is part of NL-SAR Toolbox version 0.7.
+** This file is part of NL-SAR Toolbox version 0.8.
 **
-** Copyright Charles-Alban Deledalle (2015)
-** Email charles-alban.deledalle@math.u-bordeaux1.fr
+** Copyright Charles-Alban Deledalle (2016)
+** Email charles-alban.deledalle@math.u-bordeaux.fr
 **
 ** This software is a computer program whose purpose is to provide a
 ** suite of tools to manipulate SAR images.
@@ -37,21 +37,12 @@
 **
 **
 ** Started on  Fri Aug 23 18:11:47 2013 Charles-Alban Deledalle
-** Last update Fri Aug 23 18:11:49 2013 Charles-Alban Deledalle
+** Last update Mon Aug 24 14:40:27 2015 Charles-Alban Deledalle
 */
 
 #include <nlsartoolbox.h>
 #include <stdlib.h>
 #include <stdio.h>
-
-int (*sarprintf)(const char* format, ...) = &sarprintf_std;
-int (*sarprintf_ret)(const char* format, ...) = &sarprintf_std_ret;
-int (*sarprintf_warning)(const char* format, ...) = &sarprintf_std_warning;
-int (*sarprintf_error)(const char* format, ...) = &sarprintf_std_error;
-
-int (*sarwaitbar_open)(void) = &sarwaitbar_std_open;
-int (*sarwaitbar_update)(int) = &sarwaitbar_std_update;
-int (*sarwaitbar_close)(void) = &sarwaitbar_std_close;
 
 int main()
 {

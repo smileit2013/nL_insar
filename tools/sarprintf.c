@@ -1,10 +1,10 @@
 /*
 ** sarprintf.c: wrapper for print outputs in CLI
 **
-** This file is part of NL-SAR Toolbox version 0.7.
+** This file is part of NL-SAR Toolbox version 0.8.
 **
-** Copyright Charles-Alban Deledalle (2015)
-** Email charles-alban.deledalle@math.u-bordeaux1.fr
+** Copyright Charles-Alban Deledalle (2016)
+** Email charles-alban.deledalle@math.u-bordeaux.fr
 **
 ** This software is a computer program whose purpose is to provide a
 ** suite of tools to manipulate SAR images.
@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 14:44:11 2013 Charles-Alban Deledalle
-** Last update Wed Jul 24 16:03:20 2013 Charles-Alban Deledalle
+** Last update Mon Aug 24 12:18:42 2015 Charles-Alban Deledalle
 */
 
 #include <stdio.h>
@@ -110,3 +110,7 @@ int sarprintf_std_error(const char* format, ...)
   return res;
 }
 
+int (*sarprintf)(const char* format, ...) = &sarprintf_std;
+int (*sarprintf_ret)(const char* format, ...) = &sarprintf_std_ret;
+int (*sarprintf_warning)(const char* format, ...) = &sarprintf_std_warning;
+int (*sarprintf_error)(const char* format, ...) = &sarprintf_std_error;

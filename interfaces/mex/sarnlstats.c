@@ -8,7 +8,7 @@
 static void usage()
 {
   char str[1024];
-  sprintf(str, "usage: stats = sarnlstats(sarin, L, [verbose, hWmin=1, hWmax=12, hPmin=1, hPmax=5])\n");
+  sprintf(str, "usage: stats = sarnlstats(sarin, L, [verbose, hWmin=1, hWmax=12, hPmin=0, hPmax=5])\n");
   mexErrMsgTxt(str);
 }
 
@@ -24,7 +24,7 @@ void mexFunction(int nlhs, mxArray *plhs[],
 		 int nrhs, const mxArray *prhs[])
 {
   float L = 1;
-  int verbose = 1, hWmin=1, hWmax = 12, hPmin=1, hPmax = 5;
+  int verbose = 1, hWmin=1, hWmax = 12, hPmin=0, hPmax = 5;
   int M, N, D;
   sardata* input;
   sarsimstats* stats;

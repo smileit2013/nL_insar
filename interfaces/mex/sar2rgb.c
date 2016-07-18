@@ -1,10 +1,10 @@
 /*
 ** sar2rgb.c: Matlab interface to RGB export of SAR data
 **
-** This file is part of NL-SAR Toolbox version 0.7.
+** This file is part of NL-SAR Toolbox version 0.8.
 **
-** Copyright Charles-Alban Deledalle (2015)
-** Email charles-alban.deledalle@math.u-bordeaux1.fr
+** Copyright Charles-Alban Deledalle (2016)
+** Email charles-alban.deledalle@math.u-bordeaux.fr
 **
 ** This software is a computer program whose purpose is to provide a
 ** suite of tools to manipulate SAR images.
@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 16:05:38 2013 Charles-Alban Deledalle
-** Last update Fri Aug 23 17:10:10 2013 Charles-Alban Deledalle
+** Last update Fri Jul 15 15:49:52 2016 Charles-Alban Deledalle
 */
 
 #include <mex.h>
@@ -124,7 +124,6 @@ void mexFunction(int nlhs, mxArray *plhs[],
       mexErrMsgTxt(sarerror);
       return;
     }
-
   M = rgb->M;
   N = rgb->N;
   if (nlhs >= 1)
@@ -139,7 +138,7 @@ void mexFunction(int nlhs, mxArray *plhs[],
 	for (j = 0; j < N; ++j)
 	  for (k = 0; k < 3; ++k)
 	    Pr[(k * N + j) * M + i] =
-	      RGBDATA_ACCESS(rgb, i, j, k);;
+	      RGBDATA_ACCESS(rgb, i, j, k);
     }
   rgbdata_free(rgb);
 }

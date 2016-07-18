@@ -1,10 +1,10 @@
 /*
 ** sarprintf.h: declarations of wrappers for output printing
 **
-** This file is part of NL-SAR Toolbox version 0.7.
+** This file is part of NL-SAR Toolbox version 0.8.
 **
-** Copyright Charles-Alban Deledalle (2015)
-** Email charles-alban.deledalle@math.u-bordeaux1.fr
+** Copyright Charles-Alban Deledalle (2016)
+** Email charles-alban.deledalle@math.u-bordeaux.fr
 **
 ** This software is a computer program whose purpose is to provide a
 ** suite of tools to manipulate SAR images.
@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 16:06:20 2013 Charles-Alban Deledalle
-** Last update Wed Jul 24 16:06:22 2013 Charles-Alban Deledalle
+** Last update Mon Aug 24 12:19:29 2015 Charles-Alban Deledalle
 */
 
 #ifndef SARPRINTF_H_
@@ -57,9 +57,16 @@ int sarvprintf_std_warning(const char* format, va_list);
 int sarvprintf_std_error(const char* format, va_list);
 
 // Functions for output printing on standard input/ouput
+#ifdef __ELF__
+extern int __attribute__((weak)) (*sarprintf)(const char* format, ...);
+extern int __attribute__((weak)) (*sarprintf_ret)(const char* format, ...);
+extern int __attribute__((weak)) (*sarprintf_warning)(const char* format, ...);
+extern int __attribute__((weak)) (*sarprintf_error)(const char* format, ...);
+#else
 extern int (*sarprintf)(const char* format, ...);
 extern int (*sarprintf_ret)(const char* format, ...);
 extern int (*sarprintf_warning)(const char* format, ...);
 extern int (*sarprintf_error)(const char* format, ...);
+#endif
 
 #endif //SARPRINTF_H_
