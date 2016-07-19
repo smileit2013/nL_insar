@@ -368,7 +368,7 @@ static sarsimstats* sarnlstats_create(const sardata* input,
     sum_span2 /= (input->M - 1) * input->N;
     corr = fabsf(sum_span2 - sum_span * sum_span) / eta2;
     eta2 = eta2 / frob2;
-    is_corr = corr > 0.25; // /eta2;
+    is_corr = corr > 0.2; // /eta2;
   }
   S = 3;
   {
@@ -393,11 +393,11 @@ static sarsimstats* sarnlstats_create(const sardata* input,
 		      "\tIs the image of noise big enough?");
   if (is_corr)
     {
-      hWmax  = floor(hWmax * sqrt(2) / 2) * 2;
-      hPmax *= 2;
-      hWmin  = ceil(hWmin * sqrt(2) / 2) * 2;
-      hPmin *= 2;
-      hStep  = 2;
+      hStep  = ceilf(corr / 0.2);
+      hWmax  = ceilf(hWmax * sqrtf(hStep) / hStep) * hStep;
+      hPmax *= hStep;
+      hWmin  = ceilf(hWmin * sqrtf(hStep) / hStep) * hStep;
+      hPmin *= hStep;
     }
   else
     hStep = 1;

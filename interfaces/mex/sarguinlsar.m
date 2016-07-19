@@ -137,7 +137,6 @@ function ima_fil = sarguinlsar(filename)
 
     function runnlsar(mode)
         hfil = double(str2num(get(g.edit1, 'String')));
-        hfil
         switch mode
           case 'preview'
             hWmin = get(g.popupmenu7, 'Value');
@@ -332,17 +331,17 @@ function ima_fil = sarguinlsar(filename)
         c = double(ima_S(x, y));
         d = double(ima_alpha(x, y));
         ima_weights = sargetweights(ima_nse, stats, y-1, x-1, ...
-                                    a, b, c, d);
+                                    a, b, c, double(0));
         [~, ~, N, M] = size(ima_nse);
         ima_weights_signal = ima_nse(:,:, ...
                                      mod(x+(-a:a) - 1, N) + 1, ...
                                      mod(y+(-a:a) - 1, M) + 1);
-        ima_weights(a+1, a+1) = 0;
-        if max(ima_weights(:)) == 0
-            ima_weights(a+1, a+1) = 1;
-        else
-            ima_weights(a+1, a+1) = max(ima_weights(:));
-        end
+        %ima_weights(a+2, a+2) = 0;
+        %if max(ima_weights(:)) == 0
+        %    ima_weights(a+2, a+2) = 1;
+        %else
+        %    ima_weights(a+2, a+2) = max(ima_weights(:));
+        %end
         weight = 'weight';
         switchweights();
         set(get(g.axes5,'Children'), 'ButtonDownFcn', ...

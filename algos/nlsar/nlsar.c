@@ -264,7 +264,7 @@ static sardata* nlsar_core(const sardata*		input,
     for (x = 0; x < M; ++x)
       for (y = 0; y < N; ++y)
 	{
-	  FLTDATA_ACCESS(outlook, x, y, 0) = 1;
+	  FLTDATA_ACCESS(outlook, x, y, 0) = 0;
 	  FLTDATA_ACCESS(outhW, x, y, 0) = 1;
 	  FLTDATA_ACCESS(outhP, x, y, 0) = hPmin;
 	  FLTDATA_ACCESS(outS, x, y, 0) = 0;

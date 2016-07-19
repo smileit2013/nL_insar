@@ -63,9 +63,10 @@ void spirale(int hW, int2* shifts, int* lengths, int hStep)
     {
       for (idx = 1; idx < lengths[hW]; ++idx)
 	{
-	  x = shifts[idx][0] + rand() % 3 - 1;
-	  y = shifts[idx][1] + rand() % 3 - 1;
-	  if ((x+hW+2)*(2*hW+3)+(y+hW+2) < (2*hW+3)*(2*hW+3) &&
+	  x = shifts[idx][0] + rand() % (2*hStep+1) - hStep;
+	  y = shifts[idx][1] + rand() % (2*hStep+1) - hStep;
+	  if (0 <= (x+hW+2) && (x+hW+2) < (2*hW+3) &&
+	      0 <= (y+hW+2) && (y+hW+2) < (2*hW+3) &&
 	      !mask[(x+hW+2)*(2*hW+3)+(y+hW+2)])
 	    {
 	      mask[(x+hW+2)*(2*hW+3)+(y+hW+2)] = 1;

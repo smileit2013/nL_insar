@@ -54,6 +54,7 @@
 */
 
 #include <mex.h>
+#include <matrix.h>
 #include <time.h>
 #ifdef OMP
 # include <omp.h>
@@ -76,6 +77,7 @@ waitbar *waitbar_create(double fraction, char *message)
 {
   mxArray* error;
   waitbar *h;
+  mxArray *opt;
 
   h = mxMalloc(sizeof(waitbar));
   h->fraction = mxCreateDoubleScalar(fraction);
@@ -85,6 +87,11 @@ waitbar *waitbar_create(double fraction, char *message)
   h->inputs[0] = h->fraction;
   h->inputs[1] = h->message;
   error = mexCallMATLABWithTrap(1, h->outputs, 2, h->inputs, "waitbar");
+  /* set(h, 'WindowStyle', 'modal'); */
+  opt = mxCreateString("modal");
+  mxSetProperty(h->outputs[0], 0, "WindowStyle", opt);
+  mxDestroyArray(opt);
+  mexCallMATLABWithTrap(0, NULL, 0, NULL, "drawnow");
   if (error)
     return NULL;
 
@@ -114,15 +121,16 @@ void waitbar_update(double fraction, waitbar *h, char *message)
       h->inputs[2] = h->message;
       mexCallMATLABWithTrap(0, h->outputs, 3, h->inputs, "waitbar");
     }
+  mexCallMATLABWithTrap(0, NULL, 0, NULL, "drawnow");
 }
 
 void waitbar_destroy(waitbar *h)
 {
   if (h == NULL) return;             /* nothing to do */
-  h->inputs [0] = h->handle;
+  h->inputs[0] = h->handle;
   mxDestroyArray(h->fraction);      /* free the internal mxArrays */
   mxDestroyArray(h->message);
-  mexCallMATLABWithTrap(0, h->outputs, 1, h->inputs, "close");
+  mexCallMATLABWithTrap(0, NULL, 1, h->inputs, "close");
   mxDestroyArray(h->handle);
   mxFree(h);
 }

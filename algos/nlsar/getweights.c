@@ -82,9 +82,9 @@ static fltdata* getweights_core(const sardata*			input,
   int k, s;
   int dx, dy, x_dx, y_dy;
   float d, sum_w, w;
-  float L = stats->L*(2*S+1)*(2*S+1);
+  float L = stats->L;
 
-  k = hP-stats->hPmin;
+  k = hP - stats->hPmin;
 
   { // Allocations
     binput = sardata_dup(input);
@@ -101,7 +101,7 @@ static fltdata* getweights_core(const sardata*			input,
     for (i = 0; i < 2*hW+1; ++i)
       for (j = 0; j < 2*hW+1; ++j)
 	FLTDATA_ACCESS(outweights, i, j, 0) = 0;
-    FLTDATA_ACCESS(outweights, hW, hW , 0) = 1;
+    FLTDATA_ACCESS(outweights, hW, hW, 0) = 1;
     sum_w += 1;
 
     // Other pixels
@@ -127,8 +127,12 @@ static fltdata* getweights_core(const sardata*			input,
 						   MOD(x_dx + i, M), MOD(y_dy + j, N)));
 	  w = phi(d, SARSIMSTATS_ACCESS(stats, S, k, l), 1.0);
 	  w *= expf(-(dx*dx+dy*dy)/(2*hP+1.5)/(2*hP+1.5));
-	  FLTDATA_ACCESS(outweights, hW + dx, hW + dy, 0) = w;
-	  sum_w += w;
+	  if ((0 <= hW + dx && hW + dx < 2*hW + 1) &&
+	      (0 <= hW + dy && hW + dy < 2*hW + 1))
+	    {
+	      FLTDATA_ACCESS(outweights, hW + dx, hW + dy, 0) = w;
+	      sum_w += w;
+	    }
 	}
   }
   for (i = 0; i < 2*hW+1; ++i)
@@ -146,17 +150,18 @@ fltdata* sargetweights(const sardata* input,
 		       int hW, int hP, int S, float alpha)
 {
   sardata* subinput;
-  int x1, y1, x2, y2, w, h;
+  int x1, y1, x2, y2, w, h, hWmax;
 
   if (!(0 <= x && x <= input->M && 0 <= y && y <= input->N))
     {
       sarerror_msg("Index out of bounds");
       return NULL;
     }
-  x1 = MAX(x - 2*hW, 0);
-  x2 = MIN(x + 2*hW, input->M - 1);
-  y1 = MAX(y - 2*hW, 0);
-  y2 = MIN(y + 2*hW, input->N - 1);
+  hWmax = stats->hWmax;
+  x1 = MAX(x - (2*hWmax+1), 0);
+  x2 = MIN(x + (2*hWmax+1), input->M - 1);
+  y1 = MAX(y - (2*hWmax+1), 0);
+  y2 = MIN(y + (2*hWmax+1), input->N - 1);
   w = x2 - x1 + 1;
   h = y2 - y1 + 1;
   subinput   = sardata_alloc_size(w, h, input->D);

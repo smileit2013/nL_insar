@@ -1,0 +1,8 @@
+*.o
+*.so
+*.mexa64
+*.rat
+*.pdf
+.cyg*
+lib
+win64

@@ -56,7 +56,7 @@ int sarwaitbar_std_update(void* init_time, int percent)
 {
   float spent_time = time(NULL) - * (int*) init_time;
   float remaining_time = spent_time / percent * (100. - percent);
-  sarprintf_std_ret("|%.*s%.*s| %00d%%",
+  sarprintf_std_ret("|%.*s%.*s| %00d%% ",
 		percent / 2,         "==================================================",
 		(50 - percent / 2),  "                                                  ",
 		percent);
