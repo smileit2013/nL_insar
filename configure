@@ -37,7 +37,7 @@
 ##
 ##
 ## Started on  Wed Jul 24 14:53:54 2013 Charles-Alban Deledalle
-## Last update Wed Jul 20 00:31:32 2016 Charles-Alban Deledalle
+## Last update Thu Jul 21 00:25:04 2016 Charles-Alban Deledalle
 ##
 
 # does the same as "readlink -f" which is not
@@ -302,28 +302,48 @@ DOCLI=1
 
 printf 'Checking for lapack '
 if [ "$DOLAPACK" = "1" ] ; then
-    LAPACK_PATH=`searchlib liblapack.$LDEXT`
-    if [ "$?" = "0" ] ; then
-	CFLAGS_COMMON="-DLAPACK -I`readlinkrec $LAPACK_PATH/../include` $CFLAGS_COMMON"
-	LDFLAGS_COMMON="-llapack -L$LAPACK_PATH $LDFLAGS_COMMON"
-	printf '[ok]\n'
-    else
-	printf '[ko]\n'
-    fi
+    case `uname` in
+	'CYGWIN'*)
+	    LAPACK_PATH=win64/lib/
+	    CFLAGS_COMMON="-DLAPACK -I`readlinkrec $LAPACK_PATH/../include` $CFLAGS_COMMON"
+	    LDFLAGS_COMMON="-lgfortran -lblaslapack -L$LAPACK_PATH $LDFLAGS_COMMON"
+	    printf '[ok]\n'
+	    ;;
+	*)
+	    LAPACK_PATH=`searchlib liblapack.$LDEXT`
+	    if [ "$?" = "0" ] ; then
+		CFLAGS_COMMON="-DLAPACK -I`readlinkrec $LAPACK_PATH/../include` $CFLAGS_COMMON"
+		LDFLAGS_COMMON="-llapack -L$LAPACK_PATH $LDFLAGS_COMMON"
+		printf '[ok]\n'
+	    else
+		printf '[ko]\n'
+	    fi
+	    ;;
+    esac
 else
     printf '[disable]\n'
 fi
 
 printf 'Checking for blas '
 if [ "$DOBLAS" = "1" ] ; then
-    BLAS_PATH=`searchlib libblas.$LDEXT`
-    if [ "$?" = "0" ] ; then
-	CFLAGS_COMMON="-DBLAS -I`readlinkrec $BLAS_PATH/../include` $CFLAGS_COMMON"
-	LDFLAGS_COMMON="-lblas -L$BLAS_PATH $LDFLAGS_COMMON"
-	printf '[ok]\n'
-    else
-	printf '[ko]\n'
-    fi
+    case `uname` in
+	'CYGWIN'*)
+	    BLAS_PATH=win64/lib/
+	    CFLAGS_COMMON="-DBLAS -I`readlinkrec $BLAS_PATH/../include` $CFLAGS_COMMON"
+	    LDFLAGS_COMMON="-lblaslapack -L$BLAS_PATH $LDFLAGS_COMMON"
+	    printf '[ok]\n'
+	    ;;
+	*)
+	    BLAS_PATH=`searchlib libblas.$LDEXT`
+	    if [ "$?" = "0" ] ; then
+		CFLAGS_COMMON="-DBLAS -I`readlinkrec $BLAS_PATH/../include` $CFLAGS_COMMON"
+		LDFLAGS_COMMON="-lblas -L$BLAS_PATH $LDFLAGS_COMMON"
+		printf '[ok]\n'
+	    else
+		printf '[ko]\n'
+	    fi
+	    ;;
+    esac
 else
     printf '[disable]\n'
 fi
@@ -494,7 +514,7 @@ if [ "$DOMEX" = "1" ] ; then
 	LDFLAGS_MEX=$LDFLAGS_COMMON
 	case `uname` in
 	    'CYGWIN'*)
-		LDFLAGS_MEX="LINKFLAGS='-lmwblas -lmwlapack -fopenmp -shared'"
+		LDFLAGS_MEX="LINKFLAGS='-fopenmp -shared'"
 		;;
 	    *)
 		if [ "$DOFFTW3F" = "1" ] ; then
