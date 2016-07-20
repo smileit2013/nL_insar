@@ -1,3 +1,7 @@
+#ifdef __MINGW32__
+typedef unsigned short char16_t;
+#endif
+
 #include <mex.h>
 #include <string.h>
 #include "data/sardata.h"

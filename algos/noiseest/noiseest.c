@@ -43,7 +43,7 @@
 **
 **
 ** Started on  Mon Aug 19 09:39:49 2013 Charles-Alban Deledalle
-** Last update Wed Jul 15 11:58:54 2015 Charles-Alban Deledalle
+** Last update Wed Jul 20 23:25:46 2016 Charles-Alban Deledalle
 */
 
 #include <stdlib.h>
@@ -51,7 +51,6 @@
 #include <string.h>
 #include <math.h>
 #include <complex.h>
-#include <fftw3.h>
 #include "tools/sarerror.h"
 #include "tools/mathtools.h"
 #include "algos/noiseest/noiseest.h"

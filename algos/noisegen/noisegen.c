@@ -37,14 +37,13 @@
 **
 **
 ** Started on  Mon Aug 19 09:39:49 2013 Charles-Alban Deledalle
-** Last update Wed Jul 20 17:53:46 2016 Charles-Alban Deledalle
+** Last update Wed Jul 20 23:26:42 2016 Charles-Alban Deledalle
 */
 
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
 #include <complex.h>
-#include <fftw3.h>
 #include "tools/sarerror.h"
 #include "tools/mathtools.h"
 #include "algos/noisegen/noisegen.h"

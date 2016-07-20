@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:46:54 2013 Charles-Alban Deledalle
-** Last update Mon Jul 18 15:55:16 2016 Charles-Alban Deledalle
+** Last update Wed Jul 20 23:26:50 2016 Charles-Alban Deledalle
 */
 
 #include <stdlib.h>
@@ -45,7 +45,6 @@
 #include <stdarg.h>
 #include <math.h>
 #include <complex.h>
-#include <fftw3.h>
 #include <time.h>
 #ifdef OMP
 # include <omp.h>
