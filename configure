@@ -112,6 +112,7 @@ is64bits()
 # Get options
 # Set prefix
 PREFIX="/usr/"
+DOFFTW3F=0
 DOBLAS=1
 DOLAPACK=1
 DOGSL=0
@@ -123,6 +124,9 @@ DOIDL=1
 DOPOLSARPRO=0
 while [ $# -gt 0 ] ; do
     case $1 in
+	--disable-fftw3f)
+	    DOBFFTW3F=0
+	    ;;
 	--disable-blas)
 	    DOBLAS=0
 	    ;;
@@ -146,6 +150,9 @@ while [ $# -gt 0 ] ; do
 	    ;;
 	--disable-idl)
             DOIDL=0
+	    ;;
+	--enable-fftw3f)
+	    DOBFFTW3F=0
 	    ;;
 	--enable-blas)
 	    DOBLAS=1
@@ -350,20 +357,24 @@ else
 fi
 
 printf 'Checking for fftw3f '
-FFTW3F_PATH=`searchlib libfftw3f.$LDEXT2`
-if [ "$?" = "0" ] ; then
-    for try in "$FFTW3F_PATH/../include" "$FFTW3F_PATH" ; do
-	if [ -f "$try/fftw3.h" ] ; then
-	    CFLAGS_COMMON="-I`readlinkrec $try` $CFLAGS_COMMON"
-	fi
-    done
-    CFLAGS_COMMON="-DFFTW3F $CFLAGS_COMMON"
-    LDFLAGS_COMMON="-lpthread -lfftw3f -L$FFTW3F_PATH $LDFLAGS_COMMON"
-    printf '[ok]\n'
+if [ "$DOFFTW3F" = "1" ] ; then
+    FFTW3F_PATH=`searchlib libfftw3f.$LDEXT2`
+    if [ "$?" = "0" ] ; then
+	for try in "$FFTW3F_PATH/../include" "$FFTW3F_PATH" ; do
+	    if [ -f "$try/fftw3.h" ] ; then
+		CFLAGS_COMMON="-I`readlinkrec $try` $CFLAGS_COMMON"
+	    fi
+	done
+	CFLAGS_COMMON="-DFFTW3F $CFLAGS_COMMON"
+	LDFLAGS_COMMON="-lpthread -lfftw3f -L$FFTW3F_PATH $LDFLAGS_COMMON"
+	printf '[ok]\n'
+    else
+	printf '[ko]\n'
+	printf 'Configuration failed\n'
+	exit 2
+    fi
 else
-    printf '[ko]\n'
-    printf 'Configuration failed\n'
-    exit 2
+    printf '[disable]\n'
 fi
 
 printf 'Checking for python '

@@ -42,10 +42,91 @@
 
 #include <stdlib.h>
 #include <complex.h>
-#include <fftw3.h>
+#ifdef FFTW3F
+# include <fftw3.h>
+#endif
 #include "data/fltdata.h"
 #include "tools/mathtools.h"
 #include "carfilter.h"
+
+
+#ifndef FFTW3F
+
+fltdata* fltboxcar(const fltdata* input, fltdata* output, int hWx, int hWy)
+{
+  int M = input->M;
+  int N = input->N;
+  int D = input->D;
+  int di, dj, i_di, j_dj;
+  int i, j, k;
+  float norm, w;
+
+
+  output = fltdata_realloc_size(output, M, N, D);
+  for (i = 0; i < M; ++i)
+    for (j = 0; j < N; ++j)
+      for (k = 0; k < D; ++k)
+	FLTDATA_ACCESS(output, i, j, k) = 0;
+  norm = 0;
+  for (di = -hWx; di <= hWx; ++di)
+    for (dj = -hWy; dj <= hWy; ++dj)
+      norm += 1;
+  for (di = -hWx; di <= hWx; ++di)
+    for (dj = -hWy; dj <= hWy; ++dj)
+	{
+	  w = 1. / norm;
+	  for (i = 0; i < M; ++i)
+	    for (j = 0; j < N; ++j)
+	      {
+		i_di = MOD(i + di, M);
+		j_dj = MOD(j + dj, N);
+		for (k = 0; k < D; ++k)
+		  FLTDATA_ACCESS(output, i, j, k) +=
+		    w * FLTDATA_ACCESS(input, i_di, j_dj, k);
+	      }
+	}
+  return output;
+}
+
+fltdata* fltdiskcar(const fltdata* input, fltdata* output, int hW)
+{
+  int M = input->M;
+  int N = input->N;
+  int D = input->D;
+  int di, dj, i_di, j_dj;
+  int i, j, k;
+  float norm, w;
+
+
+  output = fltdata_realloc_size(output, M, N, D);
+  for (i = 0; i < M; ++i)
+    for (j = 0; j < N; ++j)
+      for (k = 0; k < D; ++k)
+	FLTDATA_ACCESS(output, i, j, k) = 0;
+  norm = 0;
+  for (di = -hW; di <= hW; ++di)
+    for (dj = -hW; dj <= hW; ++dj)
+      if (di * di + dj * dj <= (hW+0.5) * (hW+0.5))
+	norm += 1;
+  for (di = -hW; di <= hW; ++di)
+    for (dj = -hW; dj <= hW; ++dj)
+      if (di * di + dj * dj <= (hW+0.5) * (hW+0.5))
+	{
+	  w = 1. / norm;
+	  for (i = 0; i < M; ++i)
+	    for (j = 0; j < N; ++j)
+	      {
+		i_di = MOD(i + di, M);
+		j_dj = MOD(j + dj, N);
+		for (k = 0; k < D; ++k)
+		  FLTDATA_ACCESS(output, i, j, k) +=
+		    w * FLTDATA_ACCESS(input, i_di, j_dj, k);
+	      }
+	}
+  return output;
+}
+
+#else
 
 fltdata* fltboxcar(const fltdata* input, fltdata* output, int hWx, int hWy)
 {
@@ -193,3 +274,5 @@ fltdata* fltdiskcar(const fltdata* input, fltdata* output, int hW)
 
   return output;
 }
+
+#endif

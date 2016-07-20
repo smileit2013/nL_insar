@@ -57,7 +57,7 @@ typedef struct
   int    M;
   int    N;
   int    D;
-  float complex* array;
+  float	 complex* array;
   char	 extra[SAR_EXTRA_SIZE];
 } sardata;
 

@@ -170,7 +170,7 @@ int sarwaitbar_matlab_update(void* handle, int percent)
     return 1;
 #endif //!OMP
   if (spent_time > 7)
-    sprintf(msg, "Please wait (%d%%, remaining time %d secs)", percent, (int) remaining_time);
+    sprintf(msg, "Please wait (%d%%, remaining %d secs)", percent, (int) remaining_time);
   else
     sprintf(msg, "Please wait (%d%%)", percent);
   waitbar_update(((double) percent) / 100., ((time_and_waitbar*) handle)->hwait, msg);

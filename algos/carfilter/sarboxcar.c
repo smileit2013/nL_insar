@@ -42,11 +42,54 @@
 
 #include <stdlib.h>
 #include <complex.h>
-#include <fftw3.h>
+#ifdef FFTW3F
+# include <fftw3.h>
+#endif
 #include <math.h>
 #include "data/sardata.h"
 #include "tools/mathtools.h"
 #include "carfilter.h"
+
+#ifndef FFTW3F
+
+sardata* sarboxcar(const sardata* input, sardata* output, int hWx, int hWy)
+{
+  int M = input->M;
+  int N = input->N;
+  int D = input->D;
+  int di, dj, i_di, j_dj;
+  int i, j, k, l;
+  float norm, w;
+
+  output = sardata_realloc_size(output, M, N, D);
+  for (i = 0; i < M; ++i)
+    for (j = 0; j < N; ++j)
+      for (k = 0; k < D; ++k)
+	for (l = 0; l < D; ++l)
+	  SARDATA_ACCESS(output, i, j, k, l) = 0;
+  norm = 0;
+  for (di = -hWx; di <= hWx; ++di)
+    for (dj = -hWy; dj <= hWy; ++dj)
+      norm += 1.;
+  for (di = -hWx; di <= hWx; ++di)
+    for (dj = -hWy; dj <= hWy; ++dj)
+	{
+	  w = 1. / norm;
+	  for (i = 0; i < M; ++i)
+	    for (j = 0; j < N; ++j)
+	      {
+		i_di = MOD(i + di, M);
+		j_dj = MOD(j + dj, N);
+		for (k = 0; k < D; ++k)
+		  for (l = 0; l < D; ++l)
+		    SARDATA_ACCESS(output, i, j, k, l) +=
+		      w * SARDATA_ACCESS(input, i_di, j_dj, k, l);
+	      }
+	}
+  return output;
+}
+
+#else
 
 sardata* sarboxcar(const sardata* input, sardata* output, int hWx, int hWy)
 {
@@ -105,242 +148,4 @@ sardata* sarboxcar(const sardata* input, sardata* output, int hWx, int hWy)
   return output;
 }
 
-sardata* sardiagcar(const sardata* input, sardata* output, float diag, int hWx, int hWy)
-{
-  int M = input->M;
-  int N = input->N;
-  int D = input->D;
-  int di, dj, t, i_di, j_dj;
-  int norm;
-
-  fftwf_plan plan;
-
-  int sizes[4];
-  sizes[0] = M;
-  sizes[1] = N;
-  sizes[2] = D;
-  sizes[3] = D;
-
-  output = sardata_realloc_size(output, M, N, D);
-  output = sardata_copy(input, output);
-
-  fftwf_complex* kernel = fftwf_malloc(M * N * D * D * sizeof(fftwf_complex));
-  for (t = 0; t < M * N * D * D; ++t)
-    kernel[t] = 0;
-  norm = 0;
-  for (di = -hWx; di <= hWx; ++di)
-    for (dj = -hWy; dj <= hWy; ++dj)
-      {
-	i_di = MOD(di, M);
-	j_dj = MOD(dj + (int) round(diag * di), N);
-	kernel[((i_di * N + j_dj) * D) * D] = 1;
-	norm++;
-      }
-  plan = fftwf_plan_dft(4, sizes,
-			kernel, kernel,
-			FFTW_FORWARD, FFTW_ESTIMATE);
-  fftwf_execute(plan);
-  fftwf_destroy_plan(plan);
-
-  plan = fftwf_plan_dft(4, sizes,
-			output->array, output->array,
-			FFTW_FORWARD, FFTW_ESTIMATE);
-  fftwf_execute(plan);
-  fftwf_destroy_plan(plan);
-
-  for (t = 0; t < M * N * D * D; ++t)
-    output->array[t] *= conj(kernel[t]) / (M * N * D * D) / norm;
-
-  plan = fftwf_plan_dft(4, sizes,
-			output->array, output->array,
-			FFTW_BACKWARD, FFTW_ESTIMATE);
-  fftwf_execute(plan);
-  fftwf_destroy_plan(plan);
-  fftwf_free(kernel);
-  fftwf_cleanup();
-
-  return output;
-}
-
-// This function is a boxfilter without the 4 corners.
-// Remark that the number of pixels is
-//    (2hP+1) * (2hP+1) - 4 = (2hP-1) * (2hP+3)
-// e.g., a 3x3 box without corners has the same area as a 1x5
-// e.g., a 5x5 box without corners has the same area as a 3x7
-// e.g., a 7x7 box without corners has the same area as a 5x9
-sardata* sarcboxcar(const sardata* input, sardata* output, int hWx, int hWy)
-{
-  int M = input->M;
-  int N = input->N;
-  int D = input->D;
-  int di, dj, t, i_di, j_dj;
-  int norm;
-
-  fftwf_plan plan;
-
-  int sizes[4];
-  sizes[0] = M;
-  sizes[1] = N;
-  sizes[2] = D;
-  sizes[3] = D;
-
-  output = sardata_realloc_size(output, M, N, D);
-  output = sardata_copy(input, output);
-
-  fftwf_complex* kernel = fftwf_malloc(M * N * D * D * sizeof(fftwf_complex));
-  for (t = 0; t < M * N * D * D; ++t)
-    kernel[t] = 0;
-  norm = 0;
-  for (di = -hWx; di <= hWx; ++di)
-    for (dj = -hWy; dj <= hWy; ++dj)
-      if (!(abs(di) == hWx && abs(dj) == hWy))
-	{
-	  i_di = MOD(di, M);
-	  j_dj = MOD(dj, N);
-	  kernel[((i_di * N + j_dj) * D) * D] = 1;
-	  norm++;
-	}
-  plan = fftwf_plan_dft(4, sizes,
-			kernel, kernel,
-			FFTW_FORWARD, FFTW_ESTIMATE);
-  fftwf_execute(plan);
-  fftwf_destroy_plan(plan);
-
-  plan = fftwf_plan_dft(4, sizes,
-			output->array, output->array,
-			FFTW_FORWARD, FFTW_ESTIMATE);
-  fftwf_execute(plan);
-  fftwf_destroy_plan(plan);
-
-  for (t = 0; t < M * N * D * D; ++t)
-    output->array[t] *= conj(kernel[t]) / (M * N * D * D) / norm;
-
-  plan = fftwf_plan_dft(4, sizes,
-			output->array, output->array,
-			FFTW_BACKWARD, FFTW_ESTIMATE);
-  fftwf_execute(plan);
-  fftwf_destroy_plan(plan);
-  fftwf_free(kernel);
-  fftwf_cleanup();
-
-  return output;
-}
-
-sardata* sarcdiagcar(const sardata* input, sardata* output, float diag, int hWx, int hWy)
-{
-  int M = input->M;
-  int N = input->N;
-  int D = input->D;
-  int di, dj, t, i_di, j_dj;
-  int norm;
-
-  fftwf_plan plan;
-
-  int sizes[4];
-  sizes[0] = M;
-  sizes[1] = N;
-  sizes[2] = D;
-  sizes[3] = D;
-
-  output = sardata_realloc_size(output, M, N, D);
-  output = sardata_copy(input, output);
-
-  fftwf_complex* kernel = fftwf_malloc(M * N * D * D * sizeof(fftwf_complex));
-  for (t = 0; t < M * N * D * D; ++t)
-    kernel[t] = 0;
-  norm = 0;
-  for (di = -hWx; di <= hWx; ++di)
-    for (dj = -hWy; dj <= hWy; ++dj)
-      if (!(abs(di) == hWx && abs(dj) == hWy))
-	{
-	  i_di = MOD(di, M);
-	  j_dj = MOD(dj + (int) round(diag * di), N);
-	  kernel[((i_di * N + j_dj) * D) * D] = 1;
-	  norm++;
-	}
-  plan = fftwf_plan_dft(4, sizes,
-			kernel, kernel,
-			FFTW_FORWARD, FFTW_ESTIMATE);
-  fftwf_execute(plan);
-  fftwf_destroy_plan(plan);
-
-  plan = fftwf_plan_dft(4, sizes,
-			output->array, output->array,
-			FFTW_FORWARD, FFTW_ESTIMATE);
-  fftwf_execute(plan);
-  fftwf_destroy_plan(plan);
-
-  for (t = 0; t < M * N * D * D; ++t)
-    output->array[t] *= conj(kernel[t]) / (M * N * D * D) / norm;
-
-  plan = fftwf_plan_dft(4, sizes,
-			output->array, output->array,
-			FFTW_BACKWARD, FFTW_ESTIMATE);
-  fftwf_execute(plan);
-  fftwf_destroy_plan(plan);
-  fftwf_free(kernel);
-  fftwf_cleanup();
-
-  return output;
-}
-
-sardata* sarcrosscar(const sardata* input, sardata* output, int hWx, int hWy)
-{
-  int M = input->M;
-  int N = input->N;
-  int D = input->D;
-  int di, dj, t, i_di, j_dj;
-  int norm;
-
-  fftwf_plan plan;
-
-  int sizes[4];
-  sizes[0] = M;
-  sizes[1] = N;
-  sizes[2] = D;
-  sizes[3] = D;
-
-  output = sardata_realloc_size(output, M, N, D);
-  output = sardata_copy(input, output);
-
-  fftwf_complex* kernel = fftwf_malloc(M * N * D * D * sizeof(fftwf_complex));
-  for (t = 0; t < M * N * D * D; ++t)
-    kernel[t] = 0;
-  norm = 0;
-  for (di = -hWx; di <= hWx; ++di)
-      {
-	i_di = MOD(di, M);
-	kernel[((i_di * N + 0) * D) * D] = 1;
-	norm++;
-      }
-  for (dj = -hWy; dj <= hWy; ++dj)
-    {
-      j_dj = MOD(dj, N);
-      kernel[((0 * N + j_dj) * D) * D] = 1;
-      norm++;
-    }
-  plan = fftwf_plan_dft(4, sizes,
-			kernel, kernel,
-			FFTW_FORWARD, FFTW_ESTIMATE);
-  fftwf_execute(plan);
-  fftwf_destroy_plan(plan);
-
-  plan = fftwf_plan_dft(4, sizes,
-			output->array, output->array,
-			FFTW_FORWARD, FFTW_ESTIMATE);
-  fftwf_execute(plan);
-  fftwf_destroy_plan(plan);
-
-  for (t = 0; t < M * N * D * D; ++t)
-    output->array[t] *= conj(kernel[t]) / (M * N * D * D) / norm;
-
-  plan = fftwf_plan_dft(4, sizes,
-			output->array, output->array,
-			FFTW_BACKWARD, FFTW_ESTIMATE);
-  fftwf_execute(plan);
-  fftwf_destroy_plan(plan);
-  fftwf_free(kernel);
-  fftwf_cleanup();
-
-  return output;
-}
+#endif

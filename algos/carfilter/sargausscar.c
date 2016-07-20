@@ -42,13 +42,56 @@
 
 #include <stdlib.h>
 #include <complex.h>
-#include <fftw3.h>
+#ifdef FFTW3F
+# include <fftw3.h>
+#endif
 #include <math.h>
 #include "data/sardata.h"
 #include "tools/mathtools.h"
 #include "carfilter.h"
 
 #define PI (3.14159265358979311599796346854419)
+
+#ifndef FFTW3F
+
+sardata* sargausscar(const sardata* input, sardata* output, int hW)
+{
+  int M = input->M;
+  int N = input->N;
+  int D = input->D;
+  int di, dj, i_di, j_dj;
+  int i, j, k, l;
+  float norm, w;
+
+  output = sardata_realloc_size(output, M, N, D);
+  for (i = 0; i < M; ++i)
+    for (j = 0; j < N; ++j)
+      for (k = 0; k < D; ++k)
+	for (l = 0; l < D; ++l)
+	  SARDATA_ACCESS(output, i, j, k, l) = 0;
+  norm = 0;
+  for (di = -hW; di <= hW; ++di)
+    for (dj = -hW; dj <= hW; ++dj)
+      norm += expf(-PI * (di * di + dj * dj) / (hW+0.5) / (hW+0.5));
+  for (di = -hW; di <= hW; ++di)
+    for (dj = -hW; dj <= hW; ++dj)
+	{
+	  w = expf(-PI * (di * di + dj * dj) / (hW+0.5) / (hW+0.5)) / norm;
+	  for (i = 0; i < M; ++i)
+	    for (j = 0; j < N; ++j)
+	      {
+		i_di = MOD(i + di, M);
+		j_dj = MOD(j + dj, N);
+		for (k = 0; k < D; ++k)
+		  for (l = 0; l < D; ++l)
+		    SARDATA_ACCESS(output, i, j, k, l) +=
+		      w * SARDATA_ACCESS(input, i_di, j_dj, k, l);
+	      }
+	}
+  return output;
+}
+
+#else
 
 sardata* sargausscar(const sardata* input, sardata* output, int hW)
 {
@@ -107,3 +150,5 @@ sardata* sargausscar(const sardata* input, sardata* output, int hW)
 
   return output;
 }
+
+#endif

@@ -47,12 +47,8 @@
 #include "data/fltdata.h"
 
 sardata* sarboxcar(const sardata*	input, sardata* output, int hWx, int hWy);
-sardata* sarcboxcar(const sardata*	input, sardata* output, int hWx, int hWy);
 sardata* sardiskcar(const sardata*	input, sardata* output, int hW);
 sardata* sargausscar(const sardata*	input, sardata* output, int hW);
-sardata* sardiagcar(const sardata*	input, sardata* output, float diag, int hWx, int hWy);
-sardata* sarcdiagcar(const sardata*	input, sardata* output, float diag, int hWx, int hWy);
-sardata* sarcrosscar(const sardata*	input, sardata* output, int hWx, int hWy);
 
 fltdata* fltboxcar(const fltdata*	input, fltdata* output, int hWx, int hWy);
 fltdata* fltdiskcar(const fltdata*	input, fltdata* output, int hW);
