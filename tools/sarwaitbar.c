@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 14:44:11 2013 Charles-Alban Deledalle
-** Last update Tue Jul 19 18:51:05 2016 Charles-Alban Deledalle
+** Last update Wed Jul 20 18:36:17 2016 Charles-Alban Deledalle
 */
 
 #include <stdlib.h>
@@ -61,7 +61,7 @@ int sarwaitbar_std_update(void* init_time, int percent)
 		(50 - percent / 2),  "                                                  ",
 		percent);
   if (spent_time > 7)
-    sarprintf_std("  (remaining time %d secs)          ", (int) remaining_time);
+    sarprintf_std("(remaining %d secs)   ", (int) remaining_time);
   return 0;
 }
 

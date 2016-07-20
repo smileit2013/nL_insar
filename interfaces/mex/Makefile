@@ -81,7 +81,7 @@ depend:
 	done >> $(MAKEFILE_DEPS)
 
 clean:
-	rm -f *.o *~ $(DST)
+	rm -f *.o *~ $(DST) *.mex*
 
 distclean: clean
 	rm -f $(TARGETS) $(MAKEFILE_DEPS)

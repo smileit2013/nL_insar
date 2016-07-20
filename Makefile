@@ -37,7 +37,7 @@
 ##
 ##
 ## Started on  Wed Jul 24 14:55:39 2013 Charles-Alban Deledalle
-## Last update Wed Jul 13 11:29:21 2016 Charles-Alban Deledalle
+## Last update Wed Jul 20 17:07:15 2016 Charles-Alban Deledalle
 ##
 
 MAKEFILE_RULES=Makefile.rules
@@ -137,4 +137,4 @@ distclean: clean
 	[ "$(DOPYTHON3)" != "1" ]   || make -C interfaces/python3 distclean
 	[ "$(DOPOLSARPRO)" != "1" ] || make -C interfaces/polsarpro distclean
 	[ "$(DODOC)" != "1" ]       || make -C doc distclean
-	rm -f $(TARGETS) $(MAKEFILE_RULES) $(MAKEFILE_DEPS)
+	rm -f $(TARGETS) $(MAKEFILE_RULES) $(MAKEFILE_DEPS) lib/*

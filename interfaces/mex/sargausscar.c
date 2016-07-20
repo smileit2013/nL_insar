@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 16:04:59 2013 Charles-Alban Deledalle
-** Last update Wed Jul 20 12:21:59 2016 Charles-Alban Deledalle
+** Last update Wed Jul 20 18:48:27 2016 Charles-Alban Deledalle
 */
 
 #ifdef __MINGW32__
@@ -48,6 +48,7 @@ typedef unsigned short char16_t;
 #include <string.h>
 #include "data/sardata.h"
 #include "tools/sarerror.h"
+#include "tools/sarprintf.h"
 #include "algos/carfilter/carfilter.h"
 
 static void usage()
@@ -109,9 +110,7 @@ void mexFunction(int nlhs, mxArray *plhs[],
       mexErrMsgTxt(sarerror);
       return;
     }
-  sarprintf("HERE\n");
   output = sargausscar(input, output, hW);
-  sarprintf("THERE\n");
   if (nlhs >= 1)
     {
       mwSize sizes[4];
