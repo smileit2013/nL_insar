@@ -494,18 +494,20 @@ if [ "$DOMEX" = "1" ] ; then
 	LDFLAGS_MEX=$LDFLAGS_COMMON
 	case `uname` in
 	    'CYGWIN'*)
-		LDFLAGS_MEX="LINKFLAGS='-lmwblas -lmwlapack -lmwfftw3f -fopenmp -shared'"
+		LDFLAGS_MEX="LINKFLAGS='-lmwblas -lmwlapack -fopenmp -shared'"
 		;;
 	    *)
-		printf 'Checking for linking matlab with static fftw3f '
-		STATICLIBS_FFTW3F_PATH=`searchlib libfftw3f.a`
-		if [ "$?" = "0" ] ; then
-		    STATICLIBS_MEX="$STATICLIBS_FFTW3F_PATH/libfftw3f.a $STATICLIBS_MEX"
-		    LDFLAGS_MEX=`echo $LDFLAGS_MEX | \
+		if [ "$DOFFTW3F" = "1" ] ; then
+		    printf 'Checking for linking matlab with static fftw3f '
+		    STATICLIBS_FFTW3F_PATH=`searchlib libfftw3f.a`
+		    if [ "$?" = "0" ] ; then
+			STATICLIBS_MEX="$STATICLIBS_FFTW3F_PATH/libfftw3f.a $STATICLIBS_MEX"
+			LDFLAGS_MEX=`echo $LDFLAGS_MEX | \
 	                         sed -s 's/[^[:blank:]]*fftw3f[^[:blank:]]*//g'`
-		    printf '[ok]\n'
-		else
-		    printf '[ko]\n'
+			printf '[ok]\n'
+		    else
+			printf '[ko]\n'
+		    fi
 		fi
 		if [ "$DOLAPACK" = "1" ] ; then
 		    printf 'Checking for linking matlab with static gfortran '
