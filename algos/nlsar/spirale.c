@@ -15,7 +15,7 @@ void spirale(int hW, int2* shifts, int* lengths, int hStep)
   idx = 0;
   for (k = 0; k <= hW; ++k)
     {
-      if (k % hStep != 0)
+      if (k > 5 && k % hStep != 0)
 	{
 	  lengths[k] = lengths[k-1];
 	  continue;
@@ -59,9 +59,9 @@ void spirale(int hW, int2* shifts, int* lengths, int hStep)
       	idx = idx - (idx - lengths[k-1]) / 2;
       lengths[k] = idx;
     }
-  if (hStep > 1)
+  if (hStep > 1 && hW >= 5-1)
     {
-      for (idx = 1; idx < lengths[hW]; ++idx)
+      for (idx = lengths[5-1]; idx < lengths[hW]; ++idx)
 	{
 	  x = shifts[idx][0] + rand() % (2*hStep+1) - hStep;
 	  y = shifts[idx][1] + rand() % (2*hStep+1) - hStep;
