@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:54:05 2013 Charles-Alban Deledalle
-** Last update Fri Jun 19 13:47:57 2015 Charles-Alban Deledalle
+** Last update Tue Jul 19 16:54:47 2016 Charles-Alban Deledalle
 */
 
 #include <stdio.h>
@@ -48,6 +48,9 @@
 #include <sys/types.h>
 #include <errno.h>
 #include <math.h>
+#ifdef __MINGW32__
+# include <io.h>
+#endif
 #include "tools/sarerror.h"
 #include "tools/mathtools.h"
 #include "sardata.h"
@@ -287,7 +290,7 @@ sardata* binread_extract(const char* dirname, sardata* sar, char swap,
 	  for (n = (sar->D == 3 ? m : 0); n < MIN(2, sar->D); ++n)
 	    {
 	      sprintf(filename, "%s/%s%d%d.bin", dirname, info->prefix, m + 1, n + 1);
-	      if (!(f = fopen(filename, "r")))
+	      if (!(f = fopen(filename, "rb")))
 		{
 		  sarerror_msg_perror("Cannot open %s file", filename);
 		  return NULL;
@@ -335,7 +338,7 @@ sardata* binread_extract(const char* dirname, sardata* sar, char swap,
 		sprintf(filename, "%s/%s%d%d.bin", dirname, info->prefix, k + 1, l + 1);
 	      else
 		sprintf(filename, "%s/%s%d%d_real.bin", dirname, info->prefix, k + 1, l + 1);
-	      if (!(f = fopen(filename, "r")))
+	      if (!(f = fopen(filename, "rb")))
 		{
 		  sarerror_msg_perror("Cannot open %s file", filename);
 		  return NULL;
@@ -361,7 +364,7 @@ sardata* binread_extract(const char* dirname, sardata* sar, char swap,
 	      if (l > k)
 		{
 		  sprintf(filename, "%s/%s%d%d_imag.bin", dirname, info->prefix, k + 1, l + 1);
-		  if (!(f = fopen(filename, "r")))
+		  if (!(f = fopen(filename, "rb")))
 		    {
 		      sarerror_msg_perror("Cannot open %s file", filename);
 		      return NULL;
@@ -413,7 +416,11 @@ int binwrite(const sardata* sar, const char* dirname, char swap)
   int i, j, k ,l;
   float tmp;
 
+#ifndef __MINGW32__
   if (mkdir(dirname, S_IRWXU) == -1 && errno != EEXIST)
+#else
+  if (mkdir(dirname) == -1 && errno != EEXIST)
+#endif
     {
       sarerror_perror();
       return 0;
@@ -477,7 +484,7 @@ int binwrite(const sardata* sar, const char* dirname, char swap)
 	  sprintf(filename, "%s/%s%d%d.bin", dirname, prefix, k + 1, l + 1);
 	else
 	  sprintf(filename, "%s/%s%d%d_real.bin", dirname, prefix, k + 1, l + 1);
-	if (!(f = fopen(filename, "w")))
+	if (!(f = fopen(filename, "wb")))
 	  {
 	    sarerror_msg_perror("Cannot create %s file", filename);
 	    return 0;
@@ -494,7 +501,7 @@ int binwrite(const sardata* sar, const char* dirname, char swap)
 	if (l > k)
 	  {
 	    sprintf(filename, "%s/%s%d%d_imag.bin", dirname, prefix, k + 1, l + 1);
-	    if (!(f = fopen(filename, "w")))
+	    if (!(f = fopen(filename, "wb")))
 	      {
 		sarerror_msg_perror("Cannot create %s file", filename);
 		return 0;

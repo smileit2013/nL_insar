@@ -37,12 +37,15 @@
 **
 **
 ** Started on  Wed Jul 24 15:53:11 2013 Charles-Alban Deledalle
-** Last update Thu Oct 10 18:02:11 2013 Charles-Alban Deledalle
+** Last update Tue Jul 19 14:04:11 2016 Charles-Alban Deledalle
 */
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef __MINGW32__
+# include <strings.h>
+#endif
 #include "tools/sarerror.h"
 #include "sardata.h"
 #include "iorat.h"

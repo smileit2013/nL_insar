@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:53:00 2013 Charles-Alban Deledalle
-** Last update Thu Oct 10 18:06:41 2013 Charles-Alban Deledalle
+** Last update Tue Jul 19 16:57:24 2016 Charles-Alban Deledalle
 */
 
 #include <stdio.h>
@@ -127,7 +127,7 @@ sardata* imaread_extract(const char* filename, sardata* sar, char swap,
 	sarerror_msg_perror("Cannot allocate array field");
 	return NULL;
       }
-  if (!(f = fopen(filename, "r")))
+  if (!(f = fopen(filename, "rb")))
     {
       sarerror_msg_perror("Cannot open %s file", filename);
       return NULL;
@@ -200,7 +200,7 @@ sardata* imwread_extract(const char* filename, sardata* sar, char swap,
 	sarerror_msg_perror("Cannot allocate array field");
 	return NULL;
       }
-  if (!(f = fopen(filename, "r")))
+  if (!(f = fopen(filename, "rb")))
     {
       sarerror_msg_perror("Cannot open %s file", filename);
       return NULL;
@@ -273,7 +273,7 @@ sardata* imsread_extract(const char* filename, sardata* sar, char swap,
 	sarerror_msg_perror("Cannot allocate array field");
 	return NULL;
       }
-  if (!(f = fopen(filename, "r")))
+  if (!(f = fopen(filename, "rb")))
     {
       sarerror_msg_perror("Cannot open %s file", filename);
       return NULL;
@@ -346,7 +346,7 @@ sardata* imfread_extract(const char* filename, sardata* sar, char swap,
 	sarerror_msg_perror("Cannot allocate array field");
 	return NULL;
       }
-  if (!(f = fopen(filename, "r")))
+  if (!(f = fopen(filename, "rb")))
     {
       sarerror_msg_perror("Cannot open %s file", filename);
       return NULL;
@@ -420,7 +420,7 @@ sardata* imdread_extract(const char* filename, sardata* sar, char swap,
 	sarerror_msg_perror("Cannot allocate array field");
 	return NULL;
       }
-  if (!(f = fopen(filename, "r")))
+  if (!(f = fopen(filename, "rb")))
     {
       sarerror_msg_perror("Cannot open %s file", filename);
       return NULL;
@@ -490,7 +490,7 @@ sardata* cxbread_extract(const char* filename, sardata* sar, char swap,
 	sarerror_msg_perror("Cannot allocate array field");
 	return NULL;
       }
-  if (!(f = fopen(filename, "r")))
+  if (!(f = fopen(filename, "rb")))
     {
       sarerror_msg_perror("Cannot open %s file", filename);
       return NULL;
@@ -564,7 +564,7 @@ sardata* cxsread_extract(const char* filename, sardata* sar, char swap,
 	sarerror_msg_perror("Cannot allocate array field");
 	return NULL;
       }
-  if (!(f = fopen(filename, "r")))
+  if (!(f = fopen(filename, "rb")))
     {
       sarerror_msg_perror("Cannot open %s file", filename);
       return NULL;
@@ -637,7 +637,7 @@ sardata* cxfread_extract(const char* filename, sardata* sar, char swap,
 	sarerror_msg_perror("Cannot allocate array field");
 	return NULL;
       }
-  if (!(f = fopen(filename, "r")))
+  if (!(f = fopen(filename, "rb")))
     {
       sarerror_msg_perror("Cannot open %s file", filename);
       return NULL;
@@ -704,7 +704,7 @@ sardata* cxdread_extract(const char* filename, sardata* sar, char swap,
 	sarerror_msg_perror("Cannot allocate array field");
 	return NULL;
       }
-  if (!(f = fopen(filename, "r")))
+  if (!(f = fopen(filename, "rb")))
     {
       sarerror_msg_perror("Cannot open %s file", filename);
       return NULL;
@@ -811,7 +811,7 @@ int cxfwrite(const sardata* sar, const char* filename)
       sarerror_msg("Cannot add .dim extension: Filename too short");
       return 0;
     }
-  if (!(f = fopen(filename, "w")))
+  if (!(f = fopen(filename, "wb")))
     {
       sarerror_perror();
       return 0;

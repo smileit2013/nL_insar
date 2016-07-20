@@ -37,8 +37,12 @@
 **
 **
 ** Started on  Wed Jul 24 16:03:09 2013 Charles-Alban Deledalle
-** Last update Fri Aug 23 14:58:22 2013 Charles-Alban Deledalle
+** Last update Tue Jul 19 17:44:44 2016 Charles-Alban Deledalle
 */
+
+#ifdef __MINGW32__
+typedef unsigned short char16_t;
+#endif
 
 #include <stdarg.h>
 #include <string.h>

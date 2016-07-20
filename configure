@@ -37,7 +37,7 @@
 ##
 ##
 ## Started on  Wed Jul 24 14:53:54 2013 Charles-Alban Deledalle
-## Last update Fri Aug 28 15:32:55 2015 Charles-Alban Deledalle
+## Last update Wed Jul 20 00:31:32 2016 Charles-Alban Deledalle
 ##
 
 # does the same as "readlink -f" which is not
@@ -282,7 +282,7 @@ case `uname` in
 	;;
     'CYGWIN'*)
 	LDEXT=dll
-	LDEXT2=dll.a
+	LDEXT2=dll
 	;;
     *)
 	LDEXT=so

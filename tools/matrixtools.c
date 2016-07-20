@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 16:07:53 2013 Charles-Alban Deledalle
-** Last update Wed Jul 24 16:07:57 2013 Charles-Alban Deledalle
+** Last update Tue Jul 19 16:25:43 2016 Charles-Alban Deledalle
 */
 
 #include <stdlib.h>
@@ -48,6 +48,7 @@
 #include "mathtools.h"
 #include "matrixtools.h"
 #include "sarprintf.h"
+
 
 float trace(int D, const float complex* C)
 {

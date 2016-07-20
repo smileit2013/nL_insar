@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:53:26 2013 Charles-Alban Deledalle
-** Last update Fri Aug 23 16:47:48 2013 Charles-Alban Deledalle
+** Last update Tue Jul 19 16:55:01 2016 Charles-Alban Deledalle
 */
 
 #include <stdio.h>
@@ -259,7 +259,7 @@ sardata* ratread_header(const char* filename, sardata* sar)
   int var, is_xdr;
   FILE* f;
 
-  if (!(f = fopen(filename, "r")))
+  if (!(f = fopen(filename, "rb")))
     {
       sarerror_perror();
       return NULL;
@@ -282,7 +282,7 @@ sardata* ratread_extract(const char* filename, sardata* sar,
   input_size = sar->M * sar->N * sar->D * sar->D;
   input_bytes = input_size * sizeof(float complex);
   input_bytes = input_bytes;
-  if (!(f = fopen(filename, "r")))
+  if (!(f = fopen(filename, "rb")))
     {
       sarerror_perror();
       return NULL;
@@ -465,7 +465,7 @@ int ratwrite(const sardata* sar, const char* filename)
   char dummy[12] = { 0, };
   char info[80] = { ' ', };
   FILE* f;
-  if (!(f = fopen(filename, "w")))
+  if (!(f = fopen(filename, "wb")))
     {
       sarerror_perror();
       return 0;

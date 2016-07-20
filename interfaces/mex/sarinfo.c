@@ -37,13 +37,17 @@
 **
 **
 ** Started on  Wed Jul 24 16:04:30 2013 Charles-Alban Deledalle
-** Last update Wed Jul 24 16:04:33 2013 Charles-Alban Deledalle
+** Last update Tue Jul 19 17:44:27 2016 Charles-Alban Deledalle
 */
 
-#include <mex.h>
+#ifdef __MINGW32__
+typedef unsigned short char16_t;
+#endif
+
 #include <stdio.h>
 #include <string.h>
 #include <errno.h>
+#include <mex.h>
 #include "tools/sarerror.h"
 #include "data/sardata.h"
 #include "data/iosar.h"

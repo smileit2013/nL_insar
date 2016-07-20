@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Mon Aug 19 09:39:49 2013 Charles-Alban Deledalle
-** Last update Mon Aug 19 09:46:38 2013 Charles-Alban Deledalle
+** Last update Wed Jul 20 14:41:32 2016 Charles-Alban Deledalle
 */
 
 #include <stdlib.h>
@@ -55,7 +55,7 @@
 
 static float randn()
 {
-  return sqrtf(-2.0*logf((float) rand() / RAND_MAX)) *
+  return sqrtf(-2.0*logf((float) (rand() + 1) / (RAND_MAX))) *
     cosf(2.0 * PI * (float) rand() / RAND_MAX);
 }
 

@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:45:50 2013 Charles-Alban Deledalle
-** Last update Fri Jul 15 17:10:33 2016 Charles-Alban Deledalle
+** Last update Tue Jul 19 16:58:11 2016 Charles-Alban Deledalle
 */
 
 #include <stdio.h>
@@ -368,7 +368,7 @@ static sarsimstats* sarnlstats_create(const sardata* input,
     sum_span2 /= (input->M - 1) * input->N;
     corr = fabsf(sum_span2 - sum_span * sum_span) / eta2;
     eta2 = eta2 / frob2;
-    is_corr = corr > 0.2; // /eta2;
+    is_corr = corr > 0.25; // /eta2;
   }
   S = 3;
   {
@@ -393,8 +393,11 @@ static sarsimstats* sarnlstats_create(const sardata* input,
 		      "\tIs the image of noise big enough?");
   if (is_corr)
     {
-      hStep  = ceilf(corr / 0.2);
-      hWmax  = ceilf(hWmax * sqrtf(hStep) / hStep) * hStep;
+      if (corr < 0.65)
+	hStep = 2;
+      else
+	hStep = 3;
+      hWmax  = floorf(hWmax * sqrtf(hStep) / hStep) * hStep;
       hPmax *= hStep;
       hWmin  = ceilf(hWmin * sqrtf(hStep) / hStep) * hStep;
       hPmin *= hStep;
@@ -603,7 +606,7 @@ sarsimstats* sarnlstats_read(const char* filename)
   sarsimstats* stats;
   int k;
 
-  if (!(f = fopen(filename, "r")))
+  if (!(f = fopen(filename, "rb")))
     {
       sarerror_perror();
       return NULL;
@@ -671,7 +674,7 @@ int sarnlstats_write(sarsimstats* stats, const char* filename)
 
   if (stats)
     {
-      if (!(f = fopen(filename, "w")))
+      if (!(f = fopen(filename, "wb")))
 	{
 	  sarerror_perror();
 	  return 0;

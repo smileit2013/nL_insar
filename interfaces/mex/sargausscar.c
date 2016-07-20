@@ -37,8 +37,12 @@
 **
 **
 ** Started on  Wed Jul 24 16:04:59 2013 Charles-Alban Deledalle
-** Last update Wed Jul 24 16:05:02 2013 Charles-Alban Deledalle
+** Last update Wed Jul 20 12:21:59 2016 Charles-Alban Deledalle
 */
+
+#ifdef __MINGW32__
+typedef unsigned short char16_t;
+#endif
 
 #include <mex.h>
 #include <string.h>
@@ -105,9 +109,9 @@ void mexFunction(int nlhs, mxArray *plhs[],
       mexErrMsgTxt(sarerror);
       return;
     }
-
+  sarprintf("HERE\n");
   output = sargausscar(input, output, hW);
-
+  sarprintf("THERE\n");
   if (nlhs >= 1)
     {
       mwSize sizes[4];
