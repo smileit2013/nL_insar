@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 16:03:58 2013 Charles-Alban Deledalle
-** Last update Wed Jul 20 23:05:58 2016 Charles-Alban Deledalle
+** Last update Thu Jul 21 14:37:29 2016 Charles-Alban Deledalle
 */
 
 #ifdef __MINGW32__
@@ -48,7 +48,6 @@ typedef unsigned short char16_t;
 #include <string.h>
 #include "data/sardata.h"
 #include "tools/sarerror.h"
-#include "algos/join/join.h"
 
 static void usage()
 {
@@ -120,7 +119,7 @@ void mexFunction(int nlhs, mxArray *plhs[],
       mexErrMsgTxt(sarerror);
       return;
     }
-  if (!(sar_out = sarjoin(sar_in, D, sar_out)))
+  if (!(sar_out = sardata_join(sar_in, sar_out, D)))
     {
       sarerror_msg_msg("Cannot join images");
       mexErrMsgTxt(sarerror);

@@ -37,7 +37,7 @@
 ##
 ##
 ## Started on  Wed Jul 24 14:55:39 2013 Charles-Alban Deledalle
-## Last update Thu Jul 21 10:13:30 2016 Charles-Alban Deledalle
+## Last update Thu Jul 21 13:29:00 2016 Charles-Alban Deledalle
 ##
 
 MAKEFILE_RULES=Makefile.rules
@@ -108,6 +108,16 @@ lib/libnlsartoolbox.$(LDEXT): $(DST)
 
 .c.o:
 	$(CC) $(CFLAGS) -c $< -o $@
+
+pack:
+	mkdir -p build/`uname`-$(ARCH)/lib
+	cp -f $(TARGETS) build/`uname`-$(ARCH)/lib/
+	[ "$(DOCLI)" != "1" ]       || make -C interfaces/cli pack
+	[ "$(DOIDL)" != "1" ]       || make -C interfaces/idl pack
+	[ "$(DOMEX)" != "1" ]       || make -C interfaces/mex pack
+	[ "$(DOPYTHON)" != "1" ]    || make -C interfaces/python pack
+	[ "$(DOPYTHON3)" != "1" ]   || make -C interfaces/python3 pack
+	make -C interfaces/lib pack
 
 install:
 	install -m 0755 $(TARGETS) $(PREFIX)/lib/

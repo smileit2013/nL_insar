@@ -71,6 +71,10 @@ install:
 	install -m 0644 *.pro $(PREFIX_IDL)/lib/nlsar/
 	install -m 0644 $(ALL) $(IDL_DLM)/
 
+pack:
+	mkdir -p ../../build/`uname`-$(ARCH)/idl
+	cp -f *.pro $(ALL) ../../build/`uname`-$(ARCH)/idl
+
 depend:
 	$(CC) -MM $(CFLAGS) $(SRC) > $(MAKEFILE_DEPS)
 	for file in $(MAIN:.o=) ; do		\

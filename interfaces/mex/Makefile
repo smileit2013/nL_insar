@@ -73,11 +73,22 @@ install:
 	mkdir -p $(PREFIX_MATLAB)/toolbox/nlsar/
 	install -m 0644 $(ALL) $(PREFIX_MATLAB)/toolbox/nlsar/
 
+pack:
+	mkdir -p ../../build/`uname`-$(ARCH)/mex
+	cp -f $(ALL) ../../build/`uname`-$(ARCH)/mex
+
 depend:
 	@$(CC) -MM $(CFLAGS) $(SRC) > $(MAKEFILE_DEPS)
 	@for file in $(MAIN:.o=) ; do		\
-		printf "$$file.$(MEXEXT): $$file.o $(COMMON) ../../lib/libnlsartoolbox.a\n";		\
-		printf "\t$(MEX) $(LDFLAGS_MEX) $(MEXFLAGS) $(COMMON) $$file.o $(STATICLIBS) -output $$file.$(MEXEXT)\n\n"; \
+		printf "$$file.$(MEXEXT): $$file.o $(COMMON) $(STATICLIBS)\n";		\
+		case `uname` in	\
+			CYGWIN*)	\
+				printf "\t$(CC) -m$(ARCH) -shared -o $$file.$(MEXEXT) -DMATLAB_MEX_FILE -Wl,--export-all-symbols $(COMMON) $$file.o $(STATICLIBS) $(LDFLAGS_MEX) -fexceptions -lmex -lmx -leng\n\n"; \
+				;;  \
+			*)	\
+				printf "\t$(MEX) $(LDFLAGS_MEX) $(MEXFLAGS) $(COMMON) $$file.o $(STATICLIBS) -output $$file.$(MEXEXT)\n\n"; \
+				;;	\
+		esac;	\
 	done >> $(MAKEFILE_DEPS)
 
 clean:

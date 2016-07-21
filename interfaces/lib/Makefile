@@ -37,7 +37,7 @@
 ##
 ##
 ## Started on  Wed Jul 24 14:57:17 2013 Charles-Alban Deledalle
-## Last update Mon Aug 19 14:13:35 2013 Charles-Alban Deledalle
+## Last update Thu Jul 21 11:24:36 2016 Charles-Alban Deledalle
 ##
 
 MAKEFILE_RULES=../../Makefile.rules
@@ -55,6 +55,10 @@ all:	$(TARGETS)
 
 install:
 	install -m 0755 $(TARGETS) $(PREFIX)/include/
+
+pack:
+	mkdir -p ../../build/`uname`-$(ARCH)/include
+	cp -f $(TARGETS) ../../build/`uname`-$(ARCH)/include
 
 clean:
 	rm -f *.o *~ $(DST)

@@ -70,6 +70,10 @@ install:
 		ln -fs $(PREFIX_PYTHON)/$(MAIN:.o=.$(LDEXT)) $(PREFIX_PYTHON)/$(MAIN:.o=.so); \
 	fi
 
+python:
+	mkdir -p ../../build/`uname`-$(ARCH)/python
+	cp -f $(ALL) ../../build/`uname`-$(ARCH)/python
+
 depend:
 	$(CC) -MM $(CFLAGS) $(SRC) > $(MAKEFILE_DEPS)
 	for file in $(MAIN:.o=) ; do		\

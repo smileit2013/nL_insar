@@ -54,7 +54,7 @@ MAIN=   sar2ppm.o sarconvert.o sarinfo.o sarextract.o \
 DST=	$(COMMON) $(MAIN)
 SRC=	$(DST:.o=.c)
 
-TARGETS=$(MAIN:.o=)
+TARGETS=$(MAIN:.o=$(BINEXT))
 
 ALL=$(TARGETS) sar2png sarshow sardispatch sarnlsar_dispatch
 
@@ -71,10 +71,14 @@ install:
 	mkdir -p $(PREFIX)/bin/
 	install -m 0755 $(ALL) $(PREFIX)/bin/
 
+pack:
+	mkdir -p ../../build/`uname`-$(ARCH)/cli
+	cp -f $(ALL) ../../build/`uname`-$(ARCH)/cli
+
 depend:
 	$(CC) -MM $(CFLAGS) $(SRC) > $(MAKEFILE_DEPS)
 	for file in $(MAIN:.o=) ; do		\
-		printf "$$file: $$file.o $(COMMON)\n";		\
+		printf "$$file$(BINEXT): $$file.o $(COMMON)\n";		\
 		printf "\t$(CC) -o $$file $(COMMON) $$file.o $(LDFLAGS) $(STATICLIBS)\n\n"; \
 	done >> $(MAKEFILE_DEPS)
 

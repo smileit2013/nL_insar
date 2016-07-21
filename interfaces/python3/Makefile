@@ -70,6 +70,10 @@ install:
 		ln -fs $(PREFIX_PYTHON3)/$(MAIN:.o=.$(LDEXT)) $(PREFIX_PYTHON3)/$(MAIN:.o=.so); \
 	fi
 
+python:
+	mkdir -p ../../build/`uname`-$(ARCH)/python3
+	cp -f $(ALL) ../../build/`uname`-$(ARCH)/python3
+
 depend:
 	$(CC) -MM $(CFLAGS) $(SRC) > $(MAKEFILE_DEPS)
 	for file in $(MAIN:.o=) ; do		\
