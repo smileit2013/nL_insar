@@ -70,7 +70,7 @@ install:
 		ln -fs $(PREFIX_PYTHON)/$(MAIN:.o=.$(LDEXT)) $(PREFIX_PYTHON)/$(MAIN:.o=.so); \
 	fi
 
-python:
+pack:
 	mkdir -p ../../build/`uname`-$(ARCH)/python
 	cp -f $(ALL) ../../build/`uname`-$(ARCH)/python
 
