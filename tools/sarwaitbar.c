@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 14:44:11 2013 Charles-Alban Deledalle
-** Last update Thu Jul 21 10:14:07 2016 Charles-Alban Deledalle
+** Last update Thu Jul 21 10:22:46 2016 Charles-Alban Deledalle
 */
 
 #include <stdlib.h>
@@ -70,9 +70,3 @@ int sarwaitbar_std_close(void* handle)
   free(handle);
   return sarprintf_std_ret("|==================================================| 100%%\n") < 0;
 }
-
-#ifndef MATLAB_MEX_FILE
-void* (*sarwaitbar_open)(void) = &sarwaitbar_std_open;
-int   (*sarwaitbar_update)(void*, int percent) = &sarwaitbar_std_update;
-int   (*sarwaitbar_close)(void*) = &sarwaitbar_std_close;
-#endif
