@@ -1,5 +1,5 @@
 /*
-** sarprintf.c: wrapper for print outputs in CLI
+** sarprintf.c: wrapper for print outputs
 **
 ** This file is part of NL-SAR Toolbox version 0.8.
 **
@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 14:44:11 2013 Charles-Alban Deledalle
-** Last update Tue Jul 19 18:50:56 2016 Charles-Alban Deledalle
+** Last update Thu Jul 21 10:10:16 2016 Charles-Alban Deledalle
 */
 
 #include <stdio.h>
@@ -109,10 +109,3 @@ int sarprintf_std_error(const char* format, ...)
   va_end(args);
   return res;
 }
-
-#ifndef MATLAB_MEX_FILE
-int (*sarprintf)(const char* format, ...) = &sarprintf_std;
-int (*sarprintf_ret)(const char* format, ...) = &sarprintf_std_ret;
-int (*sarprintf_warning)(const char* format, ...) = &sarprintf_std_warning;
-int (*sarprintf_error)(const char* format, ...) = &sarprintf_std_error;
-#endif

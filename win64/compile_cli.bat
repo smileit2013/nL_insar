@@ -1,6 +1,6 @@
 @echo on
 
-cd interfaces\cli
+cd ..\interfaces\cli
 
 gcc  -O3 -W -Wall -g -fexceptions -DBLAS -DLAPACK -I../../win64/include -I../../ -DOMP -fopenmp  -c sarnlsar.c -o sarnlsar.o
 gcc -o sarnlsar  sarnlsar.o -lnlsartoolbox -lblaslapack -lgfortran -L../../lib -L../../win64/lib  -lm -lpthread -L./win64/lib -fopenmp
@@ -35,4 +35,4 @@ gcc -o sarjoin  sarjoin.o -lnlsartoolbox -lblaslapack -lgfortran -L../../lib -L.
 gcc  -O3 -W -Wall -g -fexceptions -DBLAS -DLAPACK -I../../win64/include -I../../ -DOMP -fopenmp  -c sarcat.c -o sarcat.o
 gcc -o sarcat  sarcat.o -lnlsartoolbox -lblaslapack -lgfortran -L../../lib -L../../win64/lib  -lm -lpthread -L./win64/lib -fopenmp
 
-cd ..\..
+cd ..\..\win64

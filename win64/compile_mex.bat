@@ -4,7 +4,7 @@
 
 @set SRC=sarprintf.c sarwaitbar.c ../../algos/noiseest/noiseest.c ../../algos/noisegen/noisegen.c ../../algos/carfilter/fltdilate.c ../../algos/carfilter/sargausscar.c ../../algos/carfilter/fltboxcar.c ../../algos/carfilter/sardiskcar.c ../../algos/carfilter/sarboxcar.c ../../algos/nlsar/sarsim_glrwishart.c ../../algos/nlsar/sarsim_klwishart.c ../../algos/nlsar/getweights.c ../../algos/nlsar/sarsimstats.c ../../algos/nlsar/sarsim_geowishart.c ../../algos/nlsar/phi.c ../../algos/nlsar/nlsar.c ../../algos/nlsar/spirale.c ../../tools/sarwaitbar.c ../../tools/matrixtools.c ../../tools/sarprintf.c ../../tools/sarerror.c ../../tools/inv_func.c ../../data/iosar.c ../../data/ioxima.c ../../data/iobin.c ../../data/sardata.c ../../data/sar2rgb.c ../../data/rgbdata.c ../../data/iorat.c ../../data/ionetpbm.c ../../data/fltdata.c
 
-cd interfaces\mex
+cd ..\interfaces\mex
 
 gcc -m64 -shared -I..\.. -I"%MATLABROOT%\extern\include" -o sar2rgb.mexw64 -DMATLAB_MEX_FILE -Wl,--export-all-symbols %SRC% sar2rgb.c -L"%MATLABROOT%\bin\win64" -L"%MATLABROOT%\extern\lib\win64\microsoft" -L..\..\lib -lmex -lmx -lmwlapack -lmwblas -leng
 
@@ -36,4 +36,4 @@ gcc -m64 -shared -I..\.. -I"%MATLABROOT%\extern\include" -o sarwrite.mexw64 -DMA
 
 gcc -m64 -shared -I..\.. -I"%MATLABROOT%\extern\include" -o sarread.mexw64 -DMATLAB_MEX_FILE -Wl,--export-all-symbols %SRC% sarread.c -L"%MATLABROOT%\bin\win64" -L"%MATLABROOT%\extern\lib\win64\microsoft" -L..\..\lib -lmex -lmx -lmwlapack -lmwblas -leng
 
-cd ..\..
+cd ..\..\win64

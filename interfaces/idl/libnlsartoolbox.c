@@ -41,6 +41,7 @@
 #include <string.h>
 #include <idl_export.h>
 #include "tools/sarerror.h"
+#include "tools/sarprintf.h"
 #include "data/sardata.h"
 #include "data/fltdata.h"
 #include "data/iosar.h"

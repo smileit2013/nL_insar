@@ -1,5 +1,7 @@
 @echo on
 
+cd ..
+
 gcc  -O3 -W -Wall -g -fexceptions -DBLAS -DLAPACK -I./win64/include -I. -DOMP -fopenmp  -c algos/nlsar/nlsar.c -o algos/nlsar/nlsar.o
 gcc  -O3 -W -Wall -g -fexceptions -DBLAS -DLAPACK -I./win64/include -I. -DOMP -fopenmp  -c tools/sarerror.c -o tools/sarerror.o
 gcc  -O3 -W -Wall -g -fexceptions -DBLAS -DLAPACK -I./win64/include -I. -DOMP -fopenmp  -c tools/sarprintf.c -o tools/sarprintf.o
@@ -29,3 +31,5 @@ gcc  -O3 -W -Wall -g -fexceptions -DBLAS -DLAPACK -I./win64/include -I. -DOMP -f
 gcc  -O3 -W -Wall -g -fexceptions -DBLAS -DLAPACK -I./win64/include -I. -DOMP -fopenmp  -c algos/nlsar/getweights.c -o algos/nlsar/getweights.o
 gcc  -O3 -W -Wall -g -fexceptions -DBLAS -DLAPACK -I./win64/include -I. -DOMP -fopenmp  -c algos/noisegen/noisegen.c -o algos/noisegen/noisegen.o
 gcc  -O3 -W -Wall -g -fexceptions -DBLAS -DLAPACK -I./win64/include -I. -DOMP -fopenmp  -c algos/noiseest/noiseest.c -o algos/noiseest/noiseest.o
+
+cd win64

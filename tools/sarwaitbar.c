@@ -1,5 +1,5 @@
 /*
-** sarwaitbar.c: wrapper for waitbar outputs in CLI
+** sarwaitbar.c: wrapper for waitbar outputs
 **
 ** This file is part of NL-SAR Toolbox version 0.8.
 **
@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 14:44:11 2013 Charles-Alban Deledalle
-** Last update Wed Jul 20 18:36:17 2016 Charles-Alban Deledalle
+** Last update Thu Jul 21 10:14:07 2016 Charles-Alban Deledalle
 */
 
 #include <stdlib.h>

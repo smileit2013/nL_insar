@@ -37,7 +37,7 @@
 ##
 ##
 ## Started on  Wed Jul 24 14:55:39 2013 Charles-Alban Deledalle
-## Last update Thu Jul 21 00:08:54 2016 Charles-Alban Deledalle
+## Last update Thu Jul 21 10:13:30 2016 Charles-Alban Deledalle
 ##
 
 MAKEFILE_RULES=Makefile.rules
@@ -49,7 +49,7 @@ CFLAGS=$(CFLAGS_LIB) $(CFLAGS_COMMON) #-pg
 LDFLAGS=$(LDFLAGS_LIB) $(LDFLAGS_COMMON) #-pg
 # gprof -pg
 
-SRC=	tools/sarerror.c tools/sarprintf.c tools/sarwaitbar.c \
+SRCWEAK=tools/sarerror.c tools/sarprintf.c tools/sarwaitbar.c \
 	tools/matrixtools.c tools/inv_func.c \
 	data/iorat.c data/iobin.c data/ioxima.c data/iosar.c \
 	data/ionetpbm.c \
@@ -71,11 +71,15 @@ SRC=	tools/sarerror.c tools/sarprintf.c tools/sarwaitbar.c \
 	algos/noisegen/noisegen.c \
 	algos/noiseest/noiseest.c
 
+SRC= $(SRCWEAK) interfaces/lib/sarprintf.c interfaces/lib/sarwaitbar.c
+
+DSTWEAK=$(SRCWEAK:.c=.o)
 DST=	$(SRC:.c=.o)
+
 
 .SUFFIXES : .c .o .$(LDEXT)
 
-TARGETS=lib/libnlsartoolbox.a lib/libnlsartoolbox.$(LDEXT)
+TARGETS=lib/libnlsartoolbox.a lib/libnlsartoolbox_weak.a lib/libnlsartoolbox.$(LDEXT)
 
 all:	$(TARGETS)
 	[ "$(DOCLI)" != "1" ]       || make -C interfaces/cli
@@ -91,6 +95,11 @@ all:	$(TARGETS)
 lib/libnlsartoolbox.a: $(DST)
 	mkdir -p lib
 	ar cr $@ $(DST)
+	ranlib $@
+
+lib/libnlsartoolbox_weak.a: $(DSTWEAK)
+	mkdir -p lib
+	ar cr $@ $(DSTWEAK)
 	ranlib $@
 
 lib/libnlsartoolbox.$(LDEXT): $(DST)

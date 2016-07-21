@@ -43,7 +43,7 @@ include $(MAKEFILE_RULES)
 
 CFLAGS=$(CFLAGS_MEX) $(CFLAGS_COMMON)
 LDFLAGS=$(LDFLAGS_MEX)
-STATICLIBS=../../lib/libnlsartoolbox.a $(STATICLIBS_MEX)
+STATICLIBS=../../lib/libnlsartoolbox_weak.a $(STATICLIBS_MEX)
 
 COMMON=	sarprintf.o sarwaitbar.o
 
