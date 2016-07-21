@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Fri Aug 23 18:11:47 2013 Charles-Alban Deledalle
-** Last update Mon Aug 24 14:40:27 2015 Charles-Alban Deledalle
+** Last update Thu Jul 21 16:04:48 2016 Charles-Alban Deledalle
 */
 
 #include <nlsartoolbox.h>
@@ -61,7 +61,7 @@ int main()
       sarprintf_error("%s\n", sarerror);
       return EXIT_FAILURE;
     }
-  printf("M=%d N=%d D=%d &data=%p\n", sarimage->M, sarimage->N, sarimage->D, sarimage->array);
+  sarprintf("M=%d N=%d D=%d &data=%p\n", sarimage->M, sarimage->N, sarimage->D, sarimage->array);
 
   if (!(sarimage = sarread("example.rat", sarimage)))
     {
@@ -69,9 +69,9 @@ int main()
       sarprintf_error("%s\n", sarerror);
       return EXIT_FAILURE;
     }
-  printf("M=%d N=%d D=%d &data=%p\n", sarimage->M, sarimage->N, sarimage->D, sarimage->array);
+  sarprintf("M=%d N=%d D=%d &data=%p\n", sarimage->M, sarimage->N, sarimage->D, sarimage->array);
 
-  sarimage_box = sarboxcar(sarimage, sarimage_box, 1);
+  sarimage_box = sarboxcar(sarimage, sarimage_box, 1, 1);
   sarimage_disk = sardiskcar(sarimage, sarimage_disk, 1);
   sarimage_gauss = sargausscar(sarimage, sarimage_gauss, 1);
 
@@ -81,7 +81,6 @@ int main()
       sarprintf_error("%s\n", sarerror);
       return EXIT_FAILURE;
     }
-
   stats_nl = sarnlstats(sarnoise, L, 0);
   sarimage_nl = sarnlsar(sarimage, sarimage_nl, stats_nl, 0);
 

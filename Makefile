@@ -37,7 +37,7 @@
 ##
 ##
 ## Started on  Wed Jul 24 14:55:39 2013 Charles-Alban Deledalle
-## Last update Thu Jul 21 13:29:00 2016 Charles-Alban Deledalle
+## Last update Thu Jul 21 15:56:08 2016 Charles-Alban Deledalle
 ##
 
 MAKEFILE_RULES=Makefile.rules
@@ -121,13 +121,13 @@ pack:
 
 install:
 	install -m 0755 $(TARGETS) $(PREFIX)/lib/
+	make -C interfaces/lib install
 	[ "$(DOCLI)" != "1" ]       || make -C interfaces/cli install
 	[ "$(DOIDL)" != "1" ]       || make -C interfaces/idl install
 	[ "$(DOMEX)" != "1" ]       || make -C interfaces/mex install
 	[ "$(DOPYTHON)" != "1" ]    || make -C interfaces/python install
 	[ "$(DOPYTHON3)" != "1" ]   || make -C interfaces/python3 install
 	[ "$(DOPOLSARPRO)" != "1" ] || make -C interfaces/polsarpro install
-	make -C interfaces/lib install
 
 depend:
 	$(CC) -MM $(CFLAGS) $(SRC) > $(MAKEFILE_DEPS)

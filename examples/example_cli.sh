@@ -37,25 +37,20 @@
 ##
 ##
 ## Started on  Fri Aug 23 18:15:07 2013 Charles-Alban Deledalle
-## Last update Fri Jul 24 17:10:12 2015 Charles-Alban Deledalle
+## Last update Thu Jul 21 15:51:54 2016 Charles-Alban Deledalle
 ##
 
 D=3 # input number of channels
 L=3 # input number of looks
 
-sarmire example.rat 256 256 $D $L
-
 sarinfo example.rat
 
 sargausscar       example.rat example_gauss.rat
 
-sarnoise          noise.rat 48 48 $D $L
 sarnlstats        noise.rat noise.stats $L
-sarnlsar          example.rat example_nl.rat noise.stats 1 example_enl.pgm
-sargetweights	  example.rat weights.pgm noise.stats 127 197 12 1 0 1
+sarnlsar          example.rat example_nl.rat noise.stats 1 1. 1. example_enl.pgm
 
 sarcat            example.rat example_nl.rat example_gauss.rat example_fuzion.rat 1 3
 
 sarshow		  example_fuzion.rat &
 $NLSAR_VIEWER	  example_enl.pgm &
-$NLSAR_VIEWER	  weights.pgm

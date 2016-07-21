@@ -37,16 +37,27 @@
 **
 **
 ** Started on  Fri Aug 23 18:10:47 2013 Charles-Alban Deledalle
-** Last update Fri Jul 15 10:16:01 2016 Charles-Alban Deledalle
+** Last update Thu Jul 21 16:27:31 2016 Charles-Alban Deledalle
 */
 
 #include <Python.h>
 #include <numpy/arrayobject.h>
 #include "data/sardata.h"
+#include "tools/sarprintf.h"
+#include "tools/sarwaitbar.h"
 #include "data/iosar.h"
 #include "tools/sarerror.h"
 #include "algos/nlsar/nlsar.h"
 #include "algos/carfilter/carfilter.h"
+
+int (*sarprintf)(const char* format, ...) = &sarprintf_std;
+int (*sarprintf_ret)(const char* format, ...) = &sarprintf_std_ret;
+int (*sarprintf_warning)(const char* format, ...) = &sarprintf_std_warning;
+int (*sarprintf_error)(const char* format, ...) = &sarprintf_std_error;
+
+void* (*sarwaitbar_open)(void) = &sarwaitbar_std_open;
+int   (*sarwaitbar_update)(void*, int percent) = &sarwaitbar_std_update;
+int   (*sarwaitbar_close)(void*) = &sarwaitbar_std_close;
 
 // To avoid a segfault and a warning
 #define PYINIT {self = self; import_array1(NULL);}

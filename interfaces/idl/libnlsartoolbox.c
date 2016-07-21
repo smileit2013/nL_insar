@@ -42,6 +42,7 @@
 #include <idl_export.h>
 #include "tools/sarerror.h"
 #include "tools/sarprintf.h"
+#include "tools/sarwaitbar.h"
 #include "data/sardata.h"
 #include "data/fltdata.h"
 #include "data/iosar.h"
@@ -52,6 +53,10 @@ int (*sarprintf)(const char* format, ...) = &sarprintf_std;
 int (*sarprintf_ret)(const char* format, ...) = &sarprintf_std_ret;
 int (*sarprintf_warning)(const char* format, ...) = &sarprintf_std_warning;
 int (*sarprintf_error)(const char* format, ...) = &sarprintf_std_error;
+
+void* (*sarwaitbar_open)(void) = &sarwaitbar_std_open;
+int   (*sarwaitbar_update)(void*, int percent) = &sarwaitbar_std_update;
+int   (*sarwaitbar_close)(void*) = &sarwaitbar_std_close;
 
 typedef union {
     long	l;

@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Mon Aug 19 10:19:23 2013 Charles-Alban Deledalle
-** Last update Fri Jul 15 10:26:13 2016 Charles-Alban Deledalle
+** Last update Thu Jul 21 16:02:27 2016 Charles-Alban Deledalle
 */
 
 #ifndef NLSARTOOLBOX_H_
@@ -115,7 +115,7 @@ sardata*	sarread_header(const char* filename, sardata* sar);
 int		sarwrite(const sardata* sar, const char* filename);
 
 // SAR Filters
-sardata*	sarboxcar(const sardata*	input, sardata* output, int hW);
+sardata*	sarboxcar(const sardata*	input, sardata* output, int hWx, int hWy);
 sardata*	sardiskcar(const sardata*	input, sardata* output, int hW);
 sardata*	sargausscar(const sardata*	input, sardata* output, int hW);
 
