@@ -37,7 +37,7 @@
 ##
 ##
 ## Started on  Wed Jul 24 14:53:54 2013 Charles-Alban Deledalle
-## Last update Thu Jul 21 00:25:04 2016 Charles-Alban Deledalle
+## Last update Thu Jul 21 10:55:01 2016 Charles-Alban Deledalle
 ##
 
 # does the same as "readlink -f" which is not
@@ -403,13 +403,13 @@ if [ "$DOPYTHON" = "1" ] ; then
     if [ "$?" = "0" ] ; then
 	PYTHON=$(readlinkrec `which python`)
 	PYTHON_VERSION=`$PYTHON --version 2>&1 | sed 's/Python \([0-9]*\).*/\1/'`
-	if [ "$PYTHON_VERSION" == "2" ] ; then
+	if [ "$PYTHON_VERSION" = "2" ] ; then
 	    if [ "$PREFIX_PYTHON" = "" ] ; then
 		PREFIX_PYTHON=`PYTHONPATH=$PYTHON_PACKAGES $PYTHON -c "import site ; print(site.getsitepackages()[-1])"`
 	    fi
 	    printf '[ok]\n'
 	    printf 'Checking for python-config '
-	    if ! searchbin $PYTHON-config > /dev/null ; then
+	    if ! searchbin $PYTHON_PATH/python-config > /dev/null ; then
 		DOPYTHON=0
 		printf '[ko]\n'
 	    else
@@ -421,7 +421,7 @@ if [ "$DOPYTHON" = "1" ] ; then
 		    printf '[ko]\n'
 		else
 		    DOPYTHON=1
-		    CFLAGS_PYTHON="`$PYTHON-config --includes` -I$NUMPY_INCLUDE $CFLAGS_PYTHON"
+		    CFLAGS_PYTHON="`$PYTHON_PATH/python-config --includes` -I$NUMPY_INCLUDE $CFLAGS_PYTHON"
 		    printf '[ok]\n'
 		fi
 	    fi
@@ -449,7 +449,7 @@ if [ "$DOPYTHON3" = "1" ] ; then
 	if [ "$?" = "0" ] ; then
 	    PYTHON3=$(readlinkrec `which python`)
 	    PYTHON3_VERSION=`$PYTHON3 --version 2>&1 | sed 's/Python \([0-9]*\).*/\1/'`
-	    [ "$PYTHON3_VERSION" == "3" ]
+	    [ "$PYTHON3_VERSION" = "3" ]
 	else
 	    false
 	fi
@@ -460,7 +460,7 @@ if [ "$DOPYTHON3" = "1" ] ; then
 	fi
 	printf '[ok]\n'
 	printf 'Checking for python3-config '
-	if ! searchbin $PYTHON3-config > /dev/null ; then
+	if ! searchbin $PYTHON3_PATH/python3-config > /dev/null ; then
 	    DOPYTHON3=0
 	    printf '[ko]\n'
 	else
@@ -472,7 +472,7 @@ if [ "$DOPYTHON3" = "1" ] ; then
 		printf '[ko]\n'
 	    else
 		DOPYTHON3=1
-		CFLAGS_PYTHON3="`$PYTHON3-config --includes` -I$NUMPY3_INCLUDE $CFLAGS_PYTHON3"
+		CFLAGS_PYTHON3="`$PYTHON3_PATH/python3-config --includes` -I$NUMPY3_INCLUDE $CFLAGS_PYTHON3"
 		printf '[ok]\n'
 	    fi
 	fi
