@@ -63,7 +63,7 @@ sarsimdata* glrdata_wishart_create(int L, const sardata* sar)
   int N = sar->N;
   int D = sar->D;
   int i, j, k, l;
-  sardata* sar_norm = sardata_dup(sar);
+  sardata* sar_norm = NULL;
   float norm = 0;
 
   if (D > 16)
@@ -71,16 +71,19 @@ sarsimdata* glrdata_wishart_create(int L, const sardata* sar)
       sarprintf_error("GLR distance implemented for matrices not larger than 16 x 16\n");
       exit(3);
     }
+
+  sar_norm = sardiagload(sar, sar_norm, L);
   for (i = 0; i < M; ++i)
     for (j = 0; j < N; ++j)
       for (k = 0; k < D; ++k)
-	norm += SARDATA_ACCESS(sar, i, j, k, k);
+	norm += SARDATA_ACCESS(sar_norm, i, j, k, k);
   norm /= M * N;
   for (i = 0; i < M; ++i)
     for (j = 0; j < N; ++j)
       for (k = 0; k < D; ++k)
 	for (l = 0; l < D; ++l)
 	  SARDATA_ACCESS(sar_norm, i, j, k, l) /= norm;
+
   sarsimdata* res = malloc(sizeof(sarsimdata));
   if (!res)
     {
@@ -95,34 +98,15 @@ sarsimdata* glrdata_wishart_create(int L, const sardata* sar)
       sarerror_perror();
       return NULL;
     }
-  if (L >= D)
-    {
-      for (i = 0; i < M; ++i)
-	for (j = 0; j < N; ++j)
-	  {
-	    memcpy(&GLRDATA_WISHART_C(res, i, j, 0, 0),
-		   &SARDATA_ACCESS(sar_norm, i, j, 0, 0),
-		   D * D * sizeof(float complex));
-	    *GLRDATA_WISHART_DET(res, i, j) =
-	      fabsf(det(D, &GLRDATA_WISHART_C(res, i, j, 0, 0)));
-	  }
-    }
-  else
-    {
-      for (i = 0; i < M; ++i)
-	for (j = 0; j < N; ++j)
-	  {
-	    memcpy(&GLRDATA_WISHART_C(res, i, j, 0, 0),
-		   &SARDATA_ACCESS(sar_norm, i, j, 0, 0),
-		   D * D * sizeof(float complex));
-	    for (k = 0; k < D; ++k)
-	      for (l = 0; l < D; ++l)
-		if (k != l)
-		  GLRDATA_WISHART_C(res, i, j, k, l) *= powf(L / (float) D, 1.0/3.0);
-	    *GLRDATA_WISHART_DET(res, i, j) =
-	      fabsf(det(D, &GLRDATA_WISHART_C(res, i, j, 0, 0)));
-	  }
-    }
+  for (i = 0; i < M; ++i)
+    for (j = 0; j < N; ++j)
+      {
+	memcpy(&GLRDATA_WISHART_C(res, i, j, 0, 0),
+	       &SARDATA_ACCESS(sar_norm, i, j, 0, 0),
+	       D * D * sizeof(float complex));
+	*GLRDATA_WISHART_DET(res, i, j) =
+	  fabsf(det(D, &GLRDATA_WISHART_C(res, i, j, 0, 0)));
+      }
   for (i = 0; i < M; ++i)
     for (j = 0; j < N; ++j)
       if (*GLRDATA_WISHART_DET(res, i, j) <= 0)

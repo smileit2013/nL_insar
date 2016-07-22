@@ -62,7 +62,7 @@ sarsimdata* kldata_wishart_create(int L, const sardata* sar)
   int N = sar->N;
   int D = sar->D;
   int i, j, k, l;
-  sardata* sar_norm = sardata_dup(sar);
+  sardata* sar_norm = NULL;
   float norm = 0;
 
 #if defined(BLAS) && defined(LAPACK)
@@ -72,10 +72,11 @@ sarsimdata* kldata_wishart_create(int L, const sardata* sar)
   int lwork = 6;
 #endif
 
+  sar_norm = sardiagload(sar, sar_norm, L);
   for (i = 0; i < M; ++i)
     for (j = 0; j < N; ++j)
       for (k = 0; k < D; ++k)
-	norm += SARDATA_ACCESS(sar, i, j, k, k);
+	norm += SARDATA_ACCESS(sar_norm, i, j, k, k);
   norm /= M * N;
   for (i = 0; i < M; ++i)
     for (j = 0; j < N; ++j)
@@ -96,64 +97,30 @@ sarsimdata* kldata_wishart_create(int L, const sardata* sar)
       sarerror_perror();
       return NULL;
     }
-  if (L >= D)
-    {
-      for (i = 0; i < M; ++i)
-	for (j = 0; j < N; ++j)
+  for (i = 0; i < M; ++i)
+    for (j = 0; j < N; ++j)
+      {
+	memcpy(&KLDATA_WISHART_C(res, i, j, 0, 0),
+	       &SARDATA_ACCESS(sar_norm, i, j, 0, 0),
+	       D * D * sizeof(float complex));
+	switch (D)
 	  {
-	    memcpy(&KLDATA_WISHART_C(res, i, j, 0, 0),
-		   &SARDATA_ACCESS(sar_norm, i, j, 0, 0),
-		   D * D * sizeof(float complex));
-	    switch (D)
-	      {
-		case 1:
-		  *KLDATA_WISHART_Inv(res, i, j) = 1.0 / KLDATA_WISHART_C(res, i, j, 0, 0);
-		default:
+	    case 1:
+	      *KLDATA_WISHART_Inv(res, i, j) = 1.0 / KLDATA_WISHART_C(res, i, j, 0, 0);
+	    default:
 #if defined(BLAS) && defined(LAPACK)
-		  memcpy(KLDATA_WISHART_Inv(res, i, j),
-			 &KLDATA_WISHART_C(res, i, j, 0, 0),
-			 D * D * sizeof(float complex));
-		  cgetrf_(&longD, &longD, KLDATA_WISHART_Inv(res, i, j), &longD, ipiv, &info);
-		  cgetri_(&longD, KLDATA_WISHART_Inv(res, i, j), &longD, ipiv, work, &lwork, &info);
+	      memcpy(KLDATA_WISHART_Inv(res, i, j),
+		     &KLDATA_WISHART_C(res, i, j, 0, 0),
+		     D * D * sizeof(float complex));
+	      cgetrf_(&longD, &longD, KLDATA_WISHART_Inv(res, i, j), &longD, ipiv, &info);
+	      cgetri_(&longD, KLDATA_WISHART_Inv(res, i, j), &longD, ipiv, work, &lwork, &info);
 #else
-		  sarprintf_std_error("KL distance required BLAS and LAPACK to be installed.\n");
-		  sarprintf_std_error("Please install LAPACK, CBLAS, configure and recompile.\n");
-		  exit(3);
+	      sarerror_msg("KL distance required BLAS and LAPACK to be installed.");
+	      sarerror_msg("Please install LAPACK, CBLAS, configure and recompile.");
+	      exit(3);
 #endif
-	      }
 	  }
-    }
-  else
-    {
-      for (i = 0; i < M; ++i)
-	for (j = 0; j < N; ++j)
-	  {
-	    memcpy(&KLDATA_WISHART_C(res, i, j, 0, 0),
-		   &SARDATA_ACCESS(sar_norm, i, j, 0, 0),
-		   D * D * sizeof(float complex));
-	    for (k = 0; k < D; ++k)
-	      for (l = 0; l < D; ++l)
-		if (k != l)
-		  KLDATA_WISHART_C(res, i, j, k, l) *= powf(L / (float) D, 1.0/3.0);
-	    switch (D)
-	      {
-		case 1:
-		  *KLDATA_WISHART_Inv(res, i, j) = 1.0 / KLDATA_WISHART_C(res, i, j, 0, 0);
-		default:
-#if defined(BLAS) && defined(LAPACK)
-		  memcpy(KLDATA_WISHART_Inv(res, i, j),
-			 &KLDATA_WISHART_C(res, i, j, 0, 0),
-			 D * D * sizeof(float complex));
-		  cgetrf_(&longD, &longD, KLDATA_WISHART_Inv(res, i, j), &longD, ipiv, &info);
-		  cgetri_(&longD, KLDATA_WISHART_Inv(res, i, j), &longD, ipiv, work, &lwork, &info);
-#else
-		  sarprintf_std_error("KL distance required BLAS and LAPACK to be installed.\n");
-		  sarprintf_std_error("Please install LAPACK, CBLAS, configure and recompile.\n");
-		  exit(3);
-#endif
-	      }
-	  }
-    }
+      }
   sardata_free(sar_norm);
   return res;
 }

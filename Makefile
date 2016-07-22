@@ -61,6 +61,7 @@ SRCWEAK=tools/sarerror.c tools/sarprintf.c tools/sarwaitbar.c \
 	algos/carfilter/fltboxcar.c \
 	algos/carfilter/fltdilate.c \
 	algos/nlsar/nlsar.c \
+	algos/nlsar/sardiagload.c \
 	algos/nlsar/sarsimstats.c \
 	algos/nlsar/sarsim_glrwishart.c \
 	algos/nlsar/sarsim_klwishart.c \
