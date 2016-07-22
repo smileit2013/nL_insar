@@ -320,8 +320,8 @@ static sarsimstats* sarnlstats_create(const sardata* input,
 	sarerror_msg("Unknown similarity criterion");
 	return NULL;
     }
-  if (input->M * input->N > 256 * 256)
-    sarprintf_warning("The noise image is very large (comutation might be very long).\n"
+  if (input->M * input->N > 128 * 128)
+    sarprintf_warning("The noise image is quite large (comutation might be long).\n"
 		      "\tTypical sizes should be ranging from 32x32 to 128x128,\n"
 		      "\tMake sure the image contains only noise without structures,\n"
 		      "\tand it reflects the targeted speckle statistics.");
