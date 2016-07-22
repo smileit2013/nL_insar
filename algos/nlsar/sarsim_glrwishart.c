@@ -50,6 +50,7 @@
 #include "tools/mathtools.h"
 #include "tools/matrixtools.h"
 #include "sarsim.h"
+#include "sardiagload.h"
 
 #define DATA_WISHART_C(data, k, l)		(((float complex*) (data))[(k) * D + (l)])
 #define DATA_WISHART_DET(data)			((float*) ((float complex*) (data) + D * D))
