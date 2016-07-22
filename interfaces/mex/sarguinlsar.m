@@ -39,7 +39,7 @@ function ima_fil = sarguinlsar(filename)
 %%
 %%
 %% Started on  Wed Jul 24 16:00:24 2013 Charles-Alban Deledalle
-%% Last update Fri Jul 15 15:41:52 2016 Charles-Alban Deledalle
+%% Last update Fri Jul 22 18:58:37 2016 Charles-Alban Deledalle
 
     if nargin < 1
         [fn, pn] = uigetfile('*.rat', 'Open as');
@@ -137,6 +137,9 @@ function ima_fil = sarguinlsar(filename)
 
     function runnlsar(mode)
         hfil = double(str2num(get(g.edit1, 'String')));
+        rho  = double(str2num(get(g.edit2, 'String')));
+        simfuncs = get(g.popupmenu11, 'String');
+        simfunc = simfuncs{get(g.popupmenu11, 'Value')};
         switch mode
           case 'preview'
             hWmin = get(g.popupmenu7, 'Value');
@@ -153,9 +156,10 @@ function ima_fil = sarguinlsar(filename)
             sarnlstats_free(stats);
         end
 
-        stats = sarnlstats(noise, 1, 1, hWmin, hWmax, hPmin, hPmax);
+        stats = sarnlstats(noise, 1, 1, hWmin, hWmax, hPmin, hPmax, ...
+                           simfunc);
         [ima_fil, ima_look, ima_hW, ima_hP, ima_S, ima_alpha] = ...
-            sarnlsar(ima_nse, stats, 1, hfil);
+            sarnlsar(ima_nse, stats, 1, hfil, rho);
         figure(h)
 
         set(gcf, 'CurrentAxes', g.axes3);

@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:46:54 2013 Charles-Alban Deledalle
-** Last update Wed Jul 20 23:26:50 2016 Charles-Alban Deledalle
+** Last update Fri Jul 22 19:28:00 2016 Charles-Alban Deledalle
 */
 
 #include <stdlib.h>
@@ -588,11 +588,14 @@ static sardata* nlsar(const sardata*		input,
       case simtype_kl:
 	simfunc = &sarsim_klwishart;
 	break;
+      case simtype_skl:
+	simfunc = &sarsim_sklwishart;
+	break;
       case simtype_geo:
 	simfunc = &sarsim_geowishart;
 	break;
       default:
-	sarerror_msg("Unkown similarity criterion");
+	sarerror_msg("Unknown similarity criterion");
 	return NULL;
     }
 

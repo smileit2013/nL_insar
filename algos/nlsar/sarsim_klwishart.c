@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:46:27 2013 Charles-Alban Deledalle
-** Last update Fri Jul 22 17:31:01 2016 Charles-Alban Deledalle
+** Last update Fri Jul 22 19:19:44 2016 Charles-Alban Deledalle
 */
 
 #include <stdio.h>
@@ -151,7 +151,7 @@ const sarsimfuncs sarsim_klwishart =
 
 float slkl_wishart(int D, const void* C1, const void* C2)
 {
-  return sqrtf(lkl_wishart(D, C1, C2));
+  return sqrtf(MAX(lkl_wishart(D, C1, C2), 0.0));
 }
 
 const sarsimfuncs sarsim_sklwishart =

@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:45:50 2013 Charles-Alban Deledalle
-** Last update Fri Jul 22 13:31:41 2016 Charles-Alban Deledalle
+** Last update Fri Jul 22 19:17:46 2016 Charles-Alban Deledalle
 */
 
 #include <stdio.h>
@@ -317,7 +317,7 @@ static sarsimstats* sarnlstats_create(const sardata* input,
 	simfunc = &sarsim_geowishart;
 	break;
       default:
-	sarerror_msg("Unkown similarity criterion");
+	sarerror_msg("Unknown similarity criterion");
 	return NULL;
     }
   if (input->M * input->N > 256 * 256)
@@ -555,7 +555,7 @@ sarsimstats* sarnlstats(const sardata* noise,
 	  simtype = simtype_geo;
 	else
 	  {
-	    sarerror_msg("Unkown similarity criterion");
+	    sarerror_msg("Unknown similarity criterion");
 	    return NULL;
 	  }
   if (verbose)
