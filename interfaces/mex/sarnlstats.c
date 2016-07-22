@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 16:02:09 2013 Charles-Alban Deledalle
-** Last update Fri Jul 22 13:41:16 2016 Charles-Alban Deledalle
+** Last update Fri Jul 22 19:11:31 2016 Charles-Alban Deledalle
 */
 
 #ifdef __MINGW32__
@@ -72,7 +72,7 @@ void mexFunction(int nlhs, mxArray *plhs[],
 {
   float L = 1;
   int verbose = 1, hWmin=1, hWmax = 12, hPmin=0, hPmax = 5;
-  char simfunc[1024] = "glr";
+  char* simfunc = strdup("glr");
   int M, N, D;
   sardata* input;
   sarsimstats* stats;
@@ -106,8 +106,10 @@ void mexFunction(int nlhs, mxArray *plhs[],
   if (nrhs > 6) hPmax = (int) *mxGetPr(prhs[6]);
   if (nrhs > 7)
     {
-      int sim_len = mxGetM(prhs[0]) * mxGetN(prhs[0]) + 1;
-      mxGetString(prhs[0], simfunc, sim_len);
+      int sim_len = mxGetM(prhs[7]) * mxGetN(prhs[7]) + 1;
+      simfunc = realloc(simfunc, sim_len * sizeof(char));
+      mxGetString(prhs[7], simfunc, sim_len);
+      printf("here %s %d\n", simfunc, sim_len);
     }
 
   // Load input image
@@ -148,6 +150,7 @@ void mexFunction(int nlhs, mxArray *plhs[],
       return;
     }
   sardata_free(input);
+  free(simfunc);
 
   mwSize sizes_out = 1;
   plhs[0] = mxCreateNumericArray(1, &sizes_out, mxDOUBLE_CLASS, mxREAL);
