@@ -1,7 +1,7 @@
 /*
 ** sarsimstats.h: declarations for statistics of similarity criteria
 **
-** This file is part of NL-SAR Toolbox version 0.8.
+** This file is part of NL-SAR Toolbox version 0.9.
 **
 ** Copyright Charles-Alban Deledalle (2016)
 ** Email charles-alban.deledalle@math.u-bordeaux.fr
@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:42:05 2013 Charles-Alban Deledalle
-** Last update Fri Jul 15 10:25:52 2016 Charles-Alban Deledalle
+** Last update Fri Jul 22 13:29:10 2016 Charles-Alban Deledalle
 */
 
 #ifndef SARSIMSTATS_H_
@@ -50,7 +50,8 @@
 typedef enum {
   simtype_glr,
   simtype_kl,
-  simtype_geo
+  simtype_geo,
+  simtype_skl
 } sarsimtype;
 
 typedef struct {

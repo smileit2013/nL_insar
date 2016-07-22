@@ -1,7 +1,7 @@
 /*
 ** sarsim.h: declarations for similarity measures between sardata
 **
-** This file is part of NL-SAR Toolbox version 0.8.
+** This file is part of NL-SAR Toolbox version 0.9.
 **
 ** Copyright Charles-Alban Deledalle (2016)
 ** Email charles-alban.deledalle@math.u-bordeaux.fr
@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:41:09 2013 Charles-Alban Deledalle
-** Last update Wed Jul 24 15:44:19 2013 Charles-Alban Deledalle
+** Last update Fri Jul 22 13:29:38 2016 Charles-Alban Deledalle
 */
 
 #ifndef SARSIM_H_
@@ -64,6 +64,7 @@ typedef struct {
 
 extern const sarsimfuncs sarsim_glrwishart;
 extern const sarsimfuncs sarsim_klwishart;
+extern const sarsimfuncs sarsim_sklwishart;
 extern const sarsimfuncs sarsim_geowishart;
 
 #endif //SARSIM_H_

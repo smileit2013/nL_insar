@@ -3,7 +3,7 @@ pro sarshow, sar_in, alpha, gamma
 ;   sarshow.pro: Matlab interface to display a SAR data with an RGB
 ;   rendering
 ;
-;   This file is part of NL-SAR Toolbox version 0.8.
+;   This file is part of NL-SAR Toolbox version 0.9.
 ;
 ;   Copyright Charles-Alban Deledalle (2016)
 ;   Email charles-alban.deledalle@math.u-bordeaux.fr

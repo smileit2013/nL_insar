@@ -1,7 +1,7 @@
 /*
 ** sarwaitbar.c: wrapper for waitbar in Matlab interface
 **
-** This file is part of NL-SAR Toolbox version 0.8.
+** This file is part of NL-SAR Toolbox version 0.9.
 **
 ** Includes waitmex code:
 **   Copyright (c) 2014, Timothy A. Davis

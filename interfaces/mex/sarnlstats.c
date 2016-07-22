@@ -1,3 +1,44 @@
+/*
+** sarnlsar.c: Matlab interface for the precomputation NL-SAR filter
+**
+** This file is part of NL-SAR Toolbox version 0.9.
+**
+** Copyright Charles-Alban Deledalle (2016)
+** Email charles-alban.deledalle@math.u-bordeaux.fr
+**
+** This software is a computer program whose purpose is to provide a
+** suite of tools to manipulate SAR images.
+**
+** This software is governed by the CeCILL license under French law and
+** abiding by the rules of distribution of free software. You can use,
+** modify and/ or redistribute the software under the terms of the CeCILL
+** license as circulated by CEA, CNRS and INRIA at the following URL
+** "http://www.cecill.info".
+**
+** As a counterpart to the access to the source code and rights to copy,
+** modify and redistribute granted by the license, users are provided only
+** with a limited warranty and the software's author, the holder of the
+** economic rights, and the successive licensors have only limited
+** liability.
+**
+** In this respect, the user's attention is drawn to the risks associated
+** with loading, using, modifying and/or developing or reproducing the
+** software by the user in light of its specific status of free software,
+** that may mean that it is complicated to manipulate, and that also
+** therefore means that it is reserved for developers and experienced
+** professionals having in-depth computer knowledge. Users are therefore
+** encouraged to load and test the software's suitability as regards their
+** requirements in conditions enabling the security of their systems and/or
+** data to be ensured and, more generally, to use and operate it in the
+** same conditions as regards security.
+**
+** The fact that you are presently reading this means that you have had
+** knowledge of the CeCILL license and that you accept its terms.
+**
+**
+** Started on  Wed Jul 24 16:02:09 2013 Charles-Alban Deledalle
+** Last update Fri Jul 22 13:41:16 2016 Charles-Alban Deledalle
+*/
 
 #ifdef __MINGW32__
 typedef unsigned short char16_t;
@@ -13,7 +54,8 @@ typedef unsigned short char16_t;
 static void usage()
 {
   char str[1024];
-  sprintf(str, "usage: stats = sarnlstats(sarin, L, [verbose, hWmin=1, hWmax=12, hPmin=0, hPmax=5])\n");
+  sprintf(str, "usage: stats = sarnlstats(sarin, L, [verbose, "
+	  "hWmin=1, hWmax=12, hPmin=0, hPmax=5, simfunc='glr'])\n");
   mexErrMsgTxt(str);
 }
 
@@ -30,6 +72,7 @@ void mexFunction(int nlhs, mxArray *plhs[],
 {
   float L = 1;
   int verbose = 1, hWmin=1, hWmax = 12, hPmin=0, hPmax = 5;
+  char simfunc[1024] = "glr";
   int M, N, D;
   sardata* input;
   sarsimstats* stats;
@@ -38,7 +81,7 @@ void mexFunction(int nlhs, mxArray *plhs[],
   float* Pi;
   int i, j, k, l;
 
-  if (nrhs < 2 || nrhs > 7 || nlhs > 1)
+  if (nrhs < 2 || nrhs > 8 || nlhs > 1)
     {
       usage();
       return;
@@ -49,7 +92,8 @@ void mexFunction(int nlhs, mxArray *plhs[],
       (nrhs > 3 && !isScalarValue(prhs[3])) ||
       (nrhs > 4 && !isScalarValue(prhs[4])) ||
       (nrhs > 5 && !isScalarValue(prhs[5])) ||
-      (nrhs > 6 && !isScalarValue(prhs[6])))
+      (nrhs > 6 && !isScalarValue(prhs[6])) ||
+      (nrhs > 7 && (mxIsChar(prhs[7]) != 1 || mxGetM(prhs[7]) != 1)))
     {
       usage();
       return;
@@ -60,6 +104,11 @@ void mexFunction(int nlhs, mxArray *plhs[],
   if (nrhs > 4) hWmax = (int) *mxGetPr(prhs[4]);
   if (nrhs > 5) hPmin = (int) *mxGetPr(prhs[5]);
   if (nrhs > 6) hPmax = (int) *mxGetPr(prhs[6]);
+  if (nrhs > 7)
+    {
+      int sim_len = mxGetM(prhs[0]) * mxGetN(prhs[0]) + 1;
+      mxGetString(prhs[0], simfunc, sim_len);
+    }
 
   // Load input image
   sizes = mxGetDimensions(prhs[0]);
@@ -91,8 +140,9 @@ void mexFunction(int nlhs, mxArray *plhs[],
 	    SARDATA_ACCESS(input, i, j, k, l) =
 	      Pr[(((i * N) + j) * D + k) * D + l];
 
-  if (!(stats = sarnlstats(input, L, 5, verbose,
-			   hWmin, hWmax, hPmin, hPmax)))
+  if (!(stats = sarnlstats(input, L, 6, verbose,
+			   hWmin, hWmax, hPmin, hPmax,
+			   simfunc)))
     {
       mexErrMsgTxt(sarerror);
       return;

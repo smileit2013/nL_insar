@@ -1,7 +1,7 @@
 /*
 ** sarenl.c: CLI to generate a white speckle noise image
 **
-** This file is part of NL-SAR Toolbox version 0.8.
+** This file is part of NL-SAR Toolbox version 0.9.
 **
 ** Copyright Charles-Alban Deledalle (2016)
 ** Email charles-alban.deledalle@math.u-bordeaux.fr

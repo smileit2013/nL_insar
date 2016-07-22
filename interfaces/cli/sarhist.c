@@ -1,7 +1,7 @@
 /*
 ** sarhist.c: CLI for histograms of the 1st diagonal element of SAR data
 **
-** This file is part of NL-SAR Toolbox version 0.8.
+** This file is part of NL-SAR Toolbox version 0.9.
 **
 ** Copyright Charles-Alban Deledalle (2016)
 ** Email charles-alban.deledalle@math.u-bordeaux.fr

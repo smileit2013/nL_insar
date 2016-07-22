@@ -3,7 +3,7 @@ function sar2png(sarin, fileout, alpha)
 %%
 %% sar2png.m: Export SARDATA to png file
 %%
-%% This file is part of NL-SAR Toolbox version 0.8.
+%% This file is part of NL-SAR Toolbox version 0.9.
 %%
 %% Copyright Charles-Alban Deledalle (2016)
 %% Email charles-alban.deledalle@math.u-bordeaux.fr

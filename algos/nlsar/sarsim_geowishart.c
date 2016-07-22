@@ -1,7 +1,7 @@
 /*
 ** sarsim_geowishart.c: Geo between data following a Wishart distribution
 **
-** This file is part of NL-SAR Toolbox version 0.8.
+** This file is part of NL-SAR Toolbox version 0.9.
 **
 ** Copyright Charles-Alban Deledalle (2016)
 ** Email charles-alban.deledalle@math.u-bordeaux.fr
@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:46:27 2013 Charles-Alban Deledalle
-** Last update Mon Feb 24 09:20:04 2014 Charles-Alban Deledalle
+** Last update Fri Jul 22 17:30:50 2016 Charles-Alban Deledalle
 */
 
 #include <stdio.h>
@@ -118,7 +118,7 @@ sarsimdata* geodata_wishart_create(int L, const sardata* sar)
 		  cgetri_(&longD, GEODATA_WISHART_Inv(res, i, j), &longD, ipiv, work, &lwork, &info);
 #else
 		  sarprintf_std_error("Geodesic distance requires BLAS and LAPACK to be installed.\n");
-		  sarprintf_std_error("Please install LAPACK, CBLAS, configure and recompile\n");
+		  sarprintf_std_error("Please install LAPACK, CBLAS, configure and recompile.\n");
 		  exit(3);
 #endif
 	      }
@@ -148,8 +148,8 @@ sarsimdata* geodata_wishart_create(int L, const sardata* sar)
 		  cgetrf_(&longD, &longD, GEODATA_WISHART_Inv(res, i, j), &longD, ipiv, &info);
 		  cgetri_(&longD, GEODATA_WISHART_Inv(res, i, j), &longD, ipiv, work, &lwork, &info);
 #else
-		  sarprintf_std_error("Geodesic distance requires BLAS and LAPACK to be installed.\n", D);
-		  sarprintf_std_error("Please install LAPACK, CBLAS, configure and recompile\n");
+		  sarprintf_std_error("Geodesic distance requires BLAS and LAPACK to be installed.\n");
+		  sarprintf_std_error("Please install LAPACK, CBLAS, configure and recompile.\n");
 		  exit(3);
 #endif
 	      }

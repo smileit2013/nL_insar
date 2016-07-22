@@ -1,7 +1,7 @@
 /*
 ** sarnlsar_precomp.c: CLI for the precomputation NL-SAR filter
 **
-** This file is part of NL-SAR Toolbox version 0.8.
+** This file is part of NL-SAR Toolbox version 0.9.
 **
 ** Copyright Charles-Alban Deledalle (2016)
 ** Email charles-alban.deledalle@math.u-bordeaux.fr
@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 14:44:53 2013 Charles-Alban Deledalle
-** Last update Wed Jul 22 14:04:51 2015 Charles-Alban Deledalle
+** Last update Fri Jul 22 13:32:26 2016 Charles-Alban Deledalle
 */
 
 #include <stdio.h>
@@ -61,7 +61,7 @@ static int usage(const char* argv0)
   fprintf(stderr, "\t hWmax \t\t radius of the largest search window (default 12)\n");
   fprintf(stderr, "\t hPmin \t\t half width of the smallest patches (default 0)\n");
   fprintf(stderr, "\t hPmax \t\t half width of the largest patches (default 5)\n");
-  fprintf(stderr, "\t simfunc \t similarity function to be used glr/kl/geo (default glr)\n");
+  fprintf(stderr, "\t simfunc \t similarity function to be used glr/geo/kl/skl (default glr)\n");
   return 1;
 }
 

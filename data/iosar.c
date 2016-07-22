@@ -1,7 +1,7 @@
 /*
 ** iosar.c: I/O of SAR images files
 **
-** This file is part of NL-SAR Toolbox version 0.8.
+** This file is part of NL-SAR Toolbox version 0.9.
 **
 ** Copyright Charles-Alban Deledalle (2016)
 ** Email charles-alban.deledalle@math.u-bordeaux.fr
@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:53:11 2013 Charles-Alban Deledalle
-** Last update Tue Jul 19 14:04:11 2016 Charles-Alban Deledalle
+** Last update Fri Jul 22 16:52:45 2016 Charles-Alban Deledalle
 */
 
 #include <stdio.h>
@@ -52,6 +52,7 @@
 #include "iobin.h"
 #include "iosar.h"
 #include "ioxima.h"
+#include "iotiff.h"
 
 sardata* sarread(const char* filename, sardata* sar)
 {
@@ -124,6 +125,12 @@ sardata* sarread(const char* filename, sardata* sar)
   if (!res && length >= 4 && !strcasecmp(fn + length - 4, ".cxd"))
     {
       res = cxdread(fn, sar, swap);
+      free(fn);
+      return res;
+    }
+  if (length >= 5 && !strcasecmp(fn + length - 5, ".tiff"))
+    {
+      res = tiffread(fn, sar);
       free(fn);
       return res;
     }
@@ -228,6 +235,14 @@ sardata* sarread_extract(const char* filename, sardata* sar,
       free(fn);
       return res;
     }
+  if (length >= 5 && !strcasecmp(fn + length - 5, ".tiff"))
+    {
+      res = tiffread_extract(fn, sar,
+			     xoffset, yoffset,
+			     width, height);
+      free(fn);
+      return res;
+    }
   res = binread_extract(fn, sar, swap,
 			xoffset, yoffset,
 			width, height);
@@ -267,6 +282,12 @@ sardata* sarread_header(const char* filename, sardata* sar)
        !strcasecmp(fn + length - 4, ".cxd")))
     {
       res = ximaread_header(fn, sar, swap);
+      free(fn);
+      return res;
+    }
+  if (length >= 5 && !strcasecmp(fn + length - 5, ".tiff"))
+    {
+      res = tiffread_header(fn, sar);
       free(fn);
       return res;
     }
@@ -315,6 +336,12 @@ int sarwrite(const sardata* sar, const char* filename)
 	res = cxfwrite(sar, fn);
       free(fn);
       return res;
+    }
+  if (length >= 5 && !strcasecmp(fn + length - 5, ".tiff"))
+    {
+      sarerror_msg("Export to TIFF format is not implemented");
+      free(fn);
+      return 0;
     }
   res = binwrite(sar, fn, swap);
   free(fn);

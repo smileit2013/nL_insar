@@ -1,7 +1,7 @@
 /*
 ** sarnlsar.c: CLI for the NL-SAR filter
 **
-** This file is part of NL-SAR Toolbox version 0.8.
+** This file is part of NL-SAR Toolbox version 0.9.
 **
 ** Copyright Charles-Alban Deledalle (2016)
 ** Email charles-alban.deledalle@math.u-bordeaux.fr
@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 14:44:53 2013 Charles-Alban Deledalle
-** Last update Fri Jul 15 11:56:02 2016 Charles-Alban Deledalle
+** Last update Fri Jul 22 13:34:56 2016 Charles-Alban Deledalle
 */
 
 #include <stdio.h>
@@ -55,7 +55,7 @@
 static int usage(const char* argv0)
 {
   fprintf(stderr, "usage: %s filein fileout stats.precomp [verbose rho h enl.pgm]\n\n", argv0);
-  fprintf(stderr, "\t stats.precomp \t noise statistics (see sarnlstats)\n");
+  fprintf(stderr, "\t noise.stats \t noise statistics (see sarnlstats)\n");
   fprintf(stderr, "\t verbose \t display progress bars (default 1)\n");
   fprintf(stderr, "\t rho \t\t bias reduction sensitivity (default 1.0)\n");
   fprintf(stderr, "\t h \t\t kernel bandwidth (default 1.0)\n");

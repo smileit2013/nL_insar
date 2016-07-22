@@ -1,7 +1,7 @@
 /*
 ** sarsimstats.c: estimation of the statistis of similarity criteria
 **
-** This file is part of NL-SAR Toolbox version 0.8.
+** This file is part of NL-SAR Toolbox version 0.9.
 **
 ** Copyright Charles-Alban Deledalle (2016)
 ** Email charles-alban.deledalle@math.u-bordeaux.fr
@@ -37,7 +37,7 @@
 **
 **
 ** Started on  Wed Jul 24 15:45:50 2013 Charles-Alban Deledalle
-** Last update Tue Jul 19 16:58:11 2016 Charles-Alban Deledalle
+** Last update Fri Jul 22 13:31:41 2016 Charles-Alban Deledalle
 */
 
 #include <stdio.h>
@@ -310,6 +310,9 @@ static sarsimstats* sarnlstats_create(const sardata* input,
       case simtype_kl:
 	simfunc = &sarsim_klwishart;
 	break;
+      case simtype_skl:
+	simfunc = &sarsim_sklwishart;
+	break;
       case simtype_geo:
 	simfunc = &sarsim_geowishart;
 	break;
@@ -545,13 +548,16 @@ sarsimstats* sarnlstats(const sardata* noise,
     if (!strcasecmp(sim, "kl"))
       simtype = simtype_kl;
     else
-      if (!strcasecmp(sim, "geo"))
-	simtype = simtype_geo;
+      if (!strcasecmp(sim, "skl"))
+	simtype = simtype_skl;
       else
-	{
-	  sarerror_msg("Unkown similarity criterion");
-	  return NULL;
-	}
+	if (!strcasecmp(sim, "geo"))
+	  simtype = simtype_geo;
+	else
+	  {
+	    sarerror_msg("Unkown similarity criterion");
+	    return NULL;
+	  }
   if (verbose)
     sarprintf("Compute %s statistics\n", sim);
 

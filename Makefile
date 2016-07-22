@@ -1,7 +1,7 @@
 ##
 ## Makefile: compilation script for th NL-SAR Toolbox
 ##
-## This file is part of NL-SAR Toolbox version 0.8.
+## This file is part of NL-SAR Toolbox version 0.9.
 ##
 ## Copyright Charles-Alban Deledalle (2016)
 ## Email charles-alban.deledalle@math.u-bordeaux.fr
@@ -37,7 +37,7 @@
 ##
 ##
 ## Started on  Wed Jul 24 14:55:39 2013 Charles-Alban Deledalle
-## Last update Thu Jul 21 15:56:08 2016 Charles-Alban Deledalle
+## Last update Fri Jul 22 16:53:56 2016 Charles-Alban Deledalle
 ##
 
 MAKEFILE_RULES=Makefile.rules
@@ -51,7 +51,7 @@ LDFLAGS=$(LDFLAGS_LIB) $(LDFLAGS_COMMON) #-pg
 
 SRCWEAK=tools/sarerror.c tools/sarprintf.c tools/sarwaitbar.c \
 	tools/matrixtools.c tools/inv_func.c \
-	data/iorat.c data/iobin.c data/ioxima.c data/iosar.c \
+	data/iorat.c data/iotiff.c data/iobin.c data/ioxima.c data/iosar.c \
 	data/ionetpbm.c \
 	data/sardata.c data/rgbdata.c data/fltdata.c \
 	data/sar2rgb.c \
