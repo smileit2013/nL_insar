@@ -52,7 +52,7 @@ LDFLAGS=$(LDFLAGS_LIB) $(LDFLAGS_COMMON) #-pg
 SRCWEAK=tools/sarerror.c tools/sarprintf.c tools/sarwaitbar.c \
 	tools/matrixtools.c tools/inv_func.c \
 	data/iorat.c data/iotiff.c data/iobin.c data/ioxima.c data/iosar.c \
-	data/ioceos.c data/ioenvi.c \
+	data/ioceos.c data/ioenvi.c data/iohdf5.c \
 	data/ionetpbm.c \
 	data/sardata.c data/rgbdata.c data/fltdata.c \
 	data/sar2rgb.c \

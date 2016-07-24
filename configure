@@ -128,6 +128,7 @@ esac
 DOGSL=0
 DOOMP=1
 DOLIBTIFF=1
+DOLIBHDF5=0
 DOPYTHON=1
 DOPYTHON3=1
 DOIDL=1
@@ -136,6 +137,9 @@ while [ $# -gt 0 ] ; do
     case $1 in
 	--disable-tiff)
 	    DOLIBTIFF=0
+	    ;;
+	--disable-hdf5)
+	    DOLIBHDF5=0
 	    ;;
 	--disable-fftw3f)
 	    DOFFTW3F=0
@@ -166,6 +170,9 @@ while [ $# -gt 0 ] ; do
 	    ;;
 	--enable-tiff)
 	    DOLIBTIFF=1
+	    ;;
+	--enable-hdf5)
+	    DOLIBHDF5=1
 	    ;;
 	--enable-fftw3f)
 	    DOFFTW3F=1
@@ -224,6 +231,7 @@ while [ $# -gt 0 ] ; do
 		echo "  --disable-python		Disable Python's inteface"
 		echo "  --disable-idl			Disable IDL's inteface"
 		echo "  --disable-tiff		Disable TIFF file format loader"
+		echo "  --disable-hdf5		Disable HDF5 file format loader"
 		echo "  --prefix=DIRECTORY		Specify installation path (default /usr/)"
 		echo "  --prefix-matlab=DIRECTORY	Specify Matlab installation path"
 		echo "  --prefix-python=DIRECTORY	Specify Python installation path"
@@ -406,6 +414,27 @@ if [ "$DOLIBTIFF" = "1" ] ; then
 	done
 	CFLAGS_COMMON="-DLIBTIFF $CFLAGS_COMMON"
 	LDFLAGS_COMMON="-ltiff -L$LIBTIFF_PATH $LDFLAGS_COMMON"
+	printf '[ok]\n'
+    else
+	printf '[ko]\n'
+	printf 'Configuration failed\n'
+	exit 2
+    fi
+else
+    printf '[disable]\n'
+fi
+
+printf 'Checking for libhdf5 '
+if [ "$DOLIBHDF5" = "1" ] ; then
+    LIBHDF5_PATH=`searchlib libhdf5.$LDEXT`
+    if [ "$?" = "0" ] ; then
+	for try in "$LIBHDF5_PATH/../include" "$LIBHDF5_PATH" ; do
+	    if [ -f "$try/hdf5.h" ] ; then
+		CFLAGS_COMMON="-I`readlinkrec $try` $CFLAGS_COMMON"
+	    fi
+	done
+	CFLAGS_COMMON="-DLIBHDF5 $CFLAGS_COMMON"
+	LDFLAGS_COMMON="-lhdf5 -L$LIBHDF5_PATH $LDFLAGS_COMMON"
 	printf '[ok]\n'
     else
 	printf '[ko]\n'

@@ -50,6 +50,21 @@
 #include "sardata.h"
 #include "ioenvi.h"
 
+static void swapbyte(char* bytes, int N, unsigned int S)
+{
+  unsigned long int i;
+  int k;
+  char tmp;
+
+  for (i = 0; i < S; ++i)
+    for (k = 0; k < N/2; ++k)
+      {
+	tmp = bytes[i * N + k];
+	bytes[i * N + k] = bytes[i * N + N - 1 - k];
+	bytes[i * N + N - 1 - k] = tmp;
+      }
+}
+
 static sardata* enviread_header_(FILE* f, sardata* sar)
 {
   int w = -1, h = -1;
@@ -121,11 +136,6 @@ sardata* enviread_extract(const char* filename, sardata* sar,
 	continue;
       if (sscanf(line, "byte order = %d", &order) == 1)
 	continue;
-    }
-  if (order == 1)
-    {
-      sarerror_msg("Byte order 1 not implemented");
-      return NULL;
     }
   free(line);
   fclose(f);
@@ -226,6 +236,8 @@ sardata* enviread_extract(const char* filename, sardata* sar,
 	      return NULL;
 	    }
 	  fseek(f, (owidth - width - xoffset) * sizeof(unsigned char), SEEK_CUR);
+	  if (order)
+	    swapbyte((char*) buf, sizeof(unsigned char), width);
 	  for (i = 0; i < width; ++i)
 	    {
 	      SARDATA_ACCESS(sar, i, j, 0, 0) =
@@ -240,6 +252,8 @@ sardata* enviread_extract(const char* filename, sardata* sar,
 	      return NULL;
 	    }
 	  fseek(f, (owidth - width - xoffset) * sizeof(short), SEEK_CUR);
+	  if (order)
+	    swapbyte((char*) buf, sizeof(short), width);
 	  for (i = 0; i < width; ++i)
 	    {
 	      SARDATA_ACCESS(sar, i, j, 0, 0) =
@@ -254,6 +268,8 @@ sardata* enviread_extract(const char* filename, sardata* sar,
 	      return NULL;
 	    }
 	  fseek(f, (owidth - width - xoffset) * sizeof(int), SEEK_CUR);
+	  if (order)
+	    swapbyte((char*) buf, sizeof(int), width);
 	  for (i = 0; i < width; ++i)
 	    {
 	      SARDATA_ACCESS(sar, i, j, 0, 0) =
@@ -268,6 +284,8 @@ sardata* enviread_extract(const char* filename, sardata* sar,
 	      return NULL;
 	    }
 	  fseek(f, (owidth - width - xoffset) * sizeof(float), SEEK_CUR);
+	  if (order)
+	    swapbyte((char*) buf, sizeof(float), width);
 	  for (i = 0; i < width; ++i)
 	    {
 	      SARDATA_ACCESS(sar, i, j, 0, 0) =
@@ -282,6 +300,8 @@ sardata* enviread_extract(const char* filename, sardata* sar,
 	      return NULL;
 	    }
 	  fseek(f, (owidth - width - xoffset) * sizeof(double), SEEK_CUR);
+	  if (order)
+	    swapbyte((char*) buf, sizeof(double), width);
 	  for (i = 0; i < width; ++i)
 	    {
 	      SARDATA_ACCESS(sar, i, j, 0, 0) =
@@ -296,6 +316,8 @@ sardata* enviread_extract(const char* filename, sardata* sar,
 	      return NULL;
 	    }
 	  fseek(f, (owidth - width - xoffset) * sizeof(complex float), SEEK_CUR);
+	  if (order)
+	    swapbyte((char*) buf, sizeof(complex float), width);
 	  for (i = 0; i < width; ++i)
 	    {
 	      SARDATA_ACCESS(sar, i, j, 0, 0) =
@@ -310,6 +332,8 @@ sardata* enviread_extract(const char* filename, sardata* sar,
 	      return NULL;
 	    }
 	  fseek(f, (owidth - width - xoffset) * sizeof(complex double), SEEK_CUR);
+	  if (order)
+	    swapbyte((char*) buf, sizeof(complex double), width);
 	  for (i = 0; i < width; ++i)
 	    {
 	      SARDATA_ACCESS(sar, i, j, 0, 0) =
@@ -324,6 +348,8 @@ sardata* enviread_extract(const char* filename, sardata* sar,
 	      return NULL;
 	    }
 	  fseek(f, (owidth - width - xoffset) * sizeof(unsigned short), SEEK_CUR);
+	  if (order)
+	    swapbyte((char*) buf, sizeof(unsigned short), width);
 	  for (i = 0; i < width; ++i)
 	    {
 	      SARDATA_ACCESS(sar, i, j, 0, 0) =
@@ -338,6 +364,8 @@ sardata* enviread_extract(const char* filename, sardata* sar,
 	      return NULL;
 	    }
 	  fseek(f, (owidth - width - xoffset) * sizeof(unsigned int), SEEK_CUR);
+	  if (order)
+	    swapbyte((char*) buf, sizeof(unsigned int), width);
 	  for (i = 0; i < width; ++i)
 	    {
 	      SARDATA_ACCESS(sar, i, j, 0, 0) =
@@ -352,6 +380,8 @@ sardata* enviread_extract(const char* filename, sardata* sar,
 	      return NULL;
 	    }
 	  fseek(f, (owidth - width - xoffset) * sizeof(long), SEEK_CUR);
+	  if (order)
+	    swapbyte((char*) buf, sizeof(long), width);
 	  for (i = 0; i < width; ++i)
 	    {
 	      SARDATA_ACCESS(sar, i, j, 0, 0) =
@@ -366,6 +396,8 @@ sardata* enviread_extract(const char* filename, sardata* sar,
 	      return NULL;
 	    }
 	  fseek(f, (owidth - width - xoffset) * sizeof(unsigned long), SEEK_CUR);
+	  if (order)
+	    swapbyte((char*) buf, sizeof(unsigned long), width);
 	  for (i = 0; i < width; ++i)
 	    {
 	      SARDATA_ACCESS(sar, i, j, 0, 0) =

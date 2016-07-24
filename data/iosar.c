@@ -55,6 +55,7 @@
 #include "iotiff.h"
 #include "ioenvi.h"
 #include "ioceos.h"
+#include "iohdf5.h"
 
 sardata* sarread(const char* filename, sardata* sar)
 {
@@ -359,6 +360,12 @@ sardata* sarread_header(const char* filename, sardata* sar)
       free(fn);
       return res;
     }
+  if ((length >= 3 && !strcasecmp(fn + length - 3, ".h5")))
+    {
+      res = hdf5read_header(fn, sar);
+      free(fn);
+      return res;
+    }
   if ((res = binread_header(fn, sar, swap)))
     {
       free(fn);
@@ -424,6 +431,12 @@ int sarwrite(const sardata* sar, const char* filename)
     }
   if ((length >= 4 && !strcasecmp(fn + length - 4, ".tif")) ||
       (length >= 5 && !strcasecmp(fn + length - 5, ".tiff")))
+    {
+      sarerror_msg("Export to TIFF format is not implemented");
+      free(fn);
+      return 0;
+    }
+  if ((length >= 4 && !strcasecmp(fn + length - 4, ".hdr")))
     {
       sarerror_msg("Export to TIFF format is not implemented");
       free(fn);

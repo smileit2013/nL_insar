@@ -115,6 +115,11 @@ static sardata* ceosread_header_(FILE* f, sardata* sar)
       sarerror_msg("Cannot extract number fo polarization channels");
       return NULL;
     }
+  if (d != 1)
+    {
+      sarerror_msg("Cannot deal yet with more than 1 polarization channel");
+      return NULL;
+    }
   fseek(f, 268, SEEK_SET);
   if (fread(&dummy, sizeof(char), 4, f) == 4
       && strncmp(dummy, "BSQ ", 4))
@@ -152,7 +157,6 @@ sardata* ceosread_extract(const char* filename, sardata* sar,
   long int i, j, owidth, oheight;
   char type[256];
   char type_code[64];
-  char dummy[64];
   void* buf = 0;
 
   if (!(f = fopen(filename, "rb")))
@@ -491,6 +495,7 @@ sardata* ceosread_extract(const char* filename, sardata* sar,
   if (!buf)
     {
       sarerror_msg_perror("Unimplemented SAR data type '%s'", type);
+      return NULL;
     }
   fclose(f);
   return sar;

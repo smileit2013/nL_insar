@@ -100,7 +100,8 @@ such bugs or contribute to NL-SAR Toolbox as you wish under the term of the lice
 (see Section \ref{sec:license}).\\
 
 NL-SAR Toolbox has been compiled and tested successfully on
-GNU/Linux (Ubuntu 12.04 Precise Pangolin \& Linux Mint 13 Maya) and Max OS X (10.7.5 Lion).
+GNU/Linux (Ubuntu 12.04 Precise Pangolin \& Linux Mint 13 Maya), Max OS X (10.7.5 Lion)
+and Windows 64bits (for cli and mex with MinGW-64 and for cli only with Cygwin-gcc).
 
 \tableofcontents
 
@@ -306,9 +307,12 @@ The PolSARpro plugin should work out of the box.
 
 Supported formats:
 \begin{itemize}
-  \item RAT formats,
-  \item PolSARpro formats,
-  \item XIMA formats.
+  \item RAT formats (read and write),
+  \item PolSARpro formats (read and write),
+  \item XIMA formats (read all and write cxf).
+  \item ENVI formats (read only).
+  \item TIFF formats (read only).
+  \item CEOS formats (read only).
 \end{itemize}
 
 Note that
@@ -372,6 +376,41 @@ Obviously, the PolSARpro plugin deals only with PolSARpro formats.
   contact me if you have any troubles)
   but write only in cxf (complex float) from a
   1-dimensional SAR image.
+\end{itemize}
+
+\subsection{TIFF format (experimental)}
+
+\begin{itemize}
+\item
+  NL-SAR can read mono dimensionnal images in TIFF formats
+  with extensions \texttt{.tif} or \texttt{.tiff}
+  (NB: all formats haven't been tested,
+  contact me if you have any troubles)
+  but cannot write in TIFF files.
+\item
+  This will require you to install \texttt{libtiff}.
+\end{itemize}
+
+\subsection{ENVI format (experimental)}
+
+\begin{itemize}
+\item
+  NL-SAR can read mono dimensionnal images in ENVI formats
+  with extensions \texttt{.hdr}
+  (NB: all formats haven't been tested,
+  contact me if you have any troubles)
+  but cannot write ENVI files.
+\end{itemize}
+
+\subsection{CEOS format (experimental)}
+
+\begin{itemize}
+\item
+  NL-SAR can read mono dimensionnal images in CEOS formats
+  without extension
+  (NB: all formats haven't been tested,
+  contact me if you have any troubles)
+  but cannot write CEOS files.
 \end{itemize}
 
 \section{Interfaces and their basic commands}
@@ -769,36 +808,36 @@ NL-SAR Toolbox implements the boxcar, diskcar and gausscar filters. Examples:
 \begin{itemize}
 \item From command line:
   \begin{Verbatim}[frame=single]
- > sarboxcar file.rat newfile.rat [hW]
+ > sarboxcar file.rat newfile.rat [hWx hWy]
   \end{Verbatim}
-  where \texttt{hW} is the half-width of the box (default 1).
+  where \texttt{hWx} and \texttt{hWy} are the half-width and hal-height of the box (default 1).
 \item From Matlab:
   \begin{Verbatim}[frame=single]
- > sarimage_new = sarboxcar(sarimage [, hW]);
+ > sarimage_new = sarboxcar(sarimage [, hWx, hWy]);
   \end{Verbatim}
   The arguments are the same as for the command line version.
 \item From Python:
   \begin{Verbatim}[frame=single]
- In [1]: sarimage_new = nlsartb.sarboxcar(sarimage [, hW]);
+ In [1]: sarimage_new = nlsartb.sarboxcar(sarimage [, hWx, hWy]);
 
   \end{Verbatim}
   The arguments are the same as for the command line version.
 \item From IDL:
   \begin{Verbatim}[frame=single]
- > sarimage_new = sarboxcar(sarimage [, hW])
+ > sarimage_new = sarboxcar(sarimage [, hWx, hWy])
   \end{Verbatim}
   The arguments are the same as for the command line version.
 \item From C:
   \begin{Verbatim}[frame=single]
  sardata*    sarimage;
  sardata*    sarimage_new;
- int         hW;
+ int         hWx, hWy;
 
  // anything
 
  if (!(sarimage_new = sardata_alloc()))
      // treat error
- if (!(sarimage_new = sarboxcar(sarimage, sarimage_new, hW)))
+ if (!(sarimage_new = sarboxcar(sarimage, sarimage_new, hWx, hWy)))
      // treat error
 
  // anything
@@ -808,8 +847,31 @@ NL-SAR Toolbox implements the boxcar, diskcar and gausscar filters. Examples:
 \end{itemize}
 
 \subsection{NL-SAR filter}
+\label{sec:nlsar_filter}
 
 NL-SAR Toolbox implements the NL-SAR filter.
+
+\begin{table}[!t]
+  \centering
+  \begin{tabular}{lll}
+    \texttt{simfunc} & Name & Formula\\
+    \hline
+    \hline\\[-0.8em]
+    'glr' & Generalized likelihood ratio & $\displaystyle -\log \frac{|C_1 + C_2|^2}{|C_1| |C_2|} - 2\sqrt{2} D$\\[1em]
+    \hline\\[-0.8em]
+    'kl' & Kullback-Leibler & $\text{tr}(C_1^{-1} C_2 + C_2^{-1} C_1) - 2 D$\\[1em]
+    \hline\\[-0.8em]
+    'skl' & Square-root Kullback-Leibler & $\sqrt{\text{tr}(C_1^{-1} C_2 + C_2^{-1} C_1) - 2 D}$\\[1em]
+    \hline\\[-0.8em]
+    'geo' & Geodesic & $\left\| \log(C_1^{-1/2} C_2 C_1^{-1/2}) \right\|^2_F = \sum_{i=1}^D \log \lambda_i^2$ where $\lambda_i$\\[1em]
+  \end{tabular}
+  \caption{Description of the implemented similarity criteria.
+    $C_1$ and $C_2$ are two $D \times D$ compared covariance matrices and
+    $\lambda_i$ is the $i$-th eigenvalue of $C_1^{-1} C_2$.
+    Whan comapring patches, these quantities are summed over the
+    corresponding pixels within the patches.}
+  \label{tab:simfuncs}
+\end{table}
 
 \paragraph{Precomputation}%
 NL-SAR requires to learn its internal kernel function
@@ -818,22 +880,24 @@ This learning can be performed as follow:
 \begin{itemize}
 \item From command line:
   \begin{Verbatim}[frame=single]
- > sarnlstats noise.rat noise.stats L [verbose hWmin hWmax hPmin hPmax]
+ > sarnlstats noise.rat noise.stats L [verbose hWmin hWmax hPmin hPmax simfunc]
   \end{Verbatim}
   where \texttt{L} is the equivalent number of look of the input noisy image,
   \texttt{hWmin}/\texttt{hWmax} is the radius of the smallest/largest search window size (default 1/12) and
-  \texttt{hPmin}/\texttt{hPmax} the half-width of the smallest/largest patches (default 1/5).
+  \texttt{hPmin}/\texttt{hPmax} the half-width of the smallest/largest patches (default 0/5),
+  \texttt{simfunc} is the name of the patch similarity criterion which can be
+  'glr', 'kl', 'skl' or 'geo' (default 'glr') see Table \ref{tab:simfuncs}.
   If \texttt{verbose} = 1, steps and progressing bars are displayed on the standard output (default 1).
 \item From Matlab:
   \begin{Verbatim}[frame=single]
- > stats = sarnlstats(sarnoise, L [, verbose, hWmin, hWmax, hPmin, hPmax]);
+ > stats = sarnlstats(sarnoise, L [, verbose, hWmin, hWmax, hPmin, hPmax, simfunc]);
   \end{Verbatim}
   The arguments are the same as for the command line version.
   Your program should finish by \texttt{sarnlstats\_free(stats)}.
 \item From Python:
   \begin{Verbatim}[frame=single]
- In [1]: stats = nlsartb.sarnlstats(sarnoise, L [, verbose, hWmin, hWmax, hPmin, hPmax])
-
+ In [1]: stats = nlsartb.sarnlstats(sarnoise, L
+                                    [, verbose, hWmin, hWmax, hPmin, hPmax])
   \end{Verbatim}
   The arguments are the same as for the command line version.
   Your program should finish by \texttt{nlsartb.sarnlstats\_free(stats)}.
@@ -858,7 +922,8 @@ This learning can be performed as follow:
 
  sarsimstats_free(stats);
   \end{Verbatim}
-  The arguments are the same as for the command line version.
+  The arguments are the same as for the command line version,
+  except the third one which is the number of optional arguments.
   In this examples only three optionals arguments are given.
 \end{itemize}
 
@@ -869,13 +934,15 @@ This learning can be performed as follow:
 \begin{itemize}
 \item From command line:
   \begin{Verbatim}[frame=single]
- > sarnlsar image.rat image_new.rat noise.stats [verbose enl.pgm]
+ > sarnlsar image.rat image_new.rat noise.stats [verbose rho h enl.pgm]
   \end{Verbatim}
+  where \texttt{rho} is a filtering parameter acting on the bias reduction step (default 1.0)
+  and \texttt{h} is a filtering parameter acting on the kernel function (default 1.0)
   If \texttt{verbose} = 1, steps and progressing bars are displayed on the standard output (default 1).
   If \texttt{enl.pgm} is provided, it creates an image of localy equivalent number of looks.
 \item From Matlab:
   \begin{Verbatim}[frame=single]
- > [ sarimage_new, enl_map ] = sarnlsar(sarimage, stats [, verbose]);
+ > [ sarimage_new, enl_map ] = sarnlsar(sarimage, stats [, rho, h, verbose]);
   \end{Verbatim}
   The arguments are the same as for the command line version.
 \item From Python:
@@ -1195,6 +1262,16 @@ You can build an image of $2 \times 2$ covariance matrices with removed flat ear
   \end{Verbatim}
 where \texttt{i = sqrt(-1)} and \texttt{remove\_orbital\_component} is a function using your favourite algorithm
 to remove the flat earth and orbital inaccuracies.
+
+\paragraph{\bf
+As you said in your paper, NLSAR is also effective for InSAR data. But
+I don't know that how to calculate the dissimilarity between two patches when
+involving interferometric phase. Should I just use the interferometric phase
+(real data)? Or should I use the real and imaginary parts to calculate the
+dissimilarity? Or should I use the complex interferometric phase?
+}
+
+NLSAR requires at each pixel to access a 2x2 "covariance" matrix obtained from the pair ($z_1$, $z_2$) of your interferometric images as $C = \begin{pmatrix}|z_1|^2 &  z_1 z_2^*\\ z_1^* z_2 & |z_2|^2\end{pmatrix}$. This operation can be performed with the command \texttt{sarjoin z1.rat z2.rat C.rat}. Then, NLSAR (\texttt{sarsimstats} and \texttt{sarnlstats}) loads these matrices, performs some diagonal loading if required, and compares them using the generalized likelihood ratio (\texttt{glr}). Other criterion can be used see Section \ref{sec:nlsar_filter}.
 
 \section{Not documented yet}
 
