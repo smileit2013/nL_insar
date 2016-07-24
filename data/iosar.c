@@ -53,9 +53,12 @@
 #include "iosar.h"
 #include "ioxima.h"
 #include "iotiff.h"
+#include "ioenvi.h"
+#include "ioceos.h"
 
 sardata* sarread(const char* filename, sardata* sar)
 {
+  FILE* f;
   int length;
   char* fn = strdup(filename);
   sardata* res = NULL;
@@ -128,21 +131,48 @@ sardata* sarread(const char* filename, sardata* sar)
       free(fn);
       return res;
     }
-  if (length >= 5 && !strcasecmp(fn + length - 5, ".tiff"))
+  if ((length >= 4 && !strcasecmp(fn + length - 4, ".tif")) ||
+      (length >= 5 && !strcasecmp(fn + length - 5, ".tiff")))
     {
       res = tiffread(fn, sar);
       free(fn);
       return res;
     }
-  res = binread(fn, sar, swap);
+  if ((length >= 4 && !strcasecmp(fn + length - 4, ".hdr")))
+    {
+      res = enviread(fn, sar);
+      free(fn);
+      return res;
+    }
+  if ((res = binread_header(fn, sar, swap)))
+    {
+      res = binread(fn, sar, swap);
+      free(fn);
+      return res;
+    }
+  if ((res = ceosread_header(fn, sar)))
+    {
+      res = ceosread(fn, sar);
+      free(fn);
+      return res;
+    }
+  if (!(f = fopen(fn, "rb")))
+    {
+      free(fn);
+      sarerror_perror();
+      return NULL;
+    }
+  fclose(f);
+  sarerror_msg("Unknown file format");
   free(fn);
-  return res;
+  return NULL;
 }
 
 sardata* sarread_extract(const char* filename, sardata* sar,
 			 long int xoffset, long int yoffset,
 			 long int width, long int height)
 {
+  FILE* f;
   int length;
   char* fn = strdup(filename);
   sardata* res;
@@ -235,7 +265,8 @@ sardata* sarread_extract(const char* filename, sardata* sar,
       free(fn);
       return res;
     }
-  if (length >= 5 && !strcasecmp(fn + length - 5, ".tiff"))
+  if ((length >= 4 && !strcasecmp(fn + length - 4, ".tif")) ||
+      (length >= 5 && !strcasecmp(fn + length - 5, ".tiff")))
     {
       res = tiffread_extract(fn, sar,
 			     xoffset, yoffset,
@@ -243,18 +274,48 @@ sardata* sarread_extract(const char* filename, sardata* sar,
       free(fn);
       return res;
     }
-  res = binread_extract(fn, sar, swap,
-			xoffset, yoffset,
-			width, height);
+  if ((length >= 4 && !strcasecmp(fn + length - 4, ".hdr")))
+    {
+      res = enviread_extract(fn, sar,
+			     xoffset, yoffset,
+			     width, height);
+      free(fn);
+      return res;
+    }
+  if ((res = binread_header(fn, sar, swap)))
+    {
+      res = binread_extract(fn, sar, swap,
+			    xoffset, yoffset,
+			    width, height);
+      free(fn);
+      return res;
+    }
+  if ((res = ceosread_header(fn, sar)))
+    {
+      res = ceosread_extract(fn, sar,
+			    xoffset, yoffset,
+			    width, height);
+      free(fn);
+      return res;
+    }
+  if (!(f = fopen(fn, "rb")))
+    {
+      free(fn);
+      sarerror_perror();
+      return NULL;
+    }
+  fclose(f);
+  sarerror_msg("Unknown file format");
   free(fn);
   return res;
 }
 
 sardata* sarread_header(const char* filename, sardata* sar)
 {
+  FILE* f;
   int length;
   char* fn = strdup(filename);
-  sardata* res;
+  sardata* res = NULL;
   length = strlen(filename);
   int swap = 0;
 
@@ -285,15 +346,39 @@ sardata* sarread_header(const char* filename, sardata* sar)
       free(fn);
       return res;
     }
-  if (length >= 5 && !strcasecmp(fn + length - 5, ".tiff"))
+  if ((length >= 4 && !strcasecmp(fn + length - 4, ".tif")) ||
+      (length >= 5 && !strcasecmp(fn + length - 5, ".tiff")))
     {
       res = tiffread_header(fn, sar);
       free(fn);
       return res;
     }
-  res = binread_header(fn, sar, swap);
+  if ((length >= 4 && !strcasecmp(fn + length - 4, ".hdr")))
+    {
+      res = enviread_header(fn, sar);
+      free(fn);
+      return res;
+    }
+  if ((res = binread_header(fn, sar, swap)))
+    {
+      free(fn);
+      return res;
+    }
+  if ((res = ceosread_header(fn, sar)))
+    {
+      free(fn);
+      return res;
+    }
+  if (!(f = fopen(fn, "rb")))
+    {
+      free(fn);
+      sarerror_perror();
+      return NULL;
+    }
+  fclose(f);
+  sarerror_msg("Unknown file format");
   free(fn);
-  return res;
+  return NULL;
 }
 
 int sarwrite(const sardata* sar, const char* filename)
@@ -337,7 +422,8 @@ int sarwrite(const sardata* sar, const char* filename)
       free(fn);
       return res;
     }
-  if (length >= 5 && !strcasecmp(fn + length - 5, ".tiff"))
+  if ((length >= 4 && !strcasecmp(fn + length - 4, ".tif")) ||
+      (length >= 5 && !strcasecmp(fn + length - 5, ".tiff")))
     {
       sarerror_msg("Export to TIFF format is not implemented");
       free(fn);

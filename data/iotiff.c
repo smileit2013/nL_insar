@@ -129,17 +129,20 @@ sardata* tiffread_extract(const char* filename, sardata* sar,
   TIFFGetField(f, TIFFTAG_SAMPLEFORMAT,  &sf);
   switch (sf)
     {
+      case SAMPLEFORMAT_UINT:
+      case SAMPLEFORMAT_INT:
+      case SAMPLEFORMAT_IEEEFP:
       case SAMPLEFORMAT_COMPLEXINT:
       case SAMPLEFORMAT_COMPLEXIEEEFP:
 	break;
       default:
-	sarerror_msg("Unexpeceted sample format, expect complex int or complex float");
+	sarerror_msg("Sample format %d unsupported", s);
 	return NULL;
     }
   TIFFGetField(f, TIFFTAG_SAMPLESPERPIXEL,  &s);
   if (s != 1)
     {
-      sarerror_msg("Expect 1 sample per pixel, found %d", s);
+      sarerror_msg("Found %s samples per pixel, expected 1", s);
       return NULL;
     }
   TIFFGetField(f, TIFFTAG_PLANARCONFIG, &s);
@@ -151,28 +154,94 @@ sardata* tiffread_extract(const char* filename, sardata* sar,
   TIFFGetField(f, TIFFTAG_BITSPERSAMPLE,  &bps);
   switch (bps)
     {
+      case 8:
+      case 16:
       case 32:
       case 64:
 	break;
+      case 128:
+	if (sf == SAMPLEFORMAT_COMPLEXIEEEFP)
+	  break;
+	sarerror_msg("Unexpected number of bits per sample for complex flat format");
+	return NULL;
       default:
-	sarerror_msg("Unexpected number of bits per sample, found %d instead of 32 or 64", s);
+	sarerror_msg("Unexpected number of bits per sample", s);
 	return NULL;
     }
   buf = _TIFFmalloc(TIFFScanlineSize(f));
   for (row = 0; row < height; ++row)
     {
       TIFFReadScanline(f, buf, yoffset + row, sf);
+      if (sf == SAMPLEFORMAT_UINT && bps == 8)
+	for (col = 0; col < width; ++col)
+	  SARDATA_ACCESS(sar, col, row, 0, 0) =
+	    (complex float) ((unsigned char*) buf)[xoffset + col];
+      if (sf == SAMPLEFORMAT_UINT && bps == 16)
+	for (col = 0; col < width; ++col)
+	  SARDATA_ACCESS(sar, col, row, 0, 0) =
+	    (complex float) ((unsigned short*) buf)[xoffset + col];
+      if (sf == SAMPLEFORMAT_UINT && bps == 32)
+	for (col = 0; col < width; ++col)
+	  SARDATA_ACCESS(sar, col, row, 0, 0) =
+	    (complex float) ((unsigned int*) buf)[xoffset + col];
+      if (sf == SAMPLEFORMAT_UINT && bps == 64)
+	for (col = 0; col < width; ++col)
+	  SARDATA_ACCESS(sar, col, row, 0, 0) =
+	    (complex float) ((unsigned long*) buf)[xoffset + col];
+      if (sf == SAMPLEFORMAT_INT && bps == 8)
+	for (col = 0; col < width; ++col)
+	  SARDATA_ACCESS(sar, col, row, 0, 0) =
+	    (complex float) ((char*) buf)[xoffset + col];
+      if (sf == SAMPLEFORMAT_INT && bps == 16)
+	for (col = 0; col < width; ++col)
+	  SARDATA_ACCESS(sar, col, row, 0, 0) =
+	    (complex float) ((short*) buf)[xoffset + col];
+      if (sf == SAMPLEFORMAT_INT && bps == 32)
+	for (col = 0; col < width; ++col)
+	  SARDATA_ACCESS(sar, col, row, 0, 0) =
+	    (complex float) ((int*) buf)[xoffset + col];
+      if (sf == SAMPLEFORMAT_INT && bps == 64)
+	for (col = 0; col < width; ++col)
+	  SARDATA_ACCESS(sar, col, row, 0, 0) =
+	    (complex float) ((long*) buf)[xoffset + col];
+      if (sf == SAMPLEFORMAT_IEEEFP && bps < 32)
+	{
+	  sarerror_msg("Unexpected number of bits per sample for float fortmat", s);
+	  return NULL;
+	}
+      if (sf == SAMPLEFORMAT_IEEEFP && bps == 32)
+	for (col = 0; col < width; ++col)
+	  SARDATA_ACCESS(sar, col, row, 0, 0) =
+	    (complex float) ((float*) buf)[xoffset + col];
+      if (sf == SAMPLEFORMAT_IEEEFP && bps == 64)
+	for (col = 0; col < width; ++col)
+	  SARDATA_ACCESS(sar, col, row, 0, 0) =
+	    (complex float) ((double*) buf)[xoffset + col];
+      if (sf == SAMPLEFORMAT_COMPLEXINT && bps == 8)
+	{
+	  sarerror_msg("Unexpected number of bits per sample for float fortmat", s);
+	  return NULL;
+	}
+      if (sf == SAMPLEFORMAT_COMPLEXINT && bps == 16)
+	for (col = 0; col < width; ++col)
+	  SARDATA_ACCESS(sar, col, row, 0, 0) =
+	    (complex float) ((complex char*) buf)[xoffset + col];
       if (sf == SAMPLEFORMAT_COMPLEXINT && bps == 32)
 	for (col = 0; col < width; ++col)
 	  SARDATA_ACCESS(sar, col, row, 0, 0) =
 	    (complex float) ((complex short*) buf)[xoffset + col];
-      if (sf == SAMPLEFORMAT_COMPLEXIEEEFP && bps == 32)
-	sar->array = memcpy(sar->array, buf + xoffset, target_size);
       if (sf == SAMPLEFORMAT_COMPLEXINT && bps == 64)
 	for (col = 0; col < width; ++col)
 	  SARDATA_ACCESS(sar, col, row, 0, 0) =
 	    (complex float) ((complex int*) buf)[xoffset + col];
+      if (sf == SAMPLEFORMAT_COMPLEXIEEEFP && bps < 64)
+	{
+	  sarerror_msg("Unexpected number of bits per sample for complex float fortmat", s);
+	  return NULL;
+	}
       if (sf == SAMPLEFORMAT_COMPLEXIEEEFP && bps == 64)
+	sar->array = memcpy(sar->array, buf + xoffset, target_size);
+      if (sf == SAMPLEFORMAT_COMPLEXIEEEFP && bps == 128)
 	for (col = 0; col < width; ++col)
 	  SARDATA_ACCESS(sar, col, row, 0, 0) =
 	    (complex float) ((complex double*) buf)[xoffset + col];

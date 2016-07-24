@@ -1,5 +1,5 @@
 /*
-** iorat.h: declarations for I/O of SAR images in SENTINEL-SAFE formats
+** iotiff.h: declarations for I/O of SAR images in TIFF formats
 **
 ** This file is part of NL-SAR Toolbox version 0.9.
 **
