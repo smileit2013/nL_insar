@@ -47,6 +47,7 @@
 \graphicspath{{images/}}
 \usepackage{fancyvrb}
 \usepackage{amsmath}
+\usepackage{upquote}
 \usepackage{url}
 \usepackage{color}
 \usepackage[bookmarks,bookmarksnumbered,bookmarksopen,
@@ -88,7 +89,7 @@ There are 6 ways to interact with NL-SAR:
 \end{itemize}
 \item and through 1 plugin:
 \begin{itemize}
-\item for PolSARpro (experimental).
+\item for PolSARpro (currently broken).
 \end{itemize}
 \end{itemize}
 
@@ -160,12 +161,12 @@ First check the following dependencies:
     software		& feature & status\\
     \hline
     gcc			& to compile the project & required\\
-    fftw3f		& to enable non-local filtering with fft implementation and car filters & required\\
     gcc version $> 4.2$   & to enable parallelization with OpenMP & optional\\
     lapack		& to enable non-local filtering with covariance matrices higher than 3 x 3 & optional\\
 %    blas		& to enable non-local filtering with covariance matrices higher than 3 x 3 & optional\\
 %    gsl			& to enable non-wishart distribution [exerimental] & optional\\
-%    gslcblas		& to enable non-wishart distribution [exerimental] & optional\\
+    %    gslcblas		& to enable non-wishart distribution [exerimental] & optional\\
+    libtiff             & to read TIFF images & optional\\
     idl			& to enable IDL interface & optional\\
     matlab		& to enable Matlab interface & optional\\
     python		& to enable Python interface & optional\\
@@ -307,12 +308,12 @@ The PolSARpro plugin should work out of the box.
 
 Supported formats:
 \begin{itemize}
-  \item RAT formats (read and write),
-  \item PolSARpro formats (read and write),
-  \item XIMA formats (read all and write cxf).
-  \item ENVI formats (read only).
-  \item TIFF formats (read only).
-  \item CEOS formats (read only).
+  \item RAT formats [read and write],
+  \item PolSARpro formats [read and write],
+  \item XIMA formats [read all and write \texttt{cxf}].
+  \item ENVI formats [read only].
+  \item TIFF formats (include Sentinel-1) [read only].
+  \item CEOS formats (include ALOS-PALSAR) [read only].
 \end{itemize}
 
 Note that
@@ -348,7 +349,7 @@ Obviously, the PolSARpro plugin deals only with PolSARpro formats.
   Fell free to contact me to extend to other modalities.
 \end{itemize}
 
-\subsection{PolSARpro format}
+\subsection{PolSARpro formats}
 
 \begin{itemize}
 \item
@@ -365,7 +366,7 @@ Obviously, the PolSARpro plugin deals only with PolSARpro formats.
   for reading 1-dimensional data.
 \end{itemize}
 
-\subsection{XIMA format}
+\subsection{XIMA formats}
 
 \begin{itemize}
 \item
@@ -374,11 +375,11 @@ Obviously, the PolSARpro plugin deals only with PolSARpro formats.
 \item
   NL-SAR can read all XIMA formats (NB: all formats haven't been tested,
   contact me if you have any troubles)
-  but write only in cxf (complex float) from a
+  but write only in \texttt{cxf} (complex float) from a
   1-dimensional SAR image.
 \end{itemize}
 
-\subsection{TIFF format (experimental)}
+\subsection{TIFF formats (experimental)}
 
 \begin{itemize}
 \item
@@ -391,7 +392,7 @@ Obviously, the PolSARpro plugin deals only with PolSARpro formats.
   This will require you to install \texttt{libtiff}.
 \end{itemize}
 
-\subsection{ENVI format (experimental)}
+\subsection{ENVI formats (experimental)}
 
 \begin{itemize}
 \item
@@ -402,7 +403,7 @@ Obviously, the PolSARpro plugin deals only with PolSARpro formats.
   but cannot write ENVI files.
 \end{itemize}
 
-\subsection{CEOS format (experimental)}
+\subsection{CEOS formats (experimental)}
 
 \begin{itemize}
 \item
@@ -859,16 +860,16 @@ NL-SAR Toolbox implements the NL-SAR filter.
     \hline\\[-0.8em]
     'glr' & Generalized likelihood ratio & $\displaystyle -\log \frac{|C_1 + C_2|^2}{|C_1| |C_2|} - 2\sqrt{2} D$\\[1em]
     \hline\\[-0.8em]
-    'kl' & Kullback-Leibler & $\text{tr}(C_1^{-1} C_2 + C_2^{-1} C_1) - 2 D$\\[1em]
+    'kl' & Kullback-Leibler & $\displaystyle \text{tr}(C_1^{-1} C_2 + C_2^{-1} C_1) - 2 D$\\[1em]
     \hline\\[-0.8em]
-    'skl' & Square-root Kullback-Leibler & $\sqrt{\text{tr}(C_1^{-1} C_2 + C_2^{-1} C_1) - 2 D}$\\[1em]
+    'skl' & Square-root Kullback-Leibler & $\displaystyle \sqrt{\text{tr}(C_1^{-1} C_2 + C_2^{-1} C_1) - 2 D}$\\[1em]
     \hline\\[-0.8em]
-    'geo' & Geodesic & $\left\| \log(C_1^{-1/2} C_2 C_1^{-1/2}) \right\|^2_F = \sum_{i=1}^D \log \lambda_i^2$ where $\lambda_i$\\[1em]
+    'geo' & Geodesic & $\displaystyle \left\| \log(C_1^{-1/2} C_2 C_1^{-1/2}) \right\|^2_F = \sum_{i=1}^D \log \lambda_i^2$ where $\lambda_i$\\[1em]
   \end{tabular}
   \caption{Description of the implemented similarity criteria.
     $C_1$ and $C_2$ are two $D \times D$ compared covariance matrices and
     $\lambda_i$ is the $i$-th eigenvalue of $C_1^{-1} C_2$.
-    Whan comapring patches, these quantities are summed over the
+    Whan comparing patches, these quantities are summed over the
     corresponding pixels within the patches.}
   \label{tab:simfuncs}
 \end{table}
@@ -894,6 +895,8 @@ This learning can be performed as follow:
   \end{Verbatim}
   The arguments are the same as for the command line version.
   Your program should finish by \texttt{sarnlstats\_free(stats)}.
+  NB: If you look at the content of stats you'll see that it only contains a weird value.
+  This is completely fine, it's just an handle to an internal memory block.
 \item From Python:
   \begin{Verbatim}[frame=single]
  In [1]: stats = nlsartb.sarnlstats(sarnoise, L

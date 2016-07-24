@@ -270,12 +270,11 @@ sardata* binread_extract(const char* dirname, sardata* sar, char swap,
   total_size = sar->M * sar->N * sar->D * sar->D;
   total_size = total_size;
   target_size = width * height * sar->D * sar->D;
-  if (old_size != target_size)
-    if (!(sar->array = realloc(sar->array, target_size * sizeof(float complex))))
-      {
-	sarerror_msg_perror("Cannot allocate array field");
-	return NULL;
-      }
+  if (!(sar->array = realloc(sar->array, target_size * sizeof(float complex))))
+    {
+      sarerror_msg_perror("Cannot allocate array field");
+      return NULL;
+    }
   PolSARPro_info* info = (PolSARPro_info *) &(sar->extra);
   switch (info->format)
     {
@@ -356,6 +355,7 @@ sardata* binread_extract(const char* dirname, sardata* sar, char swap,
 		      if (swap)
 			swapbyte((char*) &tmp, sizeof(float), 1);
 		      SARDATA_ACCESS(sar, i, j, k, l) = tmp;
+		      *(((float*) &SARDATA_ACCESS(sar, i, j, k, l)) + 1) = 0;
 		    }
 		  if (i + xoffset < filewidth - 1)
 		    fseek(f, (fileheight - height) * sizeof(float), SEEK_CUR);

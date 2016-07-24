@@ -47,6 +47,7 @@
 # include <strings.h>
 #endif
 #include "tools/sarerror.h"
+#include "tools/sarprintf.h"
 #include "sardata.h"
 #include "iorat.h"
 #include "iobin.h"
@@ -56,6 +57,10 @@
 #include "ioenvi.h"
 #include "ioceos.h"
 #include "iohdf5.h"
+
+static const char* formatmsg =
+  "Please, if '%s' is in amplitude or complex format, convert it in intensity "
+  "with 'sarjoin' before doing any processing.";
 
 sardata* sarread(const char* filename, sardata* sar)
 {
@@ -81,54 +86,63 @@ sardata* sarread(const char* filename, sardata* sar)
   if (!res && length >= 4 && !strcasecmp(fn + length - 4, ".ima"))
     {
       res = imaread(fn, sar, swap);
+      sarprintf_warning(formatmsg, fn);
       free(fn);
       return res;
     }
   if (!res && length >= 4 && !strcasecmp(fn + length - 4, ".imw"))
     {
       res = imwread(fn, sar, swap);
+      sarprintf_warning(formatmsg, fn);
       free(fn);
       return res;
     }
   if (!res && length >= 4 && !strcasecmp(fn + length - 4, ".ims"))
     {
       res = imsread(fn, sar, swap);
+      sarprintf_warning(formatmsg, fn);
       free(fn);
       return res;
     }
   if (!res && length >= 4 && !strcasecmp(fn + length - 4, ".imf"))
     {
       res = imfread(fn, sar, swap);
+      sarprintf_warning(formatmsg, fn);
       free(fn);
       return res;
     }
   if (!res && length >= 4 && !strcasecmp(fn + length - 4, ".imd"))
     {
       res = imdread(fn, sar, swap);
+      sarprintf_warning(formatmsg, fn);
       free(fn);
       return res;
     }
   if (!res && length >= 4 && !strcasecmp(fn + length - 4, ".cxb"))
     {
       res = cxbread(fn, sar, swap);
+      sarprintf_warning(formatmsg, fn);
       free(fn);
       return res;
     }
   if (!res && length >= 4 && !strcasecmp(fn + length - 4, ".cxs"))
     {
       res = cxsread(fn, sar, swap);
+      sarprintf_warning(formatmsg, fn);
       free(fn);
       return res;
     }
   if (!res && length >= 4 && !strcasecmp(fn + length - 4, ".cxf"))
     {
       res = cxfread(fn, sar, swap);
+      sarprintf_warning(formatmsg, fn);
       free(fn);
       return res;
     }
   if (!res && length >= 4 && !strcasecmp(fn + length - 4, ".cxd"))
     {
       res = cxdread(fn, sar, swap);
+      sarprintf_warning(formatmsg, fn);
       free(fn);
       return res;
     }
@@ -136,24 +150,34 @@ sardata* sarread(const char* filename, sardata* sar)
       (length >= 5 && !strcasecmp(fn + length - 5, ".tiff")))
     {
       res = tiffread(fn, sar);
+      sarprintf_warning(formatmsg, fn);
       free(fn);
       return res;
     }
   if ((length >= 4 && !strcasecmp(fn + length - 4, ".hdr")))
     {
       res = enviread(fn, sar);
+      sarprintf_warning(formatmsg, fn);
+      free(fn);
+      return res;
+    }
+  if ((length >= 3 && !strcasecmp(fn + length - 3, ".h5")))
+    {
+      res = hdf5read(fn, sar);
+      sarprintf_warning(formatmsg, fn);
       free(fn);
       return res;
     }
   if ((res = binread_header(fn, sar, swap)))
     {
-      res = binread(fn, sar, swap);
+      res = binread(fn, res, swap);
       free(fn);
       return res;
     }
   if ((res = ceosread_header(fn, sar)))
     {
-      res = ceosread(fn, sar);
+      res = ceosread(fn, res);
+      sarprintf_warning(formatmsg, fn);
       free(fn);
       return res;
     }
@@ -199,6 +223,7 @@ sardata* sarread_extract(const char* filename, sardata* sar,
       res = imaread_extract(fn, sar, swap,
 			    xoffset, yoffset,
 			    width, height);
+      sarprintf_warning(formatmsg, fn);
       free(fn);
       return res;
     }
@@ -207,6 +232,7 @@ sardata* sarread_extract(const char* filename, sardata* sar,
       res = imwread_extract(fn, sar, swap,
 			    xoffset, yoffset,
 			    width, height);
+      sarprintf_warning(formatmsg, fn);
       free(fn);
       return res;
     }
@@ -215,6 +241,7 @@ sardata* sarread_extract(const char* filename, sardata* sar,
       res = imsread_extract(fn, sar, swap,
 			    xoffset, yoffset,
 			    width, height);
+      sarprintf_warning(formatmsg, fn);
       free(fn);
       return res;
     }
@@ -223,6 +250,7 @@ sardata* sarread_extract(const char* filename, sardata* sar,
       res = imfread_extract(fn, sar, swap,
 			    xoffset, yoffset,
 			    width, height);
+      sarprintf_warning(formatmsg, fn);
       free(fn);
       return res;
     }
@@ -231,6 +259,7 @@ sardata* sarread_extract(const char* filename, sardata* sar,
       res = imdread_extract(fn, sar, swap,
 			    xoffset, yoffset,
 			    width, height);
+      sarprintf_warning(formatmsg, fn);
       free(fn);
       return res;
     }
@@ -239,6 +268,7 @@ sardata* sarread_extract(const char* filename, sardata* sar,
       res = cxbread_extract(fn, sar, swap,
 			    xoffset, yoffset,
 			    width, height);
+      sarprintf_warning(formatmsg, fn);
       free(fn);
       return res;
     }
@@ -247,6 +277,7 @@ sardata* sarread_extract(const char* filename, sardata* sar,
       res = cxsread_extract(fn, sar, swap,
 			    xoffset, yoffset,
 			    width, height);
+      sarprintf_warning(formatmsg, fn);
       free(fn);
       return res;
     }
@@ -255,6 +286,7 @@ sardata* sarread_extract(const char* filename, sardata* sar,
       res = cxfread_extract(fn, sar, swap,
 			    xoffset, yoffset,
 			    width, height);
+      sarprintf_warning(formatmsg, fn);
       free(fn);
       return res;
     }
@@ -263,6 +295,7 @@ sardata* sarread_extract(const char* filename, sardata* sar,
       res = cxdread_extract(fn, sar, swap,
 			    xoffset, yoffset,
 			    width, height);
+      sarprintf_warning(formatmsg, fn);
       free(fn);
       return res;
     }
@@ -272,6 +305,7 @@ sardata* sarread_extract(const char* filename, sardata* sar,
       res = tiffread_extract(fn, sar,
 			     xoffset, yoffset,
 			     width, height);
+      sarprintf_warning(formatmsg, fn);
       free(fn);
       return res;
     }
@@ -280,12 +314,22 @@ sardata* sarread_extract(const char* filename, sardata* sar,
       res = enviread_extract(fn, sar,
 			     xoffset, yoffset,
 			     width, height);
+      sarprintf_warning(formatmsg, fn);
+      free(fn);
+      return res;
+    }
+  if ((length >= 3 && !strcasecmp(fn + length - 3, ".h5")))
+    {
+      res = hdf5read_extract(fn, sar,
+			     xoffset, yoffset,
+			     width, height);
+      sarprintf_warning(formatmsg, fn);
       free(fn);
       return res;
     }
   if ((res = binread_header(fn, sar, swap)))
     {
-      res = binread_extract(fn, sar, swap,
+      res = binread_extract(fn, res, swap,
 			    xoffset, yoffset,
 			    width, height);
       free(fn);
@@ -293,9 +337,10 @@ sardata* sarread_extract(const char* filename, sardata* sar,
     }
   if ((res = ceosread_header(fn, sar)))
     {
-      res = ceosread_extract(fn, sar,
-			    xoffset, yoffset,
-			    width, height);
+      res = ceosread_extract(fn, res,
+			     xoffset, yoffset,
+			     width, height);
+      sarprintf_warning(formatmsg, fn);
       free(fn);
       return res;
     }
@@ -438,7 +483,13 @@ int sarwrite(const sardata* sar, const char* filename)
     }
   if ((length >= 4 && !strcasecmp(fn + length - 4, ".hdr")))
     {
-      sarerror_msg("Export to TIFF format is not implemented");
+      sarerror_msg("Export to ENVI format is not implemented");
+      free(fn);
+      return 0;
+    }
+  if ((length >= 3 && !strcasecmp(fn + length - 3, ".h5")))
+    {
+      sarerror_msg("Export to HDF5 format is not implemented");
       free(fn);
       return 0;
     }
