@@ -383,6 +383,7 @@ static PyObject* py_sarnlstats_write(PyObject* self, PyObject* args)
 static PyObject* py_sarnlsar(PyObject* self, PyObject* args)
 {
   int verbose = 1;
+  float rho = 1.0;
   float h = 1.0;
   PyArrayObject* py_in;
   PyObject* py_out;
@@ -398,7 +399,7 @@ static PyObject* py_sarnlsar(PyObject* self, PyObject* args)
   PYINIT;
 
   // Input
-  if (!PyArg_ParseTuple(args, "Od|if", (PyObject *) &py_in, &s.d, &verbose, &h))
+  if (!PyArg_ParseTuple(args, "Od|iff", (PyObject *) &py_in, &s.d, &verbose, &rho, &h))
     return NULL;
   if (py_in == NULL)
     return NULL;
@@ -410,7 +411,7 @@ static PyObject* py_sarnlsar(PyObject* self, PyObject* args)
   // Processing
   output = sardata_alloc();
   look = fltdata_alloc_size(input->M, input->N, 1);
-  if (!(output = sarnlsar(input, output, stats, 3, verbose, h, look)))
+  if (!(output = sarnlsar(input, output, stats, 4, verbose, rho, h, look)))
     {
       PyErr_SetString(PyExc_Exception, sarerror);
       return NULL;

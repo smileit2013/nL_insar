@@ -945,18 +945,18 @@ This learning can be performed as follow:
   If \texttt{enl.pgm} is provided, it creates an image of localy equivalent number of looks.
 \item From Matlab:
   \begin{Verbatim}[frame=single]
- > [ sarimage_new, enl_map ] = sarnlsar(sarimage, stats [, rho, h, verbose]);
+ > [ sarimage_new, enl_map ] = sarnlsar(sarimage, stats [, verbose, rho, h]);
   \end{Verbatim}
   The arguments are the same as for the command line version.
 \item From Python:
   \begin{Verbatim}[frame=single]
- In [1]: sarimage_new = nlsartb.sarnlsar(sarimage, stats [, verbose])
+ In [1]: sarimage_new = nlsartb.sarnlsar(sarimage, stats [, verbose, rho, h])
 
   \end{Verbatim}
   The arguments are the same as for the command line version.
 \item From IDL:
   \begin{Verbatim}[frame=single]
- > sarimage_new = sarnlsar(sarimage, stats [, verbose])
+ > sarimage_new = sarnlsar(sarimage, stats [, verbose, rho, h])
   \end{Verbatim}
   The arguments are the same as for the command line version.
 \item From C:
@@ -964,12 +964,14 @@ This learning can be performed as follow:
  sardata     *sarimage, *sarimage_new;
  void*       stats;
  int         verbose;
+ float       rho = 1.;
+ float       h   = 1.;
 
  // anything
 
  if (!(sarimage_new = sardata_alloc()))
      // treat error
- if (!(sarimage_new = sarnlsar(sarimage, sarimage_new, stats, 1, verbose)))
+ if (!(sarimage_new = sarnlsar(sarimage, sarimage_new, stats, 3, verbose, rho, h)))
      // treat error
 
  // anything

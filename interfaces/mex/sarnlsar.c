@@ -54,7 +54,7 @@ typedef unsigned short char16_t;
 static void usage()
 {
   char str[1024];
-  sprintf(str, "usage: [sarout lookmap hWmap hPmap Smap alphamap] = sarnlsar(sarin, stats, verbose, h, rho)\n");
+  sprintf(str, "usage: [sarout lookmap hWmap hPmap Smap alphamap] = sarnlsar(sarin, stats, verbose, rho, h)\n");
   mexErrMsgTxt(str);
 }
 

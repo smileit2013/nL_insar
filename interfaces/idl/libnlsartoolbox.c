@@ -375,6 +375,7 @@ IDL_VPTR IDL_sarnlsar(int argc, IDL_VPTR* argv)
   IDL_VPTR res;
   long_and_ptr stats;
   int verbose = 1;
+  float rho = 1.0;
   float h = 1.0;
 
   // Input
@@ -414,12 +415,17 @@ IDL_VPTR IDL_sarnlsar(int argc, IDL_VPTR* argv)
   if (argc >= 4)
     {
       IDL_ENSURE_SCALAR(argv[3]);
-      h = IDL_LongScalar(argv[3]);
+      rho = IDL_LongScalar(argv[3]);
+    }
+  if (argc >= 5)
+    {
+      IDL_ENSURE_SCALAR(argv[4]);
+      h = IDL_LongScalar(argv[4]);
     }
 
   // Processing
   sardata* output = sardata_alloc();
-  if (!(output = sarnlsar(input, output, stats.p, 2, verbose, h)))
+  if (!(output = sarnlsar(input, output, stats.p, 3, verbose, rho, h)))
     {
       IDL_Message(IDL_M_GENERIC, IDL_MSG_LONGJMP, sarerror);
       return IDL_GettmpInt(EXIT_FAILURE);
@@ -646,7 +652,7 @@ int IDL_Load(void)
   static IDL_SYSFUN_DEF2 sarnlstats_read_addr[] = {
     {(IDL_FUN_RET) IDL_sarnlstats_read, (char *)"SARNLSTATS_READ", 1, 1, 0, 0}, };
   static IDL_SYSFUN_DEF2 sarnlsar_addr[] = {
-    {(IDL_FUN_RET) IDL_sarnlsar, (char *)"SARNLSAR", 2, 4, 0, 0}, };
+    {(IDL_FUN_RET) IDL_sarnlsar, (char *)"SARNLSAR", 2, 5, 0, 0}, };
   static IDL_SYSFUN_DEF2 sarboxcar_addr[] = {
     {(IDL_FUN_RET) IDL_sarboxcar, (char *)"SARBOXCAR", 1, 2, 0, 0}, };
   static IDL_SYSFUN_DEF2 sardiskcar_addr[] = {
