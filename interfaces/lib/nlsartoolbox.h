@@ -135,7 +135,10 @@ void*		sarnlstats_free(void* stats);
 
 sardata*	sarnlsar(const sardata*			input,
 			 sardata*			output,
-			 const void* const		stats,
+			 const void*			statssim,
+			 sardata** const		guides,
+			 void** const			gstatssim,
+			 int				G,
 			 int n_args, ...
 			 // int verbose = 1,
 			 // float h = 1.0,

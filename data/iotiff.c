@@ -168,7 +168,11 @@ sardata* tiffread_extract(const char* filename, sardata* sar,
 	sarerror_msg("Unexpected number of bits per sample", s);
 	return NULL;
     }
-  buf = _TIFFmalloc(TIFFScanlineSize(f));
+  if (!(buf = _TIFFmalloc(TIFFScanlineSize(f))))
+    {
+      sarerror_msg("Allocation failed");
+      return NULL;
+    }
   for (row = 0; row < height; ++row)
     {
       TIFFReadScanline(f, buf, yoffset + row, sf);
@@ -240,7 +244,9 @@ sardata* tiffread_extract(const char* filename, sardata* sar,
 	  return NULL;
 	}
       if (sf == SAMPLEFORMAT_COMPLEXIEEEFP && bps == 64)
-	sar->array = memcpy(sar->array, buf + xoffset, target_size);
+	for (col = 0; col < width; ++col)
+	  SARDATA_ACCESS(sar, col, row, 0, 0) =
+	    (complex float) ((complex float*) buf)[xoffset + col];
       if (sf == SAMPLEFORMAT_COMPLEXIEEEFP && bps == 128)
 	for (col = 0; col < width; ++col)
 	  SARDATA_ACCESS(sar, col, row, 0, 0) =

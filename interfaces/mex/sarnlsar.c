@@ -148,7 +148,7 @@ void mexFunction(int nlhs, mxArray *plhs[],
   if (nlhs >= 6)
     outalpha = fltdata_calloc_size(M, N, 1);
 
-  output = sarnlsar(input, output, stats, 8, verbose, rho, h,
+  output = sarnlsar(input, output, stats, &input, &stats, 1, 8, verbose, rho, h,
 		    outlook, outhW, outhP, outS, outalpha);
 
   if (!output)

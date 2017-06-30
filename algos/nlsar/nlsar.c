@@ -90,8 +90,11 @@ static float compute_alpha(float cvar, float cmean)
 
 static sardata* nlsar_core(const sardata*		input,
 			   sardata*			output,
-			   const sarsimfuncs*		simfunc,
-			   const sarsimstats* const	statssim,
+			   const sarsimstats*		statssim,
+			   sardata** const		guides,
+			   const sarsimfuncs** const	simfunc,
+			   sarsimstats** const		gstatssim,
+			   int				G,
 			   float			rho,
 			   float			h,
 			   int				verbose,
@@ -99,13 +102,14 @@ static sardata* nlsar_core(const sardata*		input,
 			   fltdata*       		outhW,
 			   fltdata*       		outhP,
 			   fltdata*       		outS,
+			   fltdata*       		outG,
 			   fltdata*       		outalpha,
 			   int*				gl_cpt,
 			   int				nb_windows,
 			   void*			hwaitbar)
 {
-  sardata*	binput;
-  sarsimdata**	inputsarsim;
+  sardata*	bguide;
+  sarsimdata**	guidesarsim;
   float**	weights_spatial;
   int		M = input->M;
   int		N = input->N;
@@ -125,6 +129,7 @@ static sardata* nlsar_core(const sardata*		input,
   float*	diff;
   float		alpha, alpha2, alpha3, clook;
   int		percent;
+  int		g;
   int		s;
   float       	L;
   int		hWmin;
@@ -140,340 +145,347 @@ static sardata* nlsar_core(const sardata*		input,
   float		eta2;
   float		zeta2;
 
-  L     = statssim->L;
-  hWmin = statssim->hWmin;
-  hWmax = statssim->hWmax;
-  Wmax  = statssim->Wmax;
-  hPmin = statssim->hPmin;
-  hPmax = statssim->hPmax;
-  hStep = statssim->hStep;
-  K     = statssim->K;
-  S     = statssim->S;
+  for (x = 0; x < M; ++x)
+    for (y = 0; y < N; ++y)
+      FLTDATA_ACCESS(outlook, x, y, 0) = 0;
   eta2  = rho * statssim->eta2;
   zeta2 = rho * statssim->zeta2;
+  for (g = 0; g < G; ++g)
+    {
+      L     = gstatssim[g]->L;
+      hWmin = gstatssim[g]->hWmin;
+      hWmax = gstatssim[g]->hWmax;
+      Wmax  = gstatssim[g]->Wmax;
+      hPmin = gstatssim[g]->hPmin;
+      hPmax = gstatssim[g]->hPmax;
+      hStep = gstatssim[g]->hStep;
+      K     = gstatssim[g]->K;
+      S     = gstatssim[g]->S;
 
-  { // Allocations
-    inputsarsim = malloc(S * sizeof(sarsimdata*));
-    binput = sardata_dup(input);
-    for (s = 0; s < S; ++s)
-      {
+      { // Allocations
+	guidesarsim = malloc(S * sizeof(sarsimdata*));
+	bguide = sardata_dup(guides[g]);
+	for (s = 0; s < S; ++s)
+	  {
 #pragma omp critical
-	{
-	  if (s)
-	    binput = sargausscar(input, binput, s);
-	}
-	if (!(inputsarsim[s] = simfunc->create(L, binput)))
-	  return NULL;
-      }
-    sardata_free(binput);
-    weights_spatial = malloc(K * sizeof(float*));
-    for (k = 0; k < K; k += hStep)
-      {
-	hP = k+hPmin;
-	weights_spatial[k] = malloc((2 * hWmax * hWmax + 1) * sizeof(float));
-	for (i = 0; i <= 2 * hWmax * hWmax; ++i)
-	  weights_spatial[k][i] = expf(-((float) i)/((2*hP+1)+0.5)/((2*hP+1)+0.5));
-      }
-    // 8 stats + D diag2 + D diag + (D^2 - D)/2 complex off diag
-    nb_stats = 8 + D + D * D;
-    if (!(map_stats  = calloc(M * N * nb_stats, sizeof(float))) ||
-	!(sum_wstats = calloc(M * N * S * K * nb_stats, sizeof(float))))
-      {
-	sarerror_perror();
-	return NULL;
-      }
-    for (x = 0; x < M; ++x)
-      for (y = 0; y < N; ++y)
-	{
-	  offset0 = OFFSET(0, 0, x, y);
-	  for (i = 0; i < D; ++i)
-	    for (j = 0; j <= i; ++j)
-	      {
-		value = SARDATA_ACCESS(input, x, y, i, j);
-		if (i == j)
-		  {
-		    STATS_wfrob2(map_stats, offset0)        += cabsf(value * value);
-		    STATS_wspan2(map_stats, offset0)        += cabsf(value);
-		    STATS_wdiag2(map_stats, offset0, i)      = cabsf(value * value);
-		    STATS_wdiag(map_stats, offset0, D, i)    = cabsf(value);
-		  }
-		else
-		  {
-		    STATS_wfrob2(map_stats, offset0)           += 2 * cabsf(value * value);
-		    STATS_woffdiag(map_stats, offset0, D, i, j) = value;
-		  }
-	      }
-	}
-    for (x = 0; x < M; ++x)
-      for (y = 0; y < N; ++y)
-	{
-	  offset0 = OFFSET(0, 0, x, y);
-	  x_dx = MOD(x+1, M);
-	  y_dy = MOD(y+1, N);
-	  STATS_wspanfdx2(map_stats, offset0) =
-	    STATS_wspan2(map_stats, offset0) -
-	    STATS_wspan2(map_stats, OFFSET(0, 0, x_dx, y));
-	  STATS_wspanfdy2(map_stats, offset0) =
-	    STATS_wspan2(map_stats, offset0) -
-	    STATS_wspan2(map_stats, OFFSET(0, 0, x, y_dy));
-	  x_dx = MOD(x-1, M);
-	  y_dy = MOD(y-1, N);
-	  STATS_wspanbdx2(map_stats, offset0) =
-	    STATS_wspan2(map_stats, offset0) -
-	    STATS_wspan2(map_stats, OFFSET(0, 0, x_dx, y));
-	  STATS_wspanbdy2(map_stats, offset0) =
-	    STATS_wspan2(map_stats, offset0) -
-	    STATS_wspan2(map_stats, OFFSET(0, 0, x, y_dy));
-	}
-    for (x = 0; x < M; ++x)
-      for (y = 0; y < N; ++y)
-	{
-	  offset0 = OFFSET(0, 0, x, y);
-	  STATS_wspan2(map_stats, offset0) *=
-	    STATS_wspan2(map_stats, offset0);
-	  STATS_wspanfdx2(map_stats, offset0) *=
-	    STATS_wspanfdx2(map_stats, offset0);
-	  STATS_wspanfdy2(map_stats, offset0) *=
-	    STATS_wspanfdy2(map_stats, offset0);
-	  STATS_wspanbdx2(map_stats, offset0) *=
-	    STATS_wspanbdx2(map_stats, offset0);
-	  STATS_wspanbdy2(map_stats, offset0) *=
-	    STATS_wspanbdy2(map_stats, offset0);
-	}
-
-    Mext = M+2*hPmax+1;
-    Next = N+2*hPmax+1;
-    diff = malloc(S * Mext * Next * sizeof(float));
-  }
-  {
-    // Central pixel
-    w = 1;
-    for (k = 0; k < K; k += hStep)
-      for (s = 0; s < S; ++s)
+	    {
+	      if (s)
+		bguide = sargausscar(guides[g], bguide, s);
+	    }
+	    if (!(guidesarsim[s] = simfunc[g]->create(L, bguide)))
+	      return NULL;
+	  }
+	sardata_free(bguide);
+	weights_spatial = malloc(K * sizeof(float*));
+	for (k = 0; k < K; k += hStep)
+	  {
+	    hP = k+hPmin;
+	    weights_spatial[k] = malloc((2 * hWmax * hWmax + 1) * sizeof(float));
+	    for (i = 0; i <= 2 * hWmax * hWmax; ++i)
+	      weights_spatial[k][i] = expf(-((float) i)/((2*hP+1)+0.5)/((2*hP+1)+0.5));
+	  }
+	// 8 stats + D diag2 + D diag + (D^2 - D)/2 complex off diag
+	nb_stats = 8 + D + D * D;
+	if (!(map_stats  = calloc(M * N * nb_stats, sizeof(float))) ||
+	    !(sum_wstats = calloc(M * N * S * K * nb_stats, sizeof(float))))
+	  {
+	    sarerror_perror();
+	    return NULL;
+	  }
 	for (x = 0; x < M; ++x)
 	  for (y = 0; y < N; ++y)
 	    {
 	      offset0 = OFFSET(0, 0, x, y);
-	      offset  = OFFSET(s, k, x, y);
-	      STATS_w(sum_wstats, offset) = w;
-	      STATS_w2(sum_wstats, offset) = w * w;
-	      for (i = 2; i < nb_stats; ++i)
-		sum_wstats[offset + i] = w * map_stats[offset0 + i];
-	    }
-    for (x = 0; x < M; ++x)
-      for (y = 0; y < N; ++y)
-	{
-	  FLTDATA_ACCESS(outlook, x, y, 0) = 0;
-	  FLTDATA_ACCESS(outhW, x, y, 0) = 1;
-	  FLTDATA_ACCESS(outhP, x, y, 0) = hPmin;
-	  FLTDATA_ACCESS(outS, x, y, 0) = 0;
-	  for (i = 0; i < D; ++i)
-	    for (j = 0; j < i; ++j)
-	      SARDATA_ACCESS(output, x, y, i, j) = SARDATA_ACCESS(input, x, y, i, j);
-	}
-
-    // Other pixels
-    l = 0;
-    for (cs = hStep; cs <= hWmax; cs += hStep)
-      {
-	for (; l < statssim->spirale_lengths[cs] - 1 && l < Wmax - 1; ++l)
-	  {
-#pragma omp atomic
-	    (*gl_cpt)++;
-	    dx = statssim->spirale_shifts[l+1][0];
-	    dy = statssim->spirale_shifts[l+1][1];
-	    // Compute difference
-	    for (s = 0; s < S; ++s)
-	      {
-		for (x = -hPmax-1; x < M+hPmax; ++x)
+	      for (i = 0; i < D; ++i)
+		for (j = 0; j <= i; ++j)
 		  {
-		      x_dx = MOD(x + dx, M);
-		      for (y = -hPmax-1; y < N+hPmax; ++y)
-			{
-			  y_dy = MOD(y + dy, N);
-			  diff[DIFF_OFFSET(s) + (x+1+hPmax) * Next + (y+1+hPmax)] =
-			    simfunc->lsarsim(D,
-					     SARSIMDATA_ACCESS(inputsarsim[s], MOD(x, M), MOD(y, N)),
-					     SARSIMDATA_ACCESS(inputsarsim[s], x_dx, y_dy));
-			}
+		    value = SARDATA_ACCESS(input, x, y, i, j);
+		    if (i == j)
+		      {
+			STATS_wfrob2(map_stats, offset0)        += cabsf(value * value);
+			STATS_wspan2(map_stats, offset0)        += cabsf(value);
+			STATS_wdiag2(map_stats, offset0, i)      = cabsf(value * value);
+			STATS_wdiag(map_stats, offset0, D, i)    = cabsf(value);
+		      }
+		    else
+		      {
+			STATS_wfrob2(map_stats, offset0)           += 2 * cabsf(value * value);
+			STATS_woffdiag(map_stats, offset0, D, i, j) = value;
+		      }
 		  }
-		// Compute commulative sums
-		for (y = 1; y < Next; ++y)
-		  diff[DIFF_OFFSET(s) + y] += diff[DIFF_OFFSET(s) + y-1];
-		for (x = 1; x < Mext; ++x)
-		  diff[DIFF_OFFSET(s) + x * Next] += diff[DIFF_OFFSET(s) + (x-1) * Next];
-		for (x = 1; x < Mext; ++x)
-		  for (y = 1; y < Next; ++y)
-		    diff[DIFF_OFFSET(s) + x * Next + y] +=
-		      + diff[DIFF_OFFSET(s) + (x-1) * Next + y]
-		      + diff[DIFF_OFFSET(s) + x     * Next + (y-1)]
-		      - diff[DIFF_OFFSET(s) + (x-1) * Next + (y-1)];
+	    }
+	for (x = 0; x < M; ++x)
+	  for (y = 0; y < N; ++y)
+	    {
+	      offset0 = OFFSET(0, 0, x, y);
+	      x_dx = MOD(x+1, M);
+	      y_dy = MOD(y+1, N);
+	      STATS_wspanfdx2(map_stats, offset0) =
+		STATS_wspan2(map_stats, offset0) -
+		STATS_wspan2(map_stats, OFFSET(0, 0, x_dx, y));
+	      STATS_wspanfdy2(map_stats, offset0) =
+		STATS_wspan2(map_stats, offset0) -
+		STATS_wspan2(map_stats, OFFSET(0, 0, x, y_dy));
+	      x_dx = MOD(x-1, M);
+	      y_dy = MOD(y-1, N);
+	      STATS_wspanbdx2(map_stats, offset0) =
+		STATS_wspan2(map_stats, offset0) -
+		STATS_wspan2(map_stats, OFFSET(0, 0, x_dx, y));
+	      STATS_wspanbdy2(map_stats, offset0) =
+		STATS_wspan2(map_stats, offset0) -
+		STATS_wspan2(map_stats, OFFSET(0, 0, x, y_dy));
+	    }
+	for (x = 0; x < M; ++x)
+	  for (y = 0; y < N; ++y)
+	    {
+	      offset0 = OFFSET(0, 0, x, y);
+	      STATS_wspan2(map_stats, offset0) *=
+		STATS_wspan2(map_stats, offset0);
+	      STATS_wspanfdx2(map_stats, offset0) *=
+		STATS_wspanfdx2(map_stats, offset0);
+	      STATS_wspanfdy2(map_stats, offset0) *=
+		STATS_wspanfdy2(map_stats, offset0);
+	      STATS_wspanbdx2(map_stats, offset0) *=
+		STATS_wspanbdx2(map_stats, offset0);
+	      STATS_wspanbdy2(map_stats, offset0) *=
+		STATS_wspanbdy2(map_stats, offset0);
+	    }
 
-		// Perform K NL-means
+	Mext = M+2*hPmax+1;
+	Next = N+2*hPmax+1;
+	diff = malloc(S * Mext * Next * sizeof(float));
+      }
+      {
+	// Central pixel
+	w = 1;
+	for (k = 0; k < K; k += hStep)
+	  for (s = 0; s < S; ++s)
+	    for (x = 0; x < M; ++x)
+	      for (y = 0; y < N; ++y)
+		{
+		  offset0 = OFFSET(0, 0, x, y);
+		  offset  = OFFSET(s, k, x, y);
+		  STATS_w(sum_wstats, offset) = w;
+		  STATS_w2(sum_wstats, offset) = w * w;
+		  for (i = 2; i < nb_stats; ++i)
+		    sum_wstats[offset + i] = w * map_stats[offset0 + i];
+		}
+	for (x = 0; x < M; ++x)
+	  for (y = 0; y < N; ++y)
+	    {
+	      FLTDATA_ACCESS(outhW, x, y, 0) = 1;
+	      FLTDATA_ACCESS(outhP, x, y, 0) = hPmin;
+	      FLTDATA_ACCESS(outS, x, y, 0) = 0;
+	      for (i = 0; i < D; ++i)
+		for (j = 0; j < i; ++j)
+		  SARDATA_ACCESS(output, x, y, i, j) = SARDATA_ACCESS(input, x, y, i, j);
+	    }
+
+	// Other pixels
+	l = 0;
+	for (cs = hStep; cs <= hWmax; cs += hStep)
+	  {
+	    for (; l < gstatssim[g]->spirale_lengths[cs] - 1 && l < Wmax - 1; ++l)
+	      {
+#pragma omp atomic
+		(*gl_cpt)++;
+		dx = gstatssim[g]->spirale_shifts[l+1][0];
+		dy = gstatssim[g]->spirale_shifts[l+1][1];
+		// Compute difference
+		for (s = 0; s < S; ++s)
+		  {
+		    for (x = -hPmax-1; x < M+hPmax; ++x)
+		      {
+			x_dx = MOD(x + dx, M);
+			for (y = -hPmax-1; y < N+hPmax; ++y)
+			  {
+			    y_dy = MOD(y + dy, N);
+			    diff[DIFF_OFFSET(s) + (x+1+hPmax) * Next + (y+1+hPmax)] =
+			      simfunc[g]->lsarsim(D,
+						  SARSIMDATA_ACCESS(guidesarsim[s], MOD(x, M), MOD(y, N)),
+						  SARSIMDATA_ACCESS(guidesarsim[s], x_dx, y_dy));
+			  }
+		      }
+		    // Compute commulative sums
+		    for (y = 1; y < Next; ++y)
+		      diff[DIFF_OFFSET(s) + y] += diff[DIFF_OFFSET(s) + y-1];
+		    for (x = 1; x < Mext; ++x)
+		      diff[DIFF_OFFSET(s) + x * Next] += diff[DIFF_OFFSET(s) + (x-1) * Next];
+		    for (x = 1; x < Mext; ++x)
+		      for (y = 1; y < Next; ++y)
+			diff[DIFF_OFFSET(s) + x * Next + y] +=
+			  + diff[DIFF_OFFSET(s) + (x-1) * Next + y]
+			  + diff[DIFF_OFFSET(s) + x     * Next + (y-1)]
+			  - diff[DIFF_OFFSET(s) + (x-1) * Next + (y-1)];
+
+		    // Perform K NL-means
+		    for (k = 0; k < K; k += hStep)
+		      {
+			hP = k+hPmin;
+			for (x = 0; x < M; ++x)
+			  {
+			    pos_p_p = DIFF_OFFSET(s) + (x+1+hPmax+hP)   * Next + (1+hPmax+hP);
+			    pos_p_m = DIFF_OFFSET(s) + (x+1+hPmax+hP)   * Next + (1+hPmax-hP-1);
+			    pos_m_p = DIFF_OFFSET(s) + (x+1+hPmax-hP-1) * Next + (1+hPmax+hP);
+			    pos_m_m = DIFF_OFFSET(s) + (x+1+hPmax-hP-1) * Next + (1+hPmax-hP-1);
+			    x_dx = MOD(x + dx, M);
+			    for (y = 0; y < N; ++y)
+			      {
+				y_dy = MOD(y + dy, N);
+
+				// Extract weights for current patch size
+				d =
+				  + diff[pos_p_p + y]
+				  - diff[pos_p_m + y]
+				  - diff[pos_m_p + y]
+				  + diff[pos_m_m + y];
+				if (isnan(d) || isinf(d))
+				  continue;
+				w = phi(d, SARSIMSTATS_ACCESS(gstatssim[g], s, k, l), h);
+				w *= weights_spatial[k][dx*dx+dy*dy];
+
+				// Accumulation target
+				{
+				  offset  = OFFSET(s, k, x, y);
+				  offset0 = OFFSET(0, 0, x_dx, y_dy);
+				  STATS_w(sum_wstats, offset)  += w;
+				  STATS_w2(sum_wstats, offset) += w * w;
+				  for (i = 2; i < nb_stats; ++i)
+				    sum_wstats[offset + i] += w * map_stats[offset0 + i];
+				}
+
+				// Accumulation candidate
+				{
+				  offset  = OFFSET(s, k, x_dx, y_dy);
+				  offset0 = OFFSET(0, 0, x, y);
+				  STATS_w(sum_wstats, offset)  += w;
+				  STATS_w2(sum_wstats, offset) += w * w;
+				  for (i = 2; i < nb_stats; ++i)
+				    sum_wstats[offset + i] += w * map_stats[offset0 + i];
+				}
+			      }
+			  }
+		      }
+		  }
+		if (verbose)
+#pragma omp critical
+		  {
+		    percent = (100 * *gl_cpt / Wmax) / nb_windows;
+		    if (percent != (100 * (*gl_cpt-1) / Wmax) / nb_windows)
+		      sarwaitbar_update(hwaitbar, percent);
+		  }
+	      }
+	    // Aggregations
+	    if (cs >= hWmin)
+	      for (s = 0; s < S; ++s)
 		for (k = 0; k < K; k += hStep)
 		  {
 		    hP = k+hPmin;
 		    for (x = 0; x < M; ++x)
-		      {
-			pos_p_p = DIFF_OFFSET(s) + (x+1+hPmax+hP)   * Next + (1+hPmax+hP);
-			pos_p_m = DIFF_OFFSET(s) + (x+1+hPmax+hP)   * Next + (1+hPmax-hP-1);
-			pos_m_p = DIFF_OFFSET(s) + (x+1+hPmax-hP-1) * Next + (1+hPmax+hP);
-			pos_m_m = DIFF_OFFSET(s) + (x+1+hPmax-hP-1) * Next + (1+hPmax-hP-1);
-			x_dx = MOD(x + dx, M);
-			for (y = 0; y < N; ++y)
-			  {
-			    y_dy = MOD(y + dy, N);
-
-			    // Extract weights for current patch size
-			    d =
-			      + diff[pos_p_p + y]
-			      - diff[pos_p_m + y]
-			      - diff[pos_m_p + y]
-			      + diff[pos_m_m + y];
-			    if (isnan(d) || isinf(d))
-			      continue;
-			    w = phi(d, SARSIMSTATS_ACCESS(statssim, s, k, l), h);
-			    w *= weights_spatial[k][dx*dx+dy*dy];
-
-			    // Accumulation target
-			    {
-			      offset  = OFFSET(s, k, x, y);
-			      offset0 = OFFSET(0, 0, x_dx, y_dy);
-			      STATS_w(sum_wstats, offset)  += w;
-			      STATS_w2(sum_wstats, offset) += w * w;
-			      for (i = 2; i < nb_stats; ++i)
-				sum_wstats[offset + i] += w * map_stats[offset0 + i];
-			    }
-
-			    // Accumulation candidate
-			    {
-			      offset  = OFFSET(s, k, x_dx, y_dy);
-			      offset0 = OFFSET(0, 0, x, y);
-			      STATS_w(sum_wstats, offset)  += w;
-			      STATS_w2(sum_wstats, offset) += w * w;
-			      for (i = 2; i < nb_stats; ++i)
-				sum_wstats[offset + i] += w * map_stats[offset0 + i];
-			    }
-			  }
-		      }
-		  }
-	      }
-	    if (verbose)
-#pragma omp critical
-	      {
-		percent = (100 * *gl_cpt / Wmax) / nb_windows;
-		if (percent != (100 * (*gl_cpt-1) / Wmax) / nb_windows)
-		  sarwaitbar_update(hwaitbar, percent);
-	      }
-	  }
-	// Aggregations
-	if (cs >= hWmin)
-	  for (s = 0; s < S; ++s)
-	    for (k = 0; k < K; k += hStep)
-	      {
-		hP = k+hPmin;
-		for (x = 0; x < M; ++x)
-		  for (y = 0; y < N; ++y)
-		    {
-		      offset = OFFSET(s, k, x, y);
-
-		      sum_w  = STATS_w(sum_wstats, offset);
-		      sum_w2 = STATS_w2(sum_wstats, offset);
-
-		      // Statistics on matrices
-		      frob2 = 0;
-		      span2 = 0;
-		      for (i = 0; i < D; ++i)
+		      for (y = 0; y < N; ++y)
 			{
-			  value = STATS_wdiag(sum_wstats, offset, D, i);
-			  frob2 += value * value;
-			  span2 += value;
-			}
-		      for (i = 0; i < D; ++i)
-			for (j = 0; j < i; ++j)
-			  {
-			    value = cabsf(STATS_woffdiag(sum_wstats, offset, D, i, j));
-			    frob2 += 2 * value * value;
-			  }
-		      span2 *= span2;
-		      span2 /= sum_w * sum_w;
-		      frob2 /= sum_w * sum_w;
+			  offset = OFFSET(s, k, x, y);
 
-		      // Check gamma statistics on diagonal
-		      alpha = 0;
-		      for (i = 0; i < D; ++i)
-			{
-			  value  = STATS_wdiag(sum_wstats, offset, D, i) / sum_w;
-			  value *= value;
-			  alpha2 = compute_alpha(STATS_wdiag2(sum_wstats, offset, i) / sum_w - value,
-						 value * eta2);
-			  alpha  = MAX(alpha, alpha2);
-			}
+			  sum_w  = STATS_w(sum_wstats, offset);
+			  sum_w2 = STATS_w2(sum_wstats, offset);
 
-		      /* // Check Wishart statistics */
-		      alpha2 = compute_alpha(STATS_wspan2(sum_wstats, offset) / sum_w - span2,
-					     frob2 * eta2);
-		      alpha  = MAX(alpha, alpha2);
-
-		      alpha2 = compute_alpha(STATS_wfrob2(sum_wstats, offset) / sum_w - frob2,
-					     span2 * eta2);
-		      alpha  = MAX(alpha, alpha2);
-
-		      // Check finite difference Wishart statistics (x direction)
-		      alpha2 = compute_alpha(STATS_wspanfdx2(sum_wstats, offset) / sum_w,
-					     frob2 * zeta2);
-		      alpha3 = compute_alpha(STATS_wspanbdx2(sum_wstats, offset) / sum_w,
-					     frob2 * zeta2);
-		      alpha = MAX(alpha, MIN(alpha2, alpha3));
-
-		      // Check finite difference Wishart statistics (y direction)
-		      alpha2 = compute_alpha(STATS_wspanfdy2(sum_wstats, offset) / sum_w,
-					     frob2 * zeta2);
-		      alpha3 = compute_alpha(STATS_wspanbdy2(sum_wstats, offset) / sum_w,
-					     frob2 * zeta2);
-		      alpha = MAX(alpha, MIN(alpha2, alpha3));
-
-		      // LLMMSE update
-		      clook = 1. /
-			((1 - alpha) * (1 - alpha) * (sum_w2 - 1) / (sum_w * sum_w) +
-			 ((1 - alpha) / sum_w + alpha) * ((1 - alpha) / sum_w + alpha));
-		      // Keep if equivalent number of look has increased
-		      if ((FLTDATA_ACCESS(outlook, x, y, 0) < clook))
-			{
-			  FLTDATA_ACCESS(outlook, x, y, 0) = clook;
-			  FLTDATA_ACCESS(outhW,   x, y, 0) = cs;
-			  FLTDATA_ACCESS(outhP,   x, y, 0) = hP;
-			  FLTDATA_ACCESS(outS,    x, y, 0) = s;
-			  FLTDATA_ACCESS(outalpha,    x, y, 0) = alpha;
+			  // Statistics on matrices
+			  frob2 = 0;
+			  span2 = 0;
 			  for (i = 0; i < D; ++i)
-			    for (j = 0; j <= i; ++j)
-			      if (i == j)
-				SARDATA_ACCESS(output, x, y, i, i) =
-				  (1-alpha) * STATS_wdiag(sum_wstats, offset, D, i) / sum_w +
-				  alpha * SARDATA_ACCESS(input, x, y, i, i);
-			      else
-				SARDATA_ACCESS(output, x, y, i, j) =
-				  (1-alpha) * STATS_woffdiag(sum_wstats, offset, D, i, j) / sum_w +
-				  alpha * SARDATA_ACCESS(input, x, y, i, j);
+			    {
+			      value = STATS_wdiag(sum_wstats, offset, D, i);
+			      frob2 += value * value;
+			      span2 += value;
+			    }
+			  for (i = 0; i < D; ++i)
+			    for (j = 0; j < i; ++j)
+			      {
+				value = cabsf(STATS_woffdiag(sum_wstats, offset, D, i, j));
+				frob2 += 2 * value * value;
+			      }
+			  span2 *= span2;
+			  span2 /= sum_w * sum_w;
+			  frob2 /= sum_w * sum_w;
+
+			  // Check gamma statistics on diagonal
+			  alpha = 0;
+			  for (i = 0; i < D; ++i)
+			    {
+			      value  = STATS_wdiag(sum_wstats, offset, D, i) / sum_w;
+			      value *= value;
+			      alpha2 = compute_alpha(STATS_wdiag2(sum_wstats, offset, i) / sum_w - value,
+						     value * eta2);
+			      alpha  = MAX(alpha, alpha2);
+			    }
+
+			  // Check Wishart statistics
+			  alpha2 = compute_alpha(STATS_wspan2(sum_wstats, offset) / sum_w - span2,
+						 frob2 * eta2);
+			  alpha  = MAX(alpha, alpha2);
+
+			  alpha2 = compute_alpha(STATS_wfrob2(sum_wstats, offset) / sum_w - frob2,
+						 span2 * eta2);
+			  alpha  = MAX(alpha, alpha2);
+
+			  // Check finite difference Wishart statistics (x direction)
+			  alpha2 = compute_alpha(STATS_wspanfdx2(sum_wstats, offset) / sum_w,
+						 frob2 * zeta2);
+			  alpha3 = compute_alpha(STATS_wspanbdx2(sum_wstats, offset) / sum_w,
+						 frob2 * zeta2);
+			  alpha = MAX(alpha, MIN(alpha2, alpha3));
+
+			  // Check finite difference Wishart statistics (y direction)
+			  alpha2 = compute_alpha(STATS_wspanfdy2(sum_wstats, offset) / sum_w,
+						 frob2 * zeta2);
+			  alpha3 = compute_alpha(STATS_wspanbdy2(sum_wstats, offset) / sum_w,
+						 frob2 * zeta2);
+			  alpha = MAX(alpha, MIN(alpha2, alpha3));
+
+			  // LLMMSE update
+			  clook = 1. /
+			    ((1 - alpha) * (1 - alpha) * (sum_w2 - 1) / (sum_w * sum_w) +
+			     ((1 - alpha) / sum_w + alpha) * ((1 - alpha) / sum_w + alpha));
+
+			  // Keep if equivalent number of look has increased
+			  if ((FLTDATA_ACCESS(outlook, x, y, 0) < clook))
+			    {
+			      FLTDATA_ACCESS(outlook, x, y, 0) = clook;
+			      FLTDATA_ACCESS(outhW,   x, y, 0) = cs;
+			      FLTDATA_ACCESS(outhP,   x, y, 0) = hP;
+			      FLTDATA_ACCESS(outS,    x, y, 0) = s;
+			      FLTDATA_ACCESS(outG,    x, y, 0) = g;
+			      FLTDATA_ACCESS(outalpha,    x, y, 0) = alpha;
+			      for (i = 0; i < D; ++i)
+				for (j = 0; j <= i; ++j)
+				  if (i == j)
+				    SARDATA_ACCESS(output, x, y, i, i) =
+				      (1-alpha) * STATS_wdiag(sum_wstats, offset, D, i) / sum_w +
+				      alpha * SARDATA_ACCESS(input, x, y, i, i);
+				  else
+				    SARDATA_ACCESS(output, x, y, i, j) =
+				      (1-alpha) * STATS_woffdiag(sum_wstats, offset, D, i, j) / sum_w +
+				      alpha * SARDATA_ACCESS(input, x, y, i, j);
+			    }
 			}
-		    }
-	      }
+		  }
+	  }
+	free(diff);
       }
-    free(diff);
-  }
-  for (x = 0; x < M; ++x)
-    for (y = 0; y < N; ++y)
-      for (i = 0; i < D; ++i)
-	for (j = 0; j < i; ++j)
-	  SARDATA_ACCESS(output, x, y, j, i) = SARDATA_ACCESS(output, x, y, i, j);
-  free(map_stats);
-  free(sum_wstats);
-  for (s = 0; s < S; ++s)
-    simfunc->free(inputsarsim[s]);
-  free(inputsarsim);
-  for (k = 0; k < K; k += hStep)
-    free(weights_spatial[k]);
-  free(weights_spatial);
+      for (x = 0; x < M; ++x)
+	for (y = 0; y < N; ++y)
+	  for (i = 0; i < D; ++i)
+	    for (j = 0; j < i; ++j)
+	      SARDATA_ACCESS(output, x, y, j, i) = SARDATA_ACCESS(output, x, y, i, j);
+      free(map_stats);
+      free(sum_wstats);
+      for (s = 0; s < S; ++s)
+	simfunc[g]->free(guidesarsim[s]);
+      free(guidesarsim);
+      for (k = 0; k < K; k += hStep)
+	free(weights_spatial[k]);
+      free(weights_spatial);
+    }
   return output;
 }
 
@@ -512,6 +524,9 @@ static sardata* suppress_zero(sardata* data)
 static sardata* nlsar(const sardata*		input,
 		      sardata*			output,
 		      const sarsimstats* const	statssim,
+		      sardata** const		guides,
+		      sarsimstats** const	gstatssim,
+		      int			G,
 		      float			rho,
 		      float			hphi,
 		      int			verbose,
@@ -519,15 +534,16 @@ static sardata* nlsar(const sardata*		input,
 		      fltdata*       		outhW,
 		      fltdata*       		outhP,
 		      fltdata*       		outS,
+		      fltdata*       		outG,
 		      fltdata*       		outalpha)
 {
-  const sarsimfuncs* simfunc;
+  const sarsimfuncs** simfunc;
   int M = input->M;
   int N = input->N;
   int D = input->D;
   int TN = M;
   int TM = N;
-  int ext = statssim->hPmax+statssim->hWmax+3;
+  int ext;
   int x, y;
   int w, h;
   int x_ext, y_ext;
@@ -535,21 +551,28 @@ static sardata* nlsar(const sardata*		input,
   int dx, dy;
   int k, l, m;
   int i, j;
+  int g;
   sardata* input_tmp;
+  sardata** guides_tmp;
   sardata* output_tmp   = NULL;
   fltdata* outlook_tmp  = NULL;
   fltdata* outhW_tmp    = NULL;
   fltdata* outhP_tmp    = NULL;
   fltdata* outS_tmp     = NULL;
+  fltdata* outG_tmp     = NULL;
   fltdata* outalpha_tmp = NULL;
   int gl_cpt = 0;
   int alloc_outlook  = outlook  != NULL;
   int alloc_outhW    = outhW    != NULL;
   int alloc_outhP    = outhP    != NULL;
   int alloc_outS     = outS     != NULL;
+  int alloc_outG     = outG     != NULL;
   int alloc_outalpha = outalpha != NULL;
   void* hwaitbar = NULL;
 
+  ext = 0;
+  for (g = 0; g < G; ++g)
+    ext = MAX(ext, gstatssim[g]->hPmax+gstatssim[g]->hWmax+3);
   while (TM * TN * D > 1024*1024)
     {
       if (TM > TN)
@@ -571,37 +594,40 @@ static sardata* nlsar(const sardata*		input,
 #ifdef OMP
     sarprintf("Computation (#proc=%d, #windows=%d)\n", nb_procs, ((M-1)/TM+1)*((N-1)/TN+1));
 #else
-  sarprintf("Computation (#proc=%d, #windows=%d)\n", 1, ((M-1)/TM+1)*((N-1)/TN+1));
+    sarprintf("Computation (#proc=%d, #windows=%d)\n", 1, ((M-1)/TM+1)*((N-1)/TN+1));
 #endif
   output   = sardata_realloc_size(output,   M, N, D);
   outlook  = fltdata_realloc_size(outlook,  M, N, 1);
   outhW    = fltdata_realloc_size(outhW,    M, N, 1);
   outhP    = fltdata_realloc_size(outhP,    M, N, 1);
   outS     = fltdata_realloc_size(outS,     M, N, 1);
+  outG     = fltdata_realloc_size(outG,     M, N, 1);
   outalpha = fltdata_realloc_size(outalpha, M, N, 1);
 
-  switch (statssim->simtype)
-    {
-      case simtype_glr:
-	simfunc = &sarsim_glrwishart;
-	break;
-      case simtype_kl:
-	simfunc = &sarsim_klwishart;
-	break;
-      case simtype_skl:
-	simfunc = &sarsim_sklwishart;
-	break;
-      case simtype_geo:
-	simfunc = &sarsim_geowishart;
-	break;
-      default:
-	sarerror_msg("Unknown similarity criterion");
-	return NULL;
-    }
+  simfunc = malloc(G * sizeof(sarsimfuncs*));
+  for (g = 0; g < G; ++g)
+    switch (gstatssim[g]->simtype)
+      {
+	case simtype_glr:
+	  simfunc[g] = &sarsim_glrwishart;
+	  break;
+	case simtype_kl:
+	  simfunc[g] = &sarsim_klwishart;
+	  break;
+	case simtype_skl:
+	  simfunc[g] = &sarsim_sklwishart;
+	  break;
+	case simtype_geo:
+	  simfunc[g] = &sarsim_geowishart;
+	  break;
+	default:
+	  sarerror_msg("Unknown similarity criterion");
+	  return NULL;
+      }
 
   if (verbose)
     hwaitbar = sarwaitbar_open();
-#pragma omp parallel default(shared) private(k,l,m,x,y,w,h,x_ext,y_ext,w_ext,h_ext,dx,dy,i,j,input_tmp,output_tmp,outlook_tmp,outhW_tmp,outhP_tmp,outS_tmp,outalpha_tmp)
+#pragma omp parallel default(shared) private(k,l,m,x,y,w,h,x_ext,y_ext,w_ext,h_ext,dx,dy,i,j,input_tmp,guides_tmp,output_tmp,outlook_tmp,outhW_tmp,outhP_tmp,outS_tmp,outG_tmp,outalpha_tmp)
   {
 # pragma omp for schedule(dynamic) nowait
     for (m = 0; m < ((M-1)/TM+1) * ((N-1)/TN+1); ++m)
@@ -621,17 +647,28 @@ static sardata* nlsar(const sardata*		input,
 	input_tmp  = sardata_extract(input, input_tmp,
 				     x_ext, y_ext,
 				     w_ext, h_ext, 1);
-	input_tmp    = suppress_zero(input_tmp);
+	input_tmp  = suppress_zero(input_tmp);
+	guides_tmp = malloc(G * sizeof(sardata*));
+#pragma omp critical
+	for (g = 0; g < G; ++g)
+	  {
+	    guides_tmp[g]  = sardata_calloc_size(TM + 2 * ext, TN + 2 * ext, D);
+	    guides_tmp[g]  = sardata_extract(guides[g], guides_tmp[g],
+					     x_ext, y_ext,
+					     w_ext, h_ext, 1);
+	    guides_tmp[g]  = suppress_zero(guides_tmp[g]);
+	  }
 	output_tmp   = sardata_calloc_size(TM + 2 * ext, TN + 2 * ext, D);
 	outlook_tmp  = fltdata_calloc_size(TM + 2 * ext, TN + 2 * ext, 1);
 	outhW_tmp    = fltdata_calloc_size(TM + 2 * ext, TN + 2 * ext, 1);
 	outhP_tmp    = fltdata_calloc_size(TM + 2 * ext, TN + 2 * ext, 1);
 	outS_tmp     = fltdata_calloc_size(TM + 2 * ext, TN + 2 * ext, 1);
+	outG_tmp     = fltdata_calloc_size(TM + 2 * ext, TN + 2 * ext, 1);
 	outalpha_tmp = fltdata_calloc_size(TM + 2 * ext, TN + 2 * ext, 1);
-	output_tmp = nlsar_core(input_tmp, output_tmp,
-				simfunc, statssim, rho, hphi, verbose,
-				outlook_tmp, outhW_tmp, outhP_tmp, outS_tmp, outalpha_tmp,
-				&gl_cpt, ((M-1)/TM+1)*((N-1)/TN+1), hwaitbar);
+	output_tmp = nlsar_core(input_tmp, output_tmp, statssim, guides_tmp,
+				simfunc, gstatssim, G, rho, hphi, verbose,
+				outlook_tmp, outhW_tmp, outhP_tmp, outS_tmp, outG_tmp, outalpha_tmp,
+				&gl_cpt, G*((M-1)/TM+1)*((N-1)/TN+1), hwaitbar);
 	for (dx = 0; dx < w; ++dx)
 	  for (dy = 0; dy < h; ++dy)
 	    {
@@ -643,6 +680,8 @@ static sardata* nlsar(const sardata*		input,
 		FLTDATA_ACCESS(outhP_tmp, x - x_ext + dx, y - y_ext + dy, 0);
 	      FLTDATA_ACCESS(outS, x + dx, y + dy, 0) =
 		FLTDATA_ACCESS(outS_tmp, x - x_ext + dx, y - y_ext + dy, 0);
+	      FLTDATA_ACCESS(outG, x + dx, y + dy, 0) =
+		FLTDATA_ACCESS(outG_tmp, x - x_ext + dx, y - y_ext + dy, 0);
 	      FLTDATA_ACCESS(outalpha, x + dx, y + dy, 0) =
 		FLTDATA_ACCESS(outalpha_tmp, x - x_ext + dx, y - y_ext + dy, 0);
 	      for (i = 0; i < D; ++i)
@@ -651,11 +690,17 @@ static sardata* nlsar(const sardata*		input,
 		    SARDATA_ACCESS(output_tmp, x - x_ext + dx, y - y_ext + dy, i, j);
 	    }
 	sardata_free(input_tmp);
+	for (g = 0; g < G; ++g)
+	  {
+	    sardata_free(guides_tmp[g]);
+	  }
+	free(guides_tmp);
 	sardata_free(output_tmp);
 	fltdata_free(outlook_tmp);
 	fltdata_free(outhW_tmp);
 	fltdata_free(outhP_tmp);
 	fltdata_free(outS_tmp);
+	fltdata_free(outG_tmp);
 	fltdata_free(outalpha_tmp);
       }
   }
@@ -665,18 +710,24 @@ static sardata* nlsar(const sardata*		input,
     fltdata_free(outhW);
   if (!alloc_outhP)
     fltdata_free(outhP);
+  if (!alloc_outG)
+    fltdata_free(outG);
   if (!alloc_outS)
     fltdata_free(outS);
   if (!alloc_outalpha)
     fltdata_free(outalpha);
   if (verbose)
     sarwaitbar_close(hwaitbar);
+  free(simfunc);
   return output;
 }
 
 sardata* sarnlsar(const sardata*		input,
 		  sardata*			output,
-		  const sarsimstats* const	statssim,
+		  const sarsimstats*		statssim,
+		  sardata** const		guides,
+		  sarsimstats** const		gstatssim,
+		  int				G,
 		  int				n_args,
 		  ...)
 {
@@ -687,6 +738,7 @@ sardata* sarnlsar(const sardata*		input,
   fltdata* outhW    = NULL;
   fltdata* outhP    = NULL;
   fltdata* outS     = NULL;
+  fltdata* outG     = NULL;
   fltdata* outalpha = NULL;
   int i;
   va_list ap;
@@ -717,6 +769,9 @@ sardata* sarnlsar(const sardata*		input,
 	  outS = va_arg(ap, fltdata*);
 	  break;
 	case 7:
+	  outG = va_arg(ap, fltdata*);
+	  break;
+	case 8:
 	  outalpha = va_arg(ap, fltdata*);
 	  break;
 	default:
@@ -724,15 +779,14 @@ sardata* sarnlsar(const sardata*		input,
 	  return NULL;
       }
   va_end(ap);
-
   if (rho < 0)
     sarerror_msg("Parameter rho must be a positive floating number");
   if (h < 0)
     sarerror_msg("Parameter h must be a positive floating number");
 
-  output = nlsar(input, output, statssim,
+  output = nlsar(input, output, statssim, guides, gstatssim, G,
 		 rho, h, verbose,
-		 outlook, outhW, outhP, outS, outalpha);
+		 outlook, outhW, outhP, outS, outG, outalpha);
   if (!output)
     {
       sarerror_msg_msg("Cannot filter the image");

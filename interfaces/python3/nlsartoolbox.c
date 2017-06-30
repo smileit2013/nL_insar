@@ -406,7 +406,7 @@ static PyObject* py_sarnlsar(PyObject* self, PyObject* args)
   // Processing
   output = sardata_alloc();
   look = fltdata_alloc_size(input->M, input->N, 1);
-  if (!(output = sarnlsar(input, output, stats, 4, verbose, rho, h, look)))
+  if (!(output = sarnlsar(input, output, stats, &input, &stats, 1, 4, verbose, rho, h, look)))
     {
       PyErr_SetString(PyExc_Exception, sarerror);
       return NULL;

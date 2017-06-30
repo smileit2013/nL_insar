@@ -82,7 +82,7 @@ int main()
       return EXIT_FAILURE;
     }
   stats_nl = sarnlstats(sarnoise, L, 0);
-  sarimage_nl = sarnlsar(sarimage, sarimage_nl, stats_nl, 0);
+  sarimage_nl = sarnlsar(sarimage, &sarimage, sarimage_nl, &stats_nl, 1, 0);
 
   sarwrite(sarimage_box,   "example_box.rat");
   sarwrite(sarimage_disk,  "example_disk.rat");

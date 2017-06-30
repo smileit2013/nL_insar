@@ -108,7 +108,7 @@ int main(int argc, char* argv[])
   output = sardata_alloc();
   if (fn_enl)
     look = fltdata_calloc_size(input->M, input->N, 1);
-  output = sarnlsar(input, output, stats, 4, verbose, rho, h, look);
+  output = sarnlsar(input, output, stats, &input, &stats, 1, 4, verbose, rho, h, look);
   if (!output)
     {
       fprintf(stderr, "%s\n", sarerror);

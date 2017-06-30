@@ -49,7 +49,10 @@
 
 sardata*	sarnlsar(const sardata*			input,
 			 sardata*			output,
-			 const sarsimstats* const	stats,
+			 const sarsimstats*		statssim,
+			 sardata** const		guides,
+			 sarsimstats** const		gstatssim,
+			 int				G,
 			 int n_args, ...
 			 // int verbose = 1,
 			 // float h = 1,
