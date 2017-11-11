@@ -476,7 +476,7 @@ static sardata* nlsar_core(const sardata*		input,
 	for (y = 0; y < N; ++y)
 	  for (i = 0; i < D; ++i)
 	    for (j = 0; j < i; ++j)
-	      SARDATA_ACCESS(output, x, y, j, i) = SARDATA_ACCESS(output, x, y, i, j);
+	      SARDATA_ACCESS(output, x, y, j, i) = conjf(SARDATA_ACCESS(output, x, y, i, j));
       free(map_stats);
       free(sum_wstats);
       for (s = 0; s < S; ++s)
