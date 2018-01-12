@@ -60,7 +60,8 @@
 
 static const char* formatmsg =
   "Please, if '%s' is in amplitude or complex format, convert it in intensity "
-  "with 'sarjoin' before doing any processing.";
+  "with 'sarjoin' before doing any processing.\n"
+  "Please ignore this message if you are using 'sarjoin'.";
 
 sardata* sarread(const char* filename, sardata* sar)
 {

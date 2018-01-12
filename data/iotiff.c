@@ -162,7 +162,7 @@ sardata* tiffread_extract(const char* filename, sardata* sar,
       case 128:
 	if (sf == SAMPLEFORMAT_COMPLEXIEEEFP)
 	  break;
-	sarerror_msg("Unexpected number of bits per sample for complex flat format");
+	sarerror_msg("Unexpected number of bits per sample for complex float format");
 	return NULL;
       default:
 	sarerror_msg("Unexpected number of bits per sample", s);
@@ -246,7 +246,7 @@ sardata* tiffread_extract(const char* filename, sardata* sar,
       if (sf == SAMPLEFORMAT_COMPLEXIEEEFP && bps == 64)
 	for (col = 0; col < width; ++col)
 	  SARDATA_ACCESS(sar, col, row, 0, 0) =
-	    (complex float) ((complex double*) buf)[xoffset + col];
+	    (complex float) ((complex float*) buf)[xoffset + col];
       if (sf == SAMPLEFORMAT_COMPLEXIEEEFP && bps == 128)
 	for (col = 0; col < width; ++col)
 	  SARDATA_ACCESS(sar, col, row, 0, 0) =

@@ -120,7 +120,7 @@ sarsimdata* geodata_wishart_create(int L, const sardata* sar)
 #else
 	      sarerror_msg("Geodesic distance requires BLAS and LAPACK to be installed");
 	      sarerror_msg("Please install LAPACK, CBLAS, configure and recompile");
-	      return NULL
+	      return NULL;
 #endif
 	  }
       }
