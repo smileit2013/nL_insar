@@ -63,11 +63,11 @@ mktempu()
     return $res
 }
 
-filein=$1
-fileout=$2
+filein="$1"
+fileout="$2"
 
 log=`mktempu logXXX.txt`
-`dirname $0`/sar2ppm $1 $2.ppm $3 $4 2> $log
+`dirname $0`/sar2ppm "$1" "$2.ppm" $3 $4 2> $log
 case $? in
     0)
 	;;
@@ -84,5 +84,5 @@ rm -f $log
 echo "Warning: because some version of ImageMagick are bugged,"
 echo "         the rendering might be unsatisfying."
 echo "         It is safer to use sar2ppm."
-convert $2.ppm $2
-rm -f $2.ppm
+convert "$2.ppm" "$2"
+rm -f "$2.ppm"
