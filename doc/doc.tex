@@ -1250,6 +1250,32 @@ in the file \texttt{config.txt} the field \texttt{PolarType} from
 \texttt{pp1} to \texttt{pp0}.
 NL-SAR Toolbox will then read your file successfully, otherwise contact me.
 
+\paragraph{\bf
+  I am trying to get the NLSAR filtering done with
+  Sentinel-1 intensity image, exported from SNAP as PolSARpro format, and
+  renamed to \texttt{C11.bin} as well as
+  PolarType to pp0 within the \texttt{config.txt} file.
+  I systematically get the error message:
+  \texttt{Cannot open file C11.bin: Cannot open config.txt file: Not a directory}.
+  Do you have any idea/suggestion to solve this issue?
+}
+
+First of all, with the latest version of NL-SAR, you could have load directly
+the Sentinel-1 image in TIFF format, without converting it to PolSARPro format.
+Considering the PolSARPro image is stored as
+\begin{Verbatim}[frame=single]
+  directory/C11.bin
+  directory/config.txt
+\end{Verbatim}
+you should access the image as
+\begin{Verbatim}[frame=single]
+  sarinfo directory           # CORRECT
+\end{Verbatim}
+not as
+\begin{Verbatim}[frame=single]
+  sarinfo directory/C11.bin   # INCORRECT
+\end{Verbatim}
+
 \paragraph{\bf I want to produce interferograms with NL-SAR toolbox
 but the input and output are images of covariance matrices. What should I do?}
 
@@ -1313,6 +1339,40 @@ dissimilarity? Or should I use the complex interferometric phase?
 }
 
 NLSAR requires at each pixel to access a 2x2 "covariance" matrix obtained from the pair ($z_1$, $z_2$) of your interferometric images as $C = \begin{pmatrix}|z_1|^2 &  z_1 z_2^*\\ z_1^* z_2 & |z_2|^2\end{pmatrix}$. This operation can be performed with the command \texttt{sarjoin z1.rat z2.rat C.rat}. Then, NLSAR (\texttt{sarsimstats} and \texttt{sarnlstats}) loads these matrices, performs some diagonal loading if required, and compares them using the generalized likelihood ratio (\texttt{glr}). Other criterion can be used see Section \ref{sec:nlsar_filter}.
+
+\paragraph{\bf
+How can I process a dual-pol Sentinel-1 image using NLSAR Toolbox?
+}
+You will have to create a covariance matrix representation of the dual pol image,
+and then process this image in that format. In command line:
+  \begin{Verbatim}[frame=single]
+# Load dual pol Sentinel files using NLSAR-Toolbox file reader
+sarjoin 's1a-iw1-slc-vv.tiff' 's1a-iw1-slc-vh.tiff' 's1a-iw1-slc.rat'
+
+# Filter covariance matrices
+sarnlsar 's1a-iw1-slc.rat' 's1a-iw1-slc.new.rat' noise.stats
+
+# Optionally go back to TIFF format (extract the 4 channels of the covariance matrix)
+sarexplode 's1a-iw1-slc.new.rat' 's1a-iw1-slc-vv-vv.new.tiff' 's1a-iw1-slc-vv-vh.new.tiff'
+                                 's1a-iw1-slc-vh-vv.new.tiff' 's1a-iw1-slc-vv-vv.new.tiff'
+  \end{Verbatim}
+
+From Matlab:
+  \begin{Verbatim}[frame=single]
+% Load dual pol Sentinel files VV and VH
+vv = sarread('s1a-iw1-slc-vv.tiff');
+vh = sarread('s1a-iw1-slc-vh.tiff');
+
+% Create 2x2 covariance matrices
+sarimage(1, 1, :, :) = vv.^2;
+sarimage(1, 2, :, :) = vv .* conj(vh);
+sarimage(2, 1, :, :) = vh .* conj(vv);
+sarimage(2, 2, :, :) = vh.^2;
+
+% Filter covariance matrices
+sarimage_new = sarnlsar(sarimage, stats);
+  \end{Verbatim}
+
 
 \section{Not documented yet}
 
