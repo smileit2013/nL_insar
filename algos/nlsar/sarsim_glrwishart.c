@@ -1,7 +1,7 @@
 /*
 ** sarsim_glrwishart.c: GLR between data following a Wishart distribution
 **
-** This file is part of NL-SAR Toolbox version 0.9.
+** This file is part of NL-SAR Toolbox version 1.0.
 **
 ** Copyright Charles-Alban Deledalle (2016)
 ** Email charles-alban.deledalle@math.u-bordeaux.fr
