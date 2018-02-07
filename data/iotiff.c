@@ -266,3 +266,48 @@ sardata* tiffread(const char* filename, sardata* sar)
 {
   return tiffread_extract(filename, sar, 0, 0, -1, -1);
 }
+
+int tiffwrite(const sardata* sar, const char* filename)
+{
+#ifdef LIBTIFF
+  TIFF* f;
+  uint32 row, col;
+  float complex* buf;
+
+  if (!(f = TIFFOpen(filename, "w")))
+    {
+      sarerror_perror();
+      return 0;
+    }
+  TIFFSetField(f, TIFFTAG_IMAGEWIDTH,   sar->M);
+  TIFFSetField(f, TIFFTAG_IMAGELENGTH,  sar->N);
+
+  if (sar->D > 1)
+    {
+      sarerror_msg("Cannot export multi-dimensional SAR images to TIFF format");
+      return 0;
+    }
+  TIFFSetField(f, TIFFTAG_SAMPLEFORMAT,    SAMPLEFORMAT_COMPLEXIEEEFP);
+  TIFFSetField(f, TIFFTAG_SAMPLESPERPIXEL, 1);
+  TIFFSetField(f, TIFFTAG_PLANARCONFIG,    PLANARCONFIG_CONTIG);
+  TIFFSetField(f, TIFFTAG_BITSPERSAMPLE,   64);
+  if (!(buf = _TIFFmalloc(TIFFScanlineSize(f))))
+    {
+      sarerror_msg("Allocation failed");
+      return 0;
+    }
+  for (row = 0; row < (uint32) sar->N; ++row)
+    {
+      for (col = 0; col < (uint32) sar->M; ++col)
+	buf[col] = SARDATA_ACCESS(sar, col, row, 0, 0);
+      TIFFWriteScanline(f, (tdata_t) buf, row, SAMPLEFORMAT_COMPLEXIEEEFP);
+    }
+  _TIFFfree(buf);
+  TIFFClose(f);
+  return 1;
+#else
+  sarerror_msg("TIFF format required libtiff to be installed");
+  sarerror_msg_msg("Please install libtiff, configure and recompile");
+  return 0;
+#endif
+}

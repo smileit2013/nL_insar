@@ -76,6 +76,8 @@ sardata*	sardata_cat(sardata* const* src_list, sardata* dst,
 			    int nx, int ny);
 sardata*	sardata_join(sardata* const* src_list, sardata* dst,
 			     int D);
+sardata**       sardata_explode(const sardata* src, sardata** dst_list,
+				int D);
 
 rgbdata*	sar2rgb(const sardata* sar, rgbdata* rgb, float alpha, float gamma);
 

@@ -271,3 +271,41 @@ sardata* sardata_join(sardata* const* src_list, sardata* dst, int D)
     dst->extra[k] = 0;
   return dst;
 }
+
+sardata** sardata_explode(const sardata* src, sardata** dst_list, int D)
+{
+  int i, j, k, l;
+  unsigned long int old_size, total_size;
+  int M, N;
+
+  if (src->D != D)
+    {
+      sarerror_msg("Dimension mismatch");
+      return NULL;
+    }
+  M = src->M;
+  N = src->N;
+  total_size = src->M * src->N;
+  for (k = 1; k < D * D; ++k)
+    {
+      old_size = dst_list[k]->M * dst_list[k]->N * dst_list[k]->D * dst_list[k]->D;
+      dst_list[k]->M = M;
+      dst_list[k]->N = N;
+      dst_list[k]->D = 1;
+      if (old_size != total_size)
+	if (!(dst_list[k]->array = realloc(dst_list[k]->array, total_size * sizeof(float complex))))
+	  {
+	    sarerror_msg_perror("Cannot allocate array field");
+	    return NULL;
+	  }
+      for (l = 0; l < SAR_EXTRA_SIZE; ++l)
+	dst_list[k]->extra[l] = 0;
+    }
+  for (i = 0; i < M; ++i)
+    for (j = 0; j < N; ++j)
+      for (k = 0; k < D; ++k)
+	for (l = 0; l < D; ++l)
+	  SARDATA_ACCESS(dst_list[k * D + l], i, j, 0, 0) =
+	    SARDATA_ACCESS(src, i, j, k, l);
+  return dst_list;
+}

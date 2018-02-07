@@ -311,8 +311,8 @@ Supported formats:
   \item RAT formats [read and write],
   \item PolSARpro formats [read and write],
   \item XIMA formats [read all and write \texttt{cxf}].
+  \item TIFF formats (include Sentinel-1) [read only and write mono-channel].
   \item ENVI formats [read only].
-  \item TIFF formats (include Sentinel-1) [read only].
   \item CEOS formats (include ALOS-PALSAR) [read only].
 \end{itemize}
 
@@ -322,7 +322,11 @@ Other inputs will not produce what you want.
 If you have amplitude or complex images, use
 the program \texttt{sarjoin} which build an intensity image or
 an image of covariance matrices from amplitude or complex images
-(see Section \ref{sec:join}).\\
+(see Section \ref{sec:join}).
+Use \texttt{sarexplode} to recover each channel of the matrix
+in \texttt{RAT}, \texttt{PolSARpro}.\texttt{XIMA} or \texttt{TIFF} formats
+(see Section \ref{sec:explode}).
+\\
 
 Files can be encoded in little or big endian.
 The defaults behavior of NL-SAR is to interpret binary data according to your own architecture.
@@ -555,7 +559,10 @@ The following commands export a SAR image from memory to disk.
   \end{Verbatim}
 \end{itemize}
 
-Note that a command line version would be meaningless.
+Note that a command line version would be meaningless.\\
+
+Remark: to export your image into TIFF or XIMA formats,
+please use \texttt{sarexplode} (see Section \ref{sec:explode}).
 
 \subsection{Join}
 \label{sec:join}
@@ -574,6 +581,32 @@ Note that it is the only command of NL-SAR which deals
 with amplitude or single look complex data as input. If you provide
 only one file in input, this function basically compute
 the intensity image from the amplitude or complex image.
+
+\subsection{Explode}
+\label{sec:explode}
+
+The following commands creates $D^2$ complex images from
+an image of $N = D \times D$ covariance matrices
+\begin{itemize}
+\item From command line:
+  \begin{Verbatim}[frame=single]
+ > sarexplode file newfile1 [newfile2 ... newfileN]
+  \end{Verbatim}
+\end{itemize}
+The TIFF image will be stored in IEEE Complex Single Precision format.\\
+
+This command is the only command allowing you to convert/export an image of $D \times D$ complex covariance matrices
+stored in \texttt{PolSARPro} or \texttt{RAT} format into $D^2$ mono-dimensional images in \texttt{TIFF} or \texttt{XIMA} formats.\\
+
+Remark: in the following sequence of command:
+\begin{Verbatim}[frame=single]
+  > sarjoin in1.tiff in2.tiff tmp.rat
+  > sarexplode tmp.rat out11.tiff out12.tiff out21.tiff out22.tiff
+\end{Verbatim}
+the pixel values in the file \texttt{out11.tiff} will be the square modulus of the ones of \texttt{in1.tiff},
+\texttt{out12.tiff} will be the product of \texttt{in1.tiff} and the complex conjugate of \texttt{in2.tiff},
+\texttt{out21.tiff} will be the product of \texttt{in2.tiff} and the complex conjugate of \texttt{in1.tiff},
+\texttt{out22.tiff} will be the square modulus of \texttt{in2.tiff}.
 
 \subsection{Conversion}
 \label{sec:convert}
@@ -629,6 +662,9 @@ except it switches the endianness of the output:
   \end{Verbatim}
 \item Same principle from other interfaces.
 \end{itemize}
+
+Remark: to convert your image into TIFF or XIMA formats,
+please use \texttt{sarexplode} (see Section \ref{sec:explode}).
 
 \subsection{Extraction}
 
