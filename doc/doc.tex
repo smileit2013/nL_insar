@@ -897,7 +897,7 @@ NL-SAR Toolbox implements the NL-SAR filter.
     \hline\\[-0.8em]
     'skl' & Square-root Kullback-Leibler & $\displaystyle \sqrt{\text{tr}(C_1^{-1} C_2 + C_2^{-1} C_1) - 2 D}$\\[1em]
     \hline\\[-0.8em]
-    'geo' & Geodesic & $\displaystyle \left\| \log(C_1^{-1/2} C_2 C_1^{-1/2}) \right\|^2_F = \sum_{i=1}^D \log \lambda_i^2$ where $\lambda_i$\\[1em]
+    'geo' & Geodesic & $\displaystyle \left\| \log(C_1^{-1/2} C_2 C_1^{-1/2}) \right\|^2_F = \sum_{i=1}^D \log \lambda_i^2$\\[1em]
   \end{tabular}
   \caption{Description of the implemented similarity criteria.
     $C_1$ and $C_2$ are two $D \times D$ compared covariance matrices and
@@ -1343,7 +1343,7 @@ How can I process a dual-pol Sentinel-1 image using NLSAR Toolbox?
 You will have to create a covariance matrix representation of the dual pol image,
 and then process this image in that format. In command line:
   \begin{Verbatim}[frame=single]
-# Load dual pol Sentinel files using NLSAR-Toolbox file reader
+# Create covariance matrices form dual-pol Sentinel files
 sarjoin 's1a-iw1-slc-vv.tiff' 's1a-iw1-slc-vh.tiff' 's1a-iw1-slc.rat'
 
 # Filter covariance matrices
@@ -1351,7 +1351,7 @@ sarnlsar 's1a-iw1-slc.rat' 's1a-iw1-slc.new.rat' noise.stats
 
 # Optionally go back to TIFF format (extract the 4 channels of the covariance matrix)
 sarexplode 's1a-iw1-slc.new.rat' 's1a-iw1-slc-vv-vv.new.tiff' 's1a-iw1-slc-vv-vh.new.tiff'
-                                 's1a-iw1-slc-vh-vv.new.tiff' 's1a-iw1-slc-vv-vv.new.tiff'
+                                 's1a-iw1-slc-vh-vv.new.tiff' 's1a-iw1-slc-vh-vh.new.tiff'
   \end{Verbatim}
 
 From Matlab:
