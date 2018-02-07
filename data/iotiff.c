@@ -274,19 +274,18 @@ int tiffwrite(const sardata* sar, const char* filename)
   uint32 row, col;
   float complex* buf;
 
-  if (!(f = TIFFOpen(filename, "w")))
+  if (sar->D > 1)
+    {
+      sarerror_msg("Cannot export multi-dimensional SAR images to TIFF format");
+      return 0;
+    }
+  if (!(f = TIFFOpen(filename, "wb")))
     {
       sarerror_perror();
       return 0;
     }
   TIFFSetField(f, TIFFTAG_IMAGEWIDTH,   sar->M);
   TIFFSetField(f, TIFFTAG_IMAGELENGTH,  sar->N);
-
-  if (sar->D > 1)
-    {
-      sarerror_msg("Cannot export multi-dimensional SAR images to TIFF format");
-      return 0;
-    }
   TIFFSetField(f, TIFFTAG_SAMPLEFORMAT,    SAMPLEFORMAT_COMPLEXIEEEFP);
   TIFFSetField(f, TIFFTAG_SAMPLESPERPIXEL, 1);
   TIFFSetField(f, TIFFTAG_PLANARCONFIG,    PLANARCONFIG_CONTIG);

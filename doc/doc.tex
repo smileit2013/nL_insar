@@ -77,9 +77,7 @@
 NL-SAR Toolbox provides a collection of tools for the estimation of
 multi-modal SAR images with non-local filters. Beyond estimation,
 NL-SAR Toolbox provides a suite of tools to manipulate SAR images.
-There are 6 ways to interact with NL-SAR:
-\begin{itemize}
-\item through 5 interfaces:
+There are 5 ways to interact with NL-SAR:
 \begin{itemize}
 \item in command line
 \item with Matlab
@@ -87,13 +85,13 @@ There are 6 ways to interact with NL-SAR:
 \item with IDL
 \item as a dynamic library ({\it e.g.} to use it from a C program).
 \end{itemize}
-\item and through 1 plugin:
-\begin{itemize}
-\item for PolSARpro (currently broken).
-\end{itemize}
-\end{itemize}
+%\item and through 1 plugin:
+%\begin{itemize}
+%\item for PolSARpro (currently broken).
+%\end{itemize}
+%\end{itemize}
 
-Another plugin for OTB should appear soon.\\
+Feel free to develop plugins for PolSARPro, OTB, NEST, SNAP\ldots\\
 
 So far, the command line version is the most stable one while others can crash,
 for instance, if you do not provide the good inputs in arguments. Feel free to fix
@@ -238,20 +236,20 @@ Make sure you are placed in the NL-SAR's directory and type the followings:
 \end{Verbatim}
 % $
 
-\subsection{Installation of the PolSARpro plugin}
-
-To also install the PolSARpro plugin, you just have
-to adds the following option \texttt{--prefix-polsarpro=<POLSARPRO\_PATH>} to
-the configure script
-where \texttt{<POLSARPRO\_PATH>} is the directory where PolSARpro is installed.
-For instance, if you are installing the NL-SAR Toolbox
-as super-user, do the following
-\begin{Verbatim}[frame=single]
-  > ./configure --prefix-polsarpro=<POLSARPRO_PATH>
-  > make
-  > sudo make install
-\end{Verbatim}
-So far, the plugin is only available for PolSARpro version 4.2.0.
+% \subsection{Installation of the PolSARpro plugin}
+%
+% To also install the PolSARpro plugin, you just have
+% to adds the following option \texttt{--prefix-polsarpro=<POLSARPRO\_PATH>} to
+% the configure script
+% where \texttt{<POLSARPRO\_PATH>} is the directory where PolSARpro is installed.
+% For instance, if you are installing the NL-SAR Toolbox
+% as super-user, do the following
+% \begin{Verbatim}[frame=single]
+%   > ./configure --prefix-polsarpro=<POLSARPRO_PATH>
+%   > make
+%   > sudo make install
+% \end{Verbatim}
+% So far, the plugin is only available for PolSARpro version 4.2.0.
 
 \subsection{Update Matlab environment}
 
@@ -302,7 +300,7 @@ you will need to update the IDL environment as follows:
   Link to NL-SAR Toolbox with the option \texttt{-lnlsartoolbox}
 \end{itemize}
 
-The PolSARpro plugin should work out of the box.
+% The PolSARpro plugin should work out of the box.
 
 \section{Images formats}
 
@@ -312,7 +310,7 @@ Supported formats:
   \item PolSARpro formats [read and write],
   \item XIMA formats [read all and write \texttt{cxf}].
   \item TIFF formats (include Sentinel-1) [read only and write mono-channel].
-  \item ENVI formats [read only].
+  \item ENVI formats [read only and write mono-channel].
   \item CEOS formats (include ALOS-PALSAR) [read only].
 \end{itemize}
 
@@ -323,8 +321,9 @@ If you have amplitude or complex images, use
 the program \texttt{sarjoin} which build an intensity image or
 an image of covariance matrices from amplitude or complex images
 (see Section \ref{sec:join}).
-Use \texttt{sarexplode} to recover each channel of the matrix
-in \texttt{RAT}, \texttt{PolSARpro}.\texttt{XIMA} or \texttt{TIFF} formats
+Use \texttt{sarexplode} to recover each channel of the image of matrices
+stored in \texttt{RAT} or \texttt{PolSARpro} format, into
+mono-channel images in \texttt{XIMA}, \texttt{TIFF} or \texttt{ENVI} formats
 (see Section \ref{sec:explode}).
 \\
 
@@ -333,7 +332,7 @@ The defaults behavior of NL-SAR is to interpret binary data according to your ow
 You can specify NL-SAR that the data uses the other endianness by adding '[SWAP]' at the
 end of the file name (see Section \ref{sec:convert})
 
-Obviously, the PolSARpro plugin deals only with PolSARpro formats.
+% Obviously, the PolSARpro plugin deals only with PolSARpro formats.
 
 \subsection{RAT formats}
 
@@ -387,11 +386,11 @@ Obviously, the PolSARpro plugin deals only with PolSARpro formats.
 
 \begin{itemize}
 \item
-  NL-SAR can read mono dimensionnal images in TIFF formats
+  NL-SAR can read and write mono dimensionnal images in TIFF formats
   with extensions \texttt{.tif} or \texttt{.tiff}
   (NB: all formats haven't been tested,
-  contact me if you have any troubles)
-  but cannot write in TIFF files.
+  contact me if you have any troubles).
+  Written TIFF images will be stored in IEEE Complex Single Precision format.
 \item
   This will require you to install \texttt{libtiff}.
 \end{itemize}
@@ -400,11 +399,11 @@ Obviously, the PolSARpro plugin deals only with PolSARpro formats.
 
 \begin{itemize}
 \item
-  NL-SAR can read mono dimensionnal images in ENVI formats
+  NL-SAR can read and write mono dimensionnal images in ENVI formats
   with extensions \texttt{.hdr}
   (NB: all formats haven't been tested,
-  contact me if you have any troubles)
-  but cannot write ENVI files.
+  contact me if you have any troubles).
+  Written ENVI images will be stored in IEEE Complex Single Precision format.
 \end{itemize}
 
 \subsection{CEOS formats (experimental)}
@@ -561,7 +560,7 @@ The following commands export a SAR image from memory to disk.
 
 Note that a command line version would be meaningless.\\
 
-Remark: to export your image into TIFF or XIMA formats,
+Remark: to export your image into TIFF, ENVI or XIMA formats,
 please use \texttt{sarexplode} (see Section \ref{sec:explode}).
 
 \subsection{Join}
@@ -593,10 +592,8 @@ an image of $N = D \times D$ covariance matrices
  > sarexplode file newfile1 [newfile2 ... newfileN]
   \end{Verbatim}
 \end{itemize}
-The TIFF image will be stored in IEEE Complex Single Precision format.\\
-
 This command is the only command allowing you to convert/export an image of $D \times D$ complex covariance matrices
-stored in \texttt{PolSARPro} or \texttt{RAT} format into $D^2$ mono-dimensional images in \texttt{TIFF} or \texttt{XIMA} formats.\\
+stored in \texttt{PolSARPro} or \texttt{RAT} format into $D^2$ mono-dimensional images in \texttt{TIFF}, \texttt{ENVI} or \texttt{XIMA} formats.\\
 
 Remark: in the following sequence of command:
 \begin{Verbatim}[frame=single]
@@ -663,7 +660,7 @@ except it switches the endianness of the output:
 \item Same principle from other interfaces.
 \end{itemize}
 
-Remark: to convert your image into TIFF or XIMA formats,
+Remark: to convert your image into \texttt{TIFF}, \texttt{ENVI} or \texttt{XIMA} formats,
 please use \texttt{sarexplode} (see Section \ref{sec:explode}).
 
 \subsection{Extraction}
@@ -1059,24 +1056,24 @@ This learning can be performed as follow:
 \end{itemize}
 
 
-\section{Plugin of the NL-SAR filter for PolSARpro}
-
-\textcolor{red}{THIS PLUGIN IS CURRENTLY BROKEN\\}
-
-From PolSARpro, you can run the NL-SAR filter from the menus:\\
-
-\quad \texttt{Process} $\to$ \texttt{Polarimetric Speckle Filter}
-$\to$ \texttt{NLSAR Speckle Filter}.\\
-
-Note that unlike the interfaces described in the previous function,
-the PolSARpro plugin does not give you (yet) the possibility to provide
-an homogeneous image containing only noise
-to the NL-SAR filter. In this case, the NL-SAR
-filter will assume that the speckle is described by a L looks Wishart
-distribution. Performances can then be affected, essentially when speckle
-is spatially correlated.\\
-
-This plugin is experimental and has not been tested exhaustively.
+% \section{Plugin of the NL-SAR filter for PolSARpro}
+%
+% \textcolor{red}{THIS PLUGIN IS CURRENTLY BROKEN\\}
+%
+% From PolSARpro, you can run the NL-SAR filter from the menus:\\
+%
+% \quad \texttt{Process} $\to$ \texttt{Polarimetric Speckle Filter}
+% $\to$ \texttt{NLSAR Speckle Filter}.\\
+%
+% Note that unlike the interfaces described in the previous function,
+% the PolSARpro plugin does not give you (yet) the possibility to provide
+% an homogeneous image containing only noise
+% to the NL-SAR filter. In this case, the NL-SAR
+% filter will assume that the speckle is described by a L looks Wishart
+% distribution. Performances can then be affected, essentially when speckle
+% is spatially correlated.\\
+%
+% This plugin is experimental and has not been tested exhaustively.
 
 \section{Frequently asked questions (FAQ)}
 
@@ -1313,7 +1310,7 @@ Look at the matrix dimensions:
        256    512
   \end{Verbatim}
 
-\paragraph{\bf 
+\paragraph{\bf
 I know that the flat earth and orbital inaccuracies of the interferogram should
 be removed by a pre-processing step.
 If I do the interferometry with the command like 'sarjoin a.rat b.rat ab.rat', the output would contain an orbital component. If I do the interferometry and removed the orbital component in another sortware, the interferogram is not bi-dimensional. So what is your suggestion about how to remove the orbital component?}

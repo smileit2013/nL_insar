@@ -490,9 +490,15 @@ int sarwrite(const sardata* sar, const char* filename)
     }
   if ((length >= 4 && !strcasecmp(fn + length - 4, ".hdr")))
     {
-      sarerror_msg("Export to ENVI format is not implemented");
+      if (sar->D > 1)
+	{
+	  sarerror_msg("Export to ENVI format is only for 1-dimensional data");
+	  res = 0;
+	}
+      else
+	res = enviwrite(sar, fn);
       free(fn);
-      return 0;
+      return res;
     }
   if ((length >= 3 && !strcasecmp(fn + length - 3, ".h5")))
     {

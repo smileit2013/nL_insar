@@ -47,26 +47,26 @@ fi
 
 mktempu()
 {
-    template=$1
-    prefix=`echo $template | sed 's/\([^X]*X*\).*/\1/'`
-    suffix=`echo $template | sed 's/[^X]*X*\(.*\)/\1/'`
-    out_prefix=`mktemp -t $prefix`
+    template="$1"
+    prefix="`echo "$template" | sed 's/\([^X]*X*\).*/\1/'`"
+    suffix="`echo "$template" | sed 's/[^X]*X*\(.*\)/\1/'`"
+    out_prefix="`mktemp -t $prefix`"
     res=$?
     if [ $res -eq 0 ] ; then
 	if [ "${out_prefix}" != "${out_prefix}${suffix}" ] ; then
-            mv -f ${out_prefix} ${out_prefix}${suffix}
+            mv -f "${out_prefix}" "${out_prefix}${suffix}"
 	fi
-	out=${out_prefix}${suffix}
-	echo $out
-	rm -f $out
+	out="${out_prefix}${suffix}"
+	echo "$out"
+	rm -f "$out"
     fi
     return $res
 }
 
-filein=$1
-bn=`mktempu $(basename filein)XXX.ppm`
-log=`mktempu logXXX.txt`
-`dirname $0`/sar2ppm $filein $bn $2 $3 2> $log
+filein="$1"
+bn="`mktempu $(basename filein)XXX.ppm`"
+log="`mktempu logXXX.txt`"
+`dirname $0`/sar2ppm "$filein" "$bn" $2 $3 2> "$log"
 case $? in
     0)
 	;;
@@ -74,15 +74,15 @@ case $? in
 	usage
 	;;
     *)
-	cat $log 1>&2
-	rm -f $log
+	cat "$log" 1>&2
+	rm -f "$log"
 	exit 2
 	;;
 esac
-rm -f $log
+rm -f "$log"
 if [ "$NLSAR_VIEWER" = "" ] ; then
     echo "Please set your environment variable NLSAR_VIEWER"
     exit 2
 fi
-$NLSAR_VIEWER $bn 2>/dev/null 1>/dev/null
-rm -f $bn
+$NLSAR_VIEWER "$bn" 2>/dev/null 1>/dev/null
+rm -f "$bn"

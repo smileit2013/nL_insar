@@ -122,7 +122,7 @@ sardata* enviread_extract(const char* filename, sardata* sar,
   size_t len = 0;
   char* fnraw;
   int fnlen;
-  if (!(f = fopen(filename, "r")))
+  if (!(f = fopen(filename, "rb")))
     {
       sarerror_perror();
       return NULL;
@@ -141,7 +141,7 @@ sardata* enviread_extract(const char* filename, sardata* sar,
   fclose(f);
   if (type == -1 || order == -1)
     {
-      sarerror_msg("Cannot exctract data type or byte order");
+      sarerror_msg("Cannot extract data type or byte order");
       return NULL;
     }
   if (xoffset + width > sar->M || yoffset + height > sar->N)
@@ -416,4 +416,72 @@ sardata* enviread_extract(const char* filename, sardata* sar,
 sardata* enviread(const char* filename, sardata* sar)
 {
   return enviread_extract(filename, sar, 0, 0, -1, -1);
+}
+
+int enviwrite(const sardata* sar, const char* filename)
+{
+  FILE* f;
+  long int i, j;
+  long int width, height;
+  void* buf;
+  char* fnraw;
+  int fnlen;
+
+  width = sar->M;
+  height = sar->N;
+  if (sar->D > 1)
+    {
+      sarerror_msg("Cannot export multi-dimensional SAR images to ENVI format");
+      return 0;
+    }
+  if (!(f = fopen(filename, "wb")))
+    {
+      sarerror_perror();
+      return 0;
+    }
+  fnlen = strlen(filename);
+  if (fnlen <= 4)
+    {
+      sarerror_msg("Envi image filenames should contain at least 4 characters.");
+      return 0;
+    }
+  fprintf(f, "ENVI\n");
+  fprintf(f, "description = {\n"
+	     "  File Exported from NLSAR Toolbox.}\n");
+  fprintf(f, "samples = %ld\n", width);
+  fprintf(f, "lines   = %ld\n", height);
+  fprintf(f, "bands   = %d\n", 1);
+  fprintf(f, "header offset = %d\n", 0);
+  fprintf(f, "file type = ENVI Standard\n");
+  fprintf(f, "data type = %d\n", 6); // complex float
+  fprintf(f, "interleave = bsq\n");
+  fprintf(f, "sensor type = Unknown\n");
+  fprintf(f, "byte order = 0\n");
+  fprintf(f, "wavelength unit = Unknown\n");
+  fprintf(f, "complex function = Power\n");
+  fclose(f);
+
+  fnraw = strdup(filename);
+  fnlen = strlen(fnraw);
+  fnraw[fnlen-4] = '\0';
+  if (!(f = fopen(fnraw, "wb")))
+    {
+      fnraw[fnlen-4] = '.';
+      sarerror_perror();
+      return 0;
+    }
+  fnraw[fnlen-4] = '.';
+  free(fnraw);
+
+  buf = malloc(width * sizeof(complex float));
+  for (j = 0; j < height; ++j)
+    {
+      for (i = 0; i < width; ++i)
+	((complex float*) buf)[i] =
+	  SARDATA_ACCESS(sar, i, j, 0, 0);
+      fwrite(buf, sizeof(complex float), width, f);
+    }
+  free(buf);
+  fclose(f);
+  return 1;
 }
