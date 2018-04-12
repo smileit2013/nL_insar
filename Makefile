@@ -71,15 +71,23 @@ SRCWEAK=tools/sarerror.c tools/sarprintf.c tools/sarwaitbar.c \
 	algos/nlsar/spirale.c \
 	algos/nlsar/getweights.c \
 	algos/noisegen/noisegen.c \
-	algos/noiseest/noiseest.c
+	algos/noiseest/noiseest.c \
+	algos/mulog/mulog.c \
+	algos/mulog/bm3d/bm3d.cpp \
+	algos/mulog/bm3d/lib_transforms.cpp \
+	algos/mulog/bm3d/mt19937ar.c \
+	algos/mulog/bm3d/utilities.cpp \
+	algos/mulog/bm3dwrap.cpp
 
 SRC= $(SRCWEAK) interfaces/lib/sarprintf.c interfaces/lib/sarwaitbar.c
 
-DSTWEAK=$(SRCWEAK:.c=.o)
-DST=	$(SRC:.c=.o)
+DSTWEAKT=$(SRCWEAK:.c=.o)
+DSTWEAK=$(DSTWEAKT:.cpp=.o)
+DSTT=	$(SRC:.c=.o)
+DST=	$(DSTT:.cpp=.o)
 
 
-.SUFFIXES : .c .o .$(LDEXT)
+.SUFFIXES : .c .cpp .o .$(LDEXT)
 
 TARGETS=lib/libnlsartoolbox.a lib/libnlsartoolbox_weak.a lib/libnlsartoolbox.$(LDEXT)
 
@@ -110,6 +118,9 @@ lib/libnlsartoolbox.$(LDEXT): $(DST)
 
 .c.o:
 	$(CC) $(CFLAGS) -c $< -o $@
+
+.cpp.o:
+	$(CPP) $(CFLAGS) -c $< -o $@
 
 pack:
 	mkdir -p build/`uname`-$(ARCH)/lib

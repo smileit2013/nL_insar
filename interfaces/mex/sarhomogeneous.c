@@ -90,6 +90,16 @@ void mexFunction(int nlhs, mxArray *plhs[],
       mexErrMsgTxt(sarerror);
       return;
     }
+#if mxGetImagData == mxGetImagDataIsDeprecated
+  float complex* Pri = (float complex*) mxGetComplexSingles(prhs[0]);
+  int i, j, k, l;
+  for (i = 0; i < M; ++i)
+    for (j = 0; j < N; ++j)
+      for (k = 0; k < D; ++k)
+	for (l = 0; l < D; ++l)
+	  SARDATA_ACCESS(input, i, j, k, l) =
+	    Pri[(((i * N) + j) * D + k) * D + l];
+#else
   float* Pr = mxGetData(prhs[0]);
   float* Pi = mxGetImagData(prhs[0]);
   int i, j, k, l;
@@ -100,7 +110,7 @@ void mexFunction(int nlhs, mxArray *plhs[],
 	  SARDATA_ACCESS(input, i, j, k, l) =
 	    Pr[(((i * N) + j) * D + k) * D + l]
 	    + I * Pi[(((i * N) + j) * D + k) * D + l];
-
+#endif
   fltdata* output = fltdata_alloc_size(M, N, 1);
   if (!output)
     {

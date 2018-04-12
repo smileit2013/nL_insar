@@ -82,8 +82,6 @@ void mexFunction(int nlhs, mxArray *plhs[],
   fltdata* outS = NULL;
   fltdata* outalpha = NULL;
   const mwSize* sizes;
-  float* Pr;
-  float* Pi;
   int i, j, k, l;
 
   if (nrhs < 2 || nrhs > 5 || nlhs > 7)
@@ -121,8 +119,17 @@ void mexFunction(int nlhs, mxArray *plhs[],
       mexErrMsgTxt(sarerror);
       return;
     }
-  Pr = mxGetData(prhs[0]);
-  Pi = mxGetImagData(prhs[0]);
+#if mxGetImagData == mxGetImagDataIsDeprecated
+  float complex* Pri = (float complex*) mxGetComplexSingles(prhs[0]);
+  for (i = 0; i < M; ++i)
+    for (j = 0; j < N; ++j)
+      for (k = 0; k < D; ++k)
+	for (l = 0; l < D; ++l)
+	  SARDATA_ACCESS(input, i, j, k, l) =
+	    Pri[(((i * N) + j) * D + k) * D + l];
+#else
+  float* Pr = mxGetData(prhs[0]);
+  float* Pi = mxGetImagData(prhs[0]);
   for (i = 0; i < M; ++i)
     for (j = 0; j < N; ++j)
       for (k = 0; k < D; ++k)
@@ -134,6 +141,7 @@ void mexFunction(int nlhs, mxArray *plhs[],
 	  else
 	    SARDATA_ACCESS(input, i, j, k, l) =
 	      Pr[(((i * N) + j) * D + k) * D + l];
+#endif
 
   // Filter image
   output = sardata_alloc();
@@ -168,6 +176,14 @@ void mexFunction(int nlhs, mxArray *plhs[],
       sizes[2] = N;
       sizes[3] = M;
       plhs[0] = mxCreateNumericArray(4, sizes, mxSINGLE_CLASS, mxCOMPLEX);
+#if mxGetImagData == mxGetImagDataIsDeprecated
+      float complex* Pri = (float complex*) mxGetComplexSingles(plhs[0]);
+      for (i = 0; i < M; ++i)
+	for (j = 0; j < N; ++j)
+	  for (k = 0; k < D; ++k)
+	    for (l = 0; l < D; ++l)
+	      Pri[(((i * N) + j) * D + k) * D + l] = SARDATA_ACCESS(output, i, j, k, l);
+#else
       float* Pr = mxGetData(plhs[0]);
       float* Pi = mxGetImagData(plhs[0]);
       for (i = 0; i < M; ++i)
@@ -178,6 +194,7 @@ void mexFunction(int nlhs, mxArray *plhs[],
 		Pr[(((i * N) + j) * D + k) * D + l] = crealf(SARDATA_ACCESS(output, i, j, k, l));
 		Pi[(((i * N) + j) * D + k) * D + l] = cimagf(SARDATA_ACCESS(output, i, j, k, l));
 	      }
+#endif
     }
   if (nlhs > 1)
     {

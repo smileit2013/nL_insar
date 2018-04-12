@@ -112,7 +112,7 @@ is64bits()
 # Get options
 # Set prefix
 PREFIX="/usr/"
-DOFFTW3F=0
+DOFFTW3F=1
 case `uname` in
     'CYGWIN'*)
 	DOBLAS=0
@@ -125,7 +125,7 @@ case `uname` in
 	DOMEX=1
 	;;
 esac
-DOGSL=0
+DOGSL=1
 DOOMP=1
 DOLIBTIFF=1
 DOLIBHDF5=0
@@ -224,6 +224,7 @@ while [ $# -gt 0 ] ; do
 		echo
 		echo "Options are:"
 		echo "  --disable-blas		Disable the use of BLAS"
+		echo "  --disable-fftw3f		Disable the use of FFTW3F"
 		echo "  --disable-lapack		Disable the use of LAPACK"
 		echo "  --disable-gsl			Disable the use of GLS"
 		echo "  --disable-openmp		Disable the use of OpenMP"
@@ -263,6 +264,19 @@ else
     printf 'Configuration failed\n'
     exit 2
 fi
+
+printf 'Checking for g++ '
+GPP_PATH=`searchbin g++`
+if [ "$?" = "0" ] ; then
+    CPP=g++
+    LDFLAGS_COMMON="-lstdc++"
+    printf '[ok]\n'
+else
+    printf '[ko]\n'
+    printf 'Configuration failed\n'
+    exit 2
+fi
+
 
 printf 'Extract gcc version '
 gccversion=`gcc --version | head -1 | sed -e 's/.*(.*) \([[:digit:]]\.[[:digit:]]\).*/\1/'`
@@ -570,7 +584,9 @@ if [ "$DOMEX" = "1" ] ; then
 	esac
 	MEXEXT="`"$MATLAB_PATH/mexext$MEXSCRIPTEXT"`"
 	if is64bits ; then
-	    MEXFLAGS="-largeArrayDims $MEXFLAGS"
+	    if ! `mex -help | grep -q 'R2018a'` ; then
+		MEXFLAGS="-largeArrayDims $MEXFLAGS"
+	    fi
 	fi
 	CFLAGS_MEX="-DMATLAB_MEX_FILE $CFLAGS_MEX"
 	CFLAGS_MEX="-I\"`readlinkrec "$MATLAB_PATH/../extern/include"`\" $CFLAGS_MEX"
@@ -672,6 +688,7 @@ LDFLAGS_COMMON="-lm $LDFLAGS_COMMON"
 rm -f $MAKEFILE_RULES
 
 echo CC=$CC >> $MAKEFILE_RULES
+echo CPP=$CPP >> $MAKEFILE_RULES
 
 echo ARCH=$ARCH >> $MAKEFILE_RULES
 

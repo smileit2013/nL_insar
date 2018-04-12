@@ -75,8 +75,6 @@ void mexFunction(int nlhs, mxArray *plhs[],
   fltdata* outweights = NULL;
   sarsimstats* stats;
   const mwSize* sizes;
-  float* Pr;
-  float* Pi;
   int x, y, i, j, k, l;
   float alpha;
 
@@ -126,8 +124,17 @@ void mexFunction(int nlhs, mxArray *plhs[],
       mexErrMsgTxt(sarerror);
       return;
     }
-  Pr = mxGetData(prhs[0]);
-  Pi = mxGetImagData(prhs[0]);
+#if mxGetImagData == mxGetImagDataIsDeprecated
+  float complex* Pri = (float complex*) mxGetComplexSingles(prhs[0]);
+  for (i = 0; i < M; ++i)
+    for (j = 0; j < N; ++j)
+      for (k = 0; k < D; ++k)
+	for (l = 0; l < D; ++l)
+	    SARDATA_ACCESS(input, i, j, k, l) =
+	      Pri[(((i * N) + j) * D + k) * D + l];
+#else
+  float* Pr = mxGetData(prhs[0]);
+  float* Pi = mxGetImagData(prhs[0]);
   for (i = 0; i < M; ++i)
     for (j = 0; j < N; ++j)
       for (k = 0; k < D; ++k)
@@ -139,8 +146,9 @@ void mexFunction(int nlhs, mxArray *plhs[],
 	  else
 	    SARDATA_ACCESS(input, i, j, k, l) =
 	      Pr[(((i * N) + j) * D + k) * D + l];
+#endif
 
-  // Compute wieghts
+  // Compute weights
   outweights = fltdata_alloc();
   outweights = sargetweights(input, outweights, stats, x, y, hW, hP, S, alpha);
 

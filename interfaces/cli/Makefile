@@ -49,7 +49,8 @@ MAIN=   sar2ppm.o sarconvert.o sarinfo.o sarextract.o \
 	sarhist.o sarnoise.o sarmire.o sarstats.o \
 	sarboxcar.o sardiskcar.o sargausscar.o \
 	sarnlsar.o sarnlstats.o sargetweights.o \
-	sarjoin.o sarexplode.o sarcat.o sarnlsarguides.o
+	sarjoin.o sarexplode.o sarcat.o sarnlsarguides.o \
+	sarmulog.o
 
 DST=	$(COMMON) $(MAIN)
 SRC=	$(DST:.o=.c)

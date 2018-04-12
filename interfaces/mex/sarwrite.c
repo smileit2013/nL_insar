@@ -88,6 +88,16 @@ void mexFunction(int nlhs, mxArray *plhs[],
   int N = sizes[2];
   int D = sizes[1];
   sardata* sar_in = sardata_alloc_size(M, N, D);
+#if mxGetImagData == mxGetImagDataIsDeprecated
+  float complex* Pri = (float complex*) mxGetComplexSingles(prhs[0]);
+  int i, j, k, l;
+  for (i = 0; i < M; ++i)
+    for (j = 0; j < N; ++j)
+      for (k = 0; k < D; ++k)
+	for (l = 0; l < D; ++l)
+	  SARDATA_ACCESS(sar_in, i, j, k, l) =
+	    Pri[(((i * N) + j) * D + k) * D + l];
+#else
   float* Pr = mxGetData(prhs[0]);
   int i, j, k, l;
   if (mxIsComplex(prhs[0]))
@@ -108,6 +118,7 @@ void mexFunction(int nlhs, mxArray *plhs[],
 	  for (l = 0; l < D; ++l)
 	    SARDATA_ACCESS(sar_in, i, j, k, l) =
 	      Pr[(((i * N) + j) * D + k) * D + l];
+#endif
   if (!(sarwrite(sar_in, fn_out)))
     {
       sarerror_msg_msg("Cannot create file %s", fn_out);
