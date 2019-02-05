@@ -284,7 +284,7 @@ printf "$gccversion \n"
 
 printf 'Checking for OpenMP activation '
 if [ "$DOOMP" = "1" ] ; then
-    if which bc > /dev/null 2>&1 2> /dev/null && [ `echo "$gccversion < 4.2" | bc` -eq 1 ] ; then
+    if which bc > /dev/null 2>&1 2> /dev/null && [ "`echo "$gccversion < 4.2" | bc`" -eq 1 ] ; then
 	CFLAGS_COMMON="-Wno-unknown-pragmas $CFLAGS_COMMON"
 	printf '[ko] (gcc version too old)\n'
     else

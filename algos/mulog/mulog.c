@@ -57,7 +57,7 @@
 #endif //!OMP
 #ifdef GSL
 # include <gsl/gsl_sf_psi.h>
-#endif //!OMP
+#endif //!GSL
 #include "tools/sarprintf.h"
 #include "tools/sarwaitbar.h"
 #include "data/sardata.h"
@@ -263,6 +263,11 @@ static sardata* mulog_core(const sardata*		C,
 			   int				nb_windows,
 			   void*			hwaitbar)
 {
+#ifndef GSL
+  sarerror_msg("MuLoG requires the GSL to be installed.\n"
+	       "Please install the GSL, reconfigure and recompile.");
+  return NULL;
+#else //!GSL
   fltdata* y;
   fltdata* yinit;
   fltdata* x;
@@ -301,6 +306,7 @@ static sardata* mulog_core(const sardata*		C,
   fltdata_free(yinit);
   fltdata_free(y);
   return Sigma;
+#endif //!GSL
 }
 
 static sardata* suppress_zero(sardata* data)

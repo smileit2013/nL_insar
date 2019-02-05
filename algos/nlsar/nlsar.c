@@ -627,7 +627,7 @@ static sardata* nlsar(const sardata*		input,
 
   if (verbose)
     hwaitbar = sarwaitbar_open();
-#pragma omp parallel default(shared) private(k,l,m,x,y,w,h,x_ext,y_ext,w_ext,h_ext,dx,dy,i,j,input_tmp,guides_tmp,output_tmp,outlook_tmp,outhW_tmp,outhP_tmp,outS_tmp,outG_tmp,outalpha_tmp)
+#pragma omp parallel default(shared) private(k,l,m,g,x,y,w,h,x_ext,y_ext,w_ext,h_ext,dx,dy,i,j,input_tmp,guides_tmp,output_tmp,outlook_tmp,outhW_tmp,outhP_tmp,outS_tmp,outG_tmp,outalpha_tmp)
   {
 # pragma omp for schedule(dynamic) nowait
     for (m = 0; m < ((M-1)/TM+1) * ((N-1)/TN+1); ++m)
