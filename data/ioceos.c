@@ -75,7 +75,7 @@ static sardata* ceosread_header_(FILE* f, sardata* sar)
 
   fseek(f, 16, SEEK_SET);
   if (fread(&dummy, sizeof(char), 12, f) == 12
-      && strncmp(dummy, "CEOS-SAR-CCT", 12))
+      && strncmp(dummy, "CEOS-SAR-CCT", 12) && strncmp(dummy, "CEOS-SAR    ", 12))
     {
       sarerror_msg("Unexpected control document number %s", dummy);
       return NULL;
@@ -387,7 +387,7 @@ sardata* ceosread_extract(const char* filename, sardata* sar,
 	}
       free(buf);
     }
-  if (!strncmp(type_code, "C*4 ", 4))
+  if (!strncmp(type_code, "C*8 ", 4))
     {
       fseek(f, -(oheight * owidth) * (sizeof(complex float)), SEEK_END);
       buf = malloc(width * sizeof(complex float));
@@ -408,7 +408,7 @@ sardata* ceosread_extract(const char* filename, sardata* sar,
 	}
       free(buf);
     }
-  if (!strncmp(type_code, "C*8 ", 4))
+  if (!strncmp(type_code, "C*16", 4))
     {
       fseek(f, -(oheight * owidth) * (sizeof(complex double)), SEEK_END);
       buf = malloc(width * sizeof(complex double));
