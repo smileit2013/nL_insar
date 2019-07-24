@@ -109,6 +109,7 @@ sarsimdata* geodata_wishart_create(int L, const sardata* sar)
 	  {
 	    case 1:
 	      *GEODATA_WISHART_Inv(res, i, j) = 1.0 / GEODATA_WISHART_C(res, i, j, 0, 0);
+	      break;
 	    default:
 #if defined(BLAS) && defined(LAPACK)
 	      memcpy(GEODATA_WISHART_Inv(res, i, j),

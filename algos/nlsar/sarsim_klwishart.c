@@ -72,7 +72,6 @@ sarsimdata* kldata_wishart_create(int L, const sardata* sar)
   float complex work[6];
   int lwork = 6;
 #endif
-
   sar_norm = sardiagload(sar, sar_norm, L);
   for (i = 0; i < M; ++i)
     for (j = 0; j < N; ++j)
@@ -108,6 +107,7 @@ sarsimdata* kldata_wishart_create(int L, const sardata* sar)
 	  {
 	    case 1:
 	      *KLDATA_WISHART_Inv(res, i, j) = 1.0 / KLDATA_WISHART_C(res, i, j, 0, 0);
+	      break;
 	    default:
 #if defined(BLAS) && defined(LAPACK)
 	      memcpy(KLDATA_WISHART_Inv(res, i, j),
@@ -118,7 +118,7 @@ sarsimdata* kldata_wishart_create(int L, const sardata* sar)
 #else
 	      sarerror_msg("KL distance required BLAS and LAPACK to be installed.");
 	      sarerror_msg("Please install LAPACK, CBLAS, configure and recompile.");
-	      exit(3);
+	      return NULL;
 #endif
 	  }
       }

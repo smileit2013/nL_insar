@@ -70,7 +70,7 @@ sarsimdata* glrdata_wishart_create(int L, const sardata* sar)
   if (D > 16)
     {
       sarprintf_error("GLR distance implemented for matrices not larger than 16 x 16\n");
-      exit(3);
+      return NULL;
     }
 
   sar_norm = sardiagload(sar, sar_norm, L);
