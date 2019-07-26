@@ -76,17 +76,16 @@ void mexFunction(int nlhs, mxArray *plhs[],
     }
   for (c = 0; c < D; ++c)
     {
-      if (mxIsSingle(prhs[c]) != 1 || mxIsComplex(prhs[c]) != 1 ||
-	  mxGetNumberOfDimensions(prhs[c]) != 4)
+      if (mxIsSingle(prhs[c]) != 1 || mxGetNumberOfDimensions(prhs[c]) != 4)
 	{
-	  usage();
+	  mexErrMsgTxt("All arguments should be in single precision and have 4 dimensions.\n");
 	  return;
 	}
       const mwSize* sizes = mxGetDimensions(prhs[c]);
       if (sizes[0] != sizes[1])
 	{
-	  usage();
-	  return;
+	  mexErrMsgTxt("All arguments should have equal first two dimensions (covariance matrix).\n");
+ 	  return;
 	}
       int M = sizes[3];
       int N = sizes[2];
@@ -104,12 +103,23 @@ void mexFunction(int nlhs, mxArray *plhs[],
 	  return;
 	}
 #if mxGetImagData == mxGetImagDataIsDeprecated
-      float complex* Pr = (float complex*) mxGetComplexSingles(prhs[c]);
       int i, j;
-      for (i = 0; i < M; ++i)
-	for (j = 0; j < N; ++j)
-	  SARDATA_ACCESS(sar_in[c], i, j, 0, 0) =
-	    Pri[(i * N) + j];
+      if (mxIsComplex(prhs[c]))
+	{
+	  float complex* Pri = (float complex*) mxGetComplexSingles(prhs[c]);
+	  for (i = 0; i < M; ++i)
+	    for (j = 0; j < N; ++j)
+	      SARDATA_ACCESS(sar_in[c], i, j, k, l) =
+		Pri[(i * N) + j];
+	}
+      else
+	{
+	  float* Pri = (float*) mxGetSingles(prhs[c]);
+	  for (i = 0; i < M; ++i)
+	    for (j = 0; j < N; ++j)
+	      SARDATA_ACCESS(sar_in[c], i, j, k, l) =
+		Pri[(i * N) + j];
+	}
 #else
       float* Pr = mxGetData(prhs[c]);
       float* Pi = mxGetImagData(prhs[c]);
@@ -117,8 +127,7 @@ void mexFunction(int nlhs, mxArray *plhs[],
       for (i = 0; i < M; ++i)
 	for (j = 0; j < N; ++j)
 	  SARDATA_ACCESS(sar_in[c], i, j, 0, 0) =
-	    Pr[(i * N) + j]
-	    + I * Pi[(i * N) + j];
+	    Pr[(i * N) + j] + I * Pi[(i * N) + j];
 #endif
     }
   sardata* sar_out = sardata_alloc();

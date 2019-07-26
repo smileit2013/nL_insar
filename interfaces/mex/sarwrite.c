@@ -68,10 +68,14 @@ void mexFunction(int nlhs, mxArray *plhs[],
       return;
     }
   if (mxIsSingle(prhs[0]) != 1 || mxIsNumeric(prhs[0]) != 1 ||
-      mxGetNumberOfDimensions(prhs[0]) != 4 ||
+      mxGetNumberOfDimensions(prhs[0]) != 4)
+    {
+      mexErrMsgTxt("First argument should be in single precision and have 4 dimensions.\n");
+      return;
+    }
       !mxIsChar(prhs[1]) || mxGetM(prhs[1]) != 1)
     {
-      usage();
+      mexErrMsgTxt("Second argument should be a string (filename).\n");
       return;
     }
   int fn_out_len = mxGetM(prhs[1]) * mxGetN(prhs[1]) + 1;
@@ -81,25 +85,37 @@ void mexFunction(int nlhs, mxArray *plhs[],
   const mwSize* sizes = mxGetDimensions(prhs[0]);
   if (sizes[0] != sizes[1])
     {
-      usage();
+      mexErrMsgTxt("First argument should have equal 2 first dimensions (covariance matrix).\n");
       return;
     }
   int M = sizes[3];
   int N = sizes[2];
   int D = sizes[1];
   sardata* sar_in = sardata_alloc_size(M, N, D);
-#if mxGetImagData == mxGetImagDataIsDeprecated
-  float complex* Pri = (float complex*) mxGetComplexSingles(prhs[0]);
   int i, j, k, l;
-  for (i = 0; i < M; ++i)
-    for (j = 0; j < N; ++j)
-      for (k = 0; k < D; ++k)
-	for (l = 0; l < D; ++l)
-	  SARDATA_ACCESS(sar_in, i, j, k, l) =
-	    Pri[(((i * N) + j) * D + k) * D + l];
+#if mxGetImagData == mxGetImagDataIsDeprecated
+  if (mxIsComplex(prhs[0]))
+    {
+      float complex* Pri = (float complex*) mxGetComplexSingles(prhs[0]);
+      for (i = 0; i < M; ++i)
+	for (j = 0; j < N; ++j)
+	  for (k = 0; k < D; ++k)
+	    for (l = 0; l < D; ++l)
+	      SARDATA_ACCESS(sar_in, i, j, k, l) =
+		Pri[(((i * N) + j) * D + k) * D + l];
+    }
+  else
+    {
+      float* Pri = (float*) mxGetSingles(prhs[0]);
+      for (i = 0; i < M; ++i)
+	for (j = 0; j < N; ++j)
+	  for (k = 0; k < D; ++k)
+	    for (l = 0; l < D; ++l)
+	      SARDATA_ACCESS(sar_in, i, j, k, l) =
+		Pri[(((i * N) + j) * D + k) * D + l];
+    }
 #else
   float* Pr = mxGetData(prhs[0]);
-  int i, j, k, l;
   if (mxIsComplex(prhs[0]))
     {
       float* Pi = mxGetImagData(prhs[0]);

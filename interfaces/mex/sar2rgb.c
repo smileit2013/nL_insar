@@ -66,10 +66,9 @@ void mexFunction(int nlhs, mxArray *plhs[],
       usage();
       return;
     }
-  if (!mxIsSingle(prhs[0]) ||
-      mxGetNumberOfDimensions(prhs[0]) != 4)
+  if (!mxIsSingle(prhs[0]) || mxGetNumberOfDimensions(prhs[0]) != 4)
     {
-      usage();
+      mexErrMsgTxt("First argument should be in single precision and have 4 dimensions.\n");
       return;
     }
   float alpha = 3;
@@ -98,7 +97,7 @@ void mexFunction(int nlhs, mxArray *plhs[],
   const mwSize* sizes = mxGetDimensions(prhs[0]);
   if (sizes[0] != sizes[1])
     {
-      usage();
+      mexErrMsgTxt("First argument should have equal first two dimensions (covariance matrix).\n");
       return;
     }
   int M = sizes[3];
@@ -106,21 +105,32 @@ void mexFunction(int nlhs, mxArray *plhs[],
   int D = sizes[1];
 
   sardata* sar_in = sardata_alloc_size(M, N, D);
-#if mxGetImagData == mxGetImagDataIsDeprecated
-  float complex* Pri = (float complex*) mxGetComplexSingles(prhs[0]);
-
   int i, j, k, l;
-  for (i = 0; i < M; ++i)
-    for (j = 0; j < N; ++j)
-      for (k = 0; k < D; ++k)
-	for (l = 0; l < D; ++l)
-	  SARDATA_ACCESS(sar_in, i, j, k, l) =
-	    Pri[(((i * N) + j) * D + k) * D + l];
+
+#if mxGetImagData == mxGetImagDataIsDeprecated
+  if (mxIsComplex(prhs[0]))
+    {
+      float complex* Pri = (float complex*) mxGetComplexSingles(prhs[0]);
+      for (i = 0; i < M; ++i)
+	for (j = 0; j < N; ++j)
+	  for (k = 0; k < D; ++k)
+	    for (l = 0; l < D; ++l)
+	      SARDATA_ACCESS(sar_in, i, j, k, l) =
+		Pri[(((i * N) + j) * D + k) * D + l];
+    }
+  else
+    {
+      float* Pri = (float*) mxGetSingles(prhs[0]);
+      for (i = 0; i < M; ++i)
+	for (j = 0; j < N; ++j)
+	  for (k = 0; k < D; ++k)
+	    for (l = 0; l < D; ++l)
+	      SARDATA_ACCESS(sar_in, i, j, k, l) =
+		Pri[(((i * N) + j) * D + k) * D + l];
+    }
 #else
   float* Pr = mxGetData(prhs[0]);
   float* Pi = mxGetImagData(prhs[0]);
-
-  int i, j, k, l;
   for (i = 0; i < M; ++i)
     for (j = 0; j < N; ++j)
       for (k = 0; k < D; ++k)
@@ -133,6 +143,7 @@ void mexFunction(int nlhs, mxArray *plhs[],
 	    SARDATA_ACCESS(sar_in, i, j, k, l) =
 	      Pr[(((i * N) + j) * D + k) * D + l];
 #endif
+
   rgbdata* rgb = rgbdata_alloc();
   if (!(rgb = sar2rgb(sar_in, rgb, alpha, gamma)))
     {
