@@ -73,7 +73,7 @@ void mexFunction(int nlhs, mxArray *plhs[],
       mexErrMsgTxt("First argument should be in single precision and have 4 dimensions.\n");
       return;
     }
-      !mxIsChar(prhs[1]) || mxGetM(prhs[1]) != 1)
+  if (!mxIsChar(prhs[1]) || mxGetM(prhs[1]) != 1)
     {
       mexErrMsgTxt("Second argument should be a string (filename).\n");
       return;
