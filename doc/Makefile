@@ -48,6 +48,8 @@ all:	$(TARGETS)
 
 .tex.pdf:
 	pdflatex doc.tex
+	bibtex doc.aux
+	pdflatex doc.tex
 	pdflatex doc.tex
 
 clean:

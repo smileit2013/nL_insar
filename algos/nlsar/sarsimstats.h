@@ -49,9 +49,11 @@
 
 typedef enum {
   simtype_glr,
+  simtype_hel,
   simtype_kl,
+  simtype_skl,
   simtype_geo,
-  simtype_skl
+  simtype_log
 } sarsimtype;
 
 typedef struct {

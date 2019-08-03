@@ -50,6 +50,7 @@
 \usepackage{upquote}
 \usepackage{url}
 \usepackage{color}
+\usepackage{multirow}
 \usepackage[bookmarks,bookmarksnumbered,bookmarksopen,
   colorlinks,citecolor=blue]{hyperref}
 
@@ -887,23 +888,51 @@ NL-SAR Toolbox implements the NL-SAR filter.
 
 \begin{table}[!t]
   \centering
-  \begin{tabular}{lll}
+  \begin{tabular}{lp{8cm}l}
     \texttt{simfunc} & Name & Formula\\
     \hline
     \hline\\[-0.8em]
-    'glr' & Generalized likelihood ratio & $\displaystyle -\log \frac{|C_1 + C_2|^2}{|C_1| |C_2|} - 2\sqrt{2} D$\\[1em]
+    'glr' & Generalized likelihood ratio \cite{conradsen2003,chen2010,deledalle2014} &
+    \multirow{5}{*}{$\displaystyle \log \frac{|C_1 + C_2|^2}{|C_1| |C_2|} - 2 D \log 2$}\\
+    % (Anfinsen, Jenssen, and Eltoft 2007)
+    'bar' & Bartlett distance \cite{kersten2005,anfinsen2007}\\\
+    'bha' & Bhattacharyya \cite{frery2013}\\
+    'ren' & Rényi with $\beta=.5$ \cite{frery2013}\\
+    % (Dabboor, 2a010)
+    'che' & Chernoff with $\beta=.5$ \cite{dabboor2011}
+    \\[.5em]
     \hline\\[-0.8em]
-    'kl' & Kullback-Leibler & $\displaystyle \text{tr}(C_1^{-1} C_2 + C_2^{-1} C_1) - 2 D$\\[1em]
+    'kl'  & Kullback-Leibler (symmetric) \cite{frery2013} &
+    \multirow{2}{*}{$\displaystyle \text{tr}(C_1^{-1} C_2 + C_2^{-1} C_1) - 2 D$}\\
+    % (Anfinsen, Jenssen, and Eltoft 2007)
+    'rwi' & Revised Wishart (symmetric)
+    \cite{kersten2005,anfinsen2007,ersahin2009}
+    \\[.5em]
     \hline\\[-0.8em]
-    'skl' & Square-root Kullback-Leibler & $\displaystyle \sqrt{\text{tr}(C_1^{-1} C_2 + C_2^{-1} C_1) - 2 D}$\\[1em]
+    'hel' & Hellinger \cite{frery2013} & $\displaystyle 1 - 2^{DL} \left(\frac{\sqrt{|C_1| |C_2|}}{|C_1 + C_2|}\right)^L$
+    \\[1.3em]
     \hline\\[-0.8em]
-    'geo' & Geodesic & $\displaystyle \left\| \log(C_1^{-1/2} C_2 C_1^{-1/2}) \right\|^2_F = \sum_{i=1}^D \log \lambda_i^2$\\[1em]
+    'skl' & Square-root Kullback-Leibler & $\displaystyle \sqrt{\text{tr}(C_1^{-1} C_2 + C_2^{-1} C_1) - 2 D}$
+    \\[.5em]
+    \hline\\[-0.8em]
+    'geo' & Geodesic (Affine Invariant) \cite{dhondt2013} &
+    \multirow{2}{*}{$\displaystyle \left\| \log(C_1^{-1/2} C_2 C_1^{-1/2}) \right\|^2_F = \sum_{i=1}^D \log \lambda_i^2$}\\
+    % (Hajri, Said, Bombrun and Berthoumieu, 2017)
+    'rie' & Riemanian (squared) \cite{hajri2017}
+    \\[1.2em]
+    \hline\\[-0.8em]
+    'log' & Log-Euclidean
+    \cite{dhondt2013}
+    & $\displaystyle \left\| \log C_1 - \log C_2 \right\|^2_F$\\[1em]
   \end{tabular}
   \caption{Description of the implemented similarity criteria.
     $C_1$ and $C_2$ are two $D \times D$ compared covariance matrices and
     $\lambda_i$ is the $i$-th eigenvalue of $C_1^{-1} C_2$.
     Whan comparing patches, these quantities are summed over the
-    corresponding pixels within the patches.}
+    corresponding pixels within the patches.
+    Note that the definitions match the original ones only up to a
+    multiplicative constant that does not affect NL-SAR results.
+  }
   \label{tab:simfuncs}
 \end{table}
 
@@ -1384,5 +1413,8 @@ sarimage_new = sarnlsar(sarimage, stats);
 \texttt{sarnoise} to generate an homogeneous SAR image with noise only.
 \end{itemize}
 
+
+\bibliographystyle{abbrv}
+\bibliography{refs}
 
 \end{document}

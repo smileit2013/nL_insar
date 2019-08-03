@@ -57,7 +57,7 @@
 #define GEODATA_WISHART_C(stats, i, j, k, l)	(DATA_WISHART_C(SARSIMDATA_ACCESS((stats), (i), (j)), (k), (l)))
 #define GEODATA_WISHART_Inv(stats, i, j)	(DATA_WISHART_Inv(SARSIMDATA_ACCESS((stats), (i), (j))))
 
-sarsimdata* geodata_wishart_create(int L, const sardata* sar)
+sarsimdata* geodata_wishart_create(float L, const sardata* sar)
 {
   int M = sar->M;
   int N = sar->N;
@@ -140,9 +140,9 @@ sarsimdata* geodata_wishart_free(sarsimdata* sarsimdata)
   return NULL;
 }
 
-#define LOG2 0.6931471805599452862267639829951804131269
-float lgeo_wishart(int D, const void* C1, const void* C2)
+float lgeo_wishart(int D, float L, const void* C1, const void* C2)
 {
+  L = L;
   return
     norm2_logspectrum_C1_C2(D, (float complex*)(DATA_WISHART_Inv(C1)), (float complex*)(C2));
 }

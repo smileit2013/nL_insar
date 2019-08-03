@@ -67,6 +67,7 @@ SRCWEAK=tools/sarerror.c tools/sarprintf.c tools/sarwaitbar.c \
 	algos/nlsar/sarsim_glrwishart.c \
 	algos/nlsar/sarsim_klwishart.c \
 	algos/nlsar/sarsim_geowishart.c \
+	algos/nlsar/sarsim_logwishart.c \
 	algos/nlsar/phi.c \
 	algos/nlsar/spirale.c \
 	algos/nlsar/getweights.c \

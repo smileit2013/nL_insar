@@ -119,7 +119,7 @@ static fltdata* getweights_core(const sardata*			input,
 	  for (i = -hP; i <= hP; ++i)
 	    for (j = -hP; j <= hP; ++j)
 	      d +=
-		simfunc->lsarsim(D,
+		simfunc->lsarsim(D, L,
 				 SARSIMDATA_ACCESS(inputsarsim,
 						   MOD(x + i, M), MOD(y + j, N)),
 				 SARSIMDATA_ACCESS(inputsarsim,

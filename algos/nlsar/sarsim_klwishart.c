@@ -57,7 +57,7 @@
 #define KLDATA_WISHART_C(stats, i, j, k, l)	(DATA_WISHART_C(SARSIMDATA_ACCESS((stats), (i), (j)), (k), (l)))
 #define KLDATA_WISHART_Inv(stats, i, j)		(DATA_WISHART_Inv(SARSIMDATA_ACCESS((stats), (i), (j))))
 
-sarsimdata* kldata_wishart_create(int L, const sardata* sar)
+sarsimdata* kldata_wishart_create(float L, const sardata* sar)
 {
   int M = sar->M;
   int N = sar->N;
@@ -137,8 +137,9 @@ sarsimdata* kldata_wishart_free(sarsimdata* sarsimdata)
   return NULL;
 }
 
-float lkl_wishart(int D, const void* C1, const void* C2)
+float lkl_wishart(int D, float L, const void* C1, const void* C2)
 {
+  L = L;
   return
     crealf(trace_C1_C2(D, (float complex*)(DATA_WISHART_Inv(C1)), (float complex*)(C2))) +
     crealf(trace_C1_C2(D, (float complex*)(DATA_WISHART_Inv(C2)), (float complex*)(C1))) +
@@ -150,9 +151,9 @@ const sarsimfuncs sarsim_klwishart =
     &kldata_wishart_free,
     &lkl_wishart };
 
-float slkl_wishart(int D, const void* C1, const void* C2)
+float slkl_wishart(int D, float L, const void* C1, const void* C2)
 {
-  return sqrtf(MAX(lkl_wishart(D, C1, C2), 0.0));
+  return sqrtf(MAX(lkl_wishart(D, L, C1, C2), 0.0));
 }
 
 const sarsimfuncs sarsim_sklwishart =

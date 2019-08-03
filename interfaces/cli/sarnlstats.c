@@ -61,7 +61,18 @@ static int usage(const char* argv0)
   fprintf(stderr, "\t hWmax \t\t radius of the largest search window (default 12)\n");
   fprintf(stderr, "\t hPmin \t\t half width of the smallest patches (default 0)\n");
   fprintf(stderr, "\t hPmax \t\t half width of the largest patches (default 5)\n");
-  fprintf(stderr, "\t simfunc \t similarity function to be used glr/geo/kl/skl (default glr)\n");
+  fprintf(stderr, "\t simfunc \t similarity function to be used (default glr)\n");
+  fprintf(stderr, "\t\t\t - bar: Bartlett distance\n");
+  fprintf(stderr, "\t\t\t - bha: Bhattacharyya\n");
+  fprintf(stderr, "\t\t\t - che: Chernoff distance\n");
+  fprintf(stderr, "\t\t\t - geo: Geodesic distance\n");
+  fprintf(stderr, "\t\t\t - glr: Generalized Likelihood Ratio\n");
+  fprintf(stderr, "\t\t\t - kl: Kullback-Leibler divergence (symmetrized)\n");
+  fprintf(stderr, "\t\t\t - log: Log distance\n");
+  fprintf(stderr, "\t\t\t - skl: Square-root Kullback-Leibler divergence\n");
+  fprintf(stderr, "\t\t\t - ren: Renyi with beta=.5\n");
+  fprintf(stderr, "\t\t\t - rie: Riemanian distance\n");
+  fprintf(stderr, "\t\t\t - rwi: Revised Wishart distance (symmetrized)\n");
   return 1;
 }
 

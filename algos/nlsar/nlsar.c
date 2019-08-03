@@ -301,7 +301,7 @@ static sardata* nlsar_core(const sardata*		input,
 			  {
 			    y_dy = MOD(y + dy, N);
 			    diff[DIFF_OFFSET(s) + (x+1+hPmax) * Next + (y+1+hPmax)] =
-			      simfunc[g]->lsarsim(D,
+			      simfunc[g]->lsarsim(D, L,
 						  SARSIMDATA_ACCESS(guidesarsim[s], MOD(x, M), MOD(y, N)),
 						  SARSIMDATA_ACCESS(guidesarsim[s], x_dx, y_dy));
 			  }
@@ -611,6 +611,9 @@ static sardata* nlsar(const sardata*		input,
 	case simtype_glr:
 	  simfunc[g] = &sarsim_glrwishart;
 	  break;
+	case simtype_hel:
+	  simfunc[g] = &sarsim_helwishart;
+	  break;
 	case simtype_kl:
 	  simfunc[g] = &sarsim_klwishart;
 	  break;
@@ -619,6 +622,9 @@ static sardata* nlsar(const sardata*		input,
 	  break;
 	case simtype_geo:
 	  simfunc[g] = &sarsim_geowishart;
+	  break;
+	case simtype_log:
+	  simfunc[g] = &sarsim_logwishart;
 	  break;
 	default:
 	  sarerror_msg("Unknown similarity criterion");
@@ -669,6 +675,8 @@ static sardata* nlsar(const sardata*		input,
 				simfunc, gstatssim, G, rho, hphi, verbose,
 				outlook_tmp, outhW_tmp, outhP_tmp, outS_tmp, outG_tmp, outalpha_tmp,
 				&gl_cpt, G*((M-1)/TM+1)*((N-1)/TN+1), hwaitbar);
+	if (!output_tmp)
+	  continue;
 	for (dx = 0; dx < w; ++dx)
 	  for (dy = 0; dy < h; ++dy)
 	    {
@@ -780,9 +788,15 @@ sardata* sarnlsar(const sardata*		input,
       }
   va_end(ap);
   if (rho < 0)
-    sarerror_msg("Parameter rho must be a positive floating number");
+    {
+      sarerror_msg("Parameter rho must be a positive floating number");
+      return NULL;
+    }
   if (h < 0)
-    sarerror_msg("Parameter h must be a positive floating number");
+    {
+      sarerror_msg("Parameter h must be a positive floating number");
+      return NULL;
+    }
 
   output = nlsar(input, output, statssim, guides, gstatssim, G,
 		 rho, h, verbose,

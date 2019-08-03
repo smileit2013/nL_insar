@@ -97,7 +97,7 @@ static sardata* suppress_zero(sardata* data)
 static sarsimstats_data* sarnlstats_create_core(const sardata* input,
 						const sarsimfuncs* simfunc,
 						int dx, int dy,
-						int L,
+						float L,
 						int hP,
 						float alpha_min,
 						float alpha_max,
@@ -157,7 +157,7 @@ static sarsimstats_data* sarnlstats_create_core(const sardata* input,
 	  x_dx = MOD(x + dx, M);
 	  y_dy = MOD(y + dy, N);
 	  diff_cum[(x+1+hP) * Next + (y+1+hP)] =
-	    simfunc->lsarsim(D,
+	    simfunc->lsarsim(D, L,
 	  		     SARSIMDATA_ACCESS(inputsarsim, MOD(x, M), MOD(y, N)),
 	  		     SARSIMDATA_ACCESS(inputsarsim, x_dx, y_dy));
 	}
@@ -190,7 +190,7 @@ static sarsimstats_data* sarnlstats_create_core(const sardata* input,
 
   // Compute statistics
   stats->selfsim =
-    simfunc->lsarsim(D,
+    simfunc->lsarsim(D, L,
 		     SARSIMDATA_ACCESS(inputsarsim, MOD(dx, M), MOD(dy, N)),
 		     SARSIMDATA_ACCESS(inputsarsim, MOD(dx, M), MOD(dy, N)));
   simfunc->free(inputsarsim);
@@ -307,6 +307,9 @@ static sarsimstats* sarnlstats_create(const sardata* input,
       case simtype_glr:
 	simfunc = &sarsim_glrwishart;
 	break;
+      case simtype_hel:
+	simfunc = &sarsim_helwishart;
+	break;
       case simtype_kl:
 	simfunc = &sarsim_klwishart;
 	break;
@@ -315,6 +318,9 @@ static sarsimstats* sarnlstats_create(const sardata* input,
 	break;
       case simtype_geo:
 	simfunc = &sarsim_geowishart;
+	break;
+      case simtype_log:
+	simfunc = &sarsim_logwishart;
 	break;
       default:
 	sarerror_msg("Unknown similarity criterion");
@@ -542,22 +548,30 @@ sarsimstats* sarnlstats(const sardata* noise,
       return NULL;
     }
 
-  if (!strcasecmp(sim, "glr"))
+  if (!strcasecmp(sim, "glr") || !strcasecmp(sim, "bar") ||
+      !strcasecmp(sim, "bah") || !strcasecmp(sim, "ren") ||
+      !strcasecmp(sim, "che"))
     simtype = simtype_glr;
   else
-    if (!strcasecmp(sim, "kl"))
-      simtype = simtype_kl;
+    if (!strcasecmp(sim, "hel"))
+      simtype = simtype_hel;
     else
-      if (!strcasecmp(sim, "skl"))
-	simtype = simtype_skl;
+      if (!strcasecmp(sim, "kl") || !strcasecmp(sim, "rwi"))
+	simtype = simtype_kl;
       else
-	if (!strcasecmp(sim, "geo"))
-	  simtype = simtype_geo;
+	if (!strcasecmp(sim, "skl"))
+	  simtype = simtype_skl;
 	else
-	  {
-	    sarerror_msg("Unknown similarity criterion");
-	    return NULL;
-	  }
+	  if (!strcasecmp(sim, "geo") || !strcasecmp(sim, "rie"))
+	    simtype = simtype_geo;
+	  else
+	    if (!strcasecmp(sim, "log"))
+	      simtype = simtype_log;
+	    else
+	      {
+		sarerror_msg("Unknown similarity criterion");
+		return NULL;
+	      }
   if (verbose)
     sarprintf("Compute %s statistics\n", sim);
 

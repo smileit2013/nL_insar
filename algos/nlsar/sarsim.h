@@ -54,17 +54,19 @@ typedef struct {
 } sarsimdata;
 
 typedef struct {
-  sarsimdata*	(*create)	(int L, const sardata* sar);
+  sarsimdata*	(*create)	(float L, const sardata* sar);
   sarsimdata*	(*free)		(sarsimdata* sar);
-  float		(*lsarsim)	(int D, const void* C1, const void* C2);
+  float		(*lsarsim)	(int D, float L, const void* C1, const void* C2);
 } sarsimfuncs;
 
 #define SARSIMDATA_ACCESS(sarsimdata, i, j) ((void *) (((char*) (sarsimdata)->data) + \
 					     ((i) * (sarsimdata)->N + (j)) * (sarsimdata)->size))
 
 extern const sarsimfuncs sarsim_glrwishart;
+extern const sarsimfuncs sarsim_helwishart;
 extern const sarsimfuncs sarsim_klwishart;
 extern const sarsimfuncs sarsim_sklwishart;
 extern const sarsimfuncs sarsim_geowishart;
+extern const sarsimfuncs sarsim_logwishart;
 
 #endif //SARSIM_H_

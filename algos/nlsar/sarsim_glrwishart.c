@@ -58,7 +58,7 @@
 #define GLRDATA_WISHART_C(stats, i, j, k, l)	(DATA_WISHART_C(SARSIMDATA_ACCESS((stats), (i), (j)), (k), (l)))
 #define GLRDATA_WISHART_DET(stats, i, j)	(DATA_WISHART_DET(SARSIMDATA_ACCESS((stats), (i), (j))))
 
-sarsimdata* glrdata_wishart_create(int L, const sardata* sar)
+sarsimdata* glrdata_wishart_create(float L, const sardata* sar)
 {
   int M = sar->M;
   int N = sar->N;
@@ -135,7 +135,7 @@ sarsimdata* glrdata_wishart_free(sarsimdata* sarsimdata)
 }
 
 #define TWOLOG2 1.386294361119890572453527965990
-float lglr_wishart(int D, const void* C1, const void* C2)
+float lglr_wishart(int D, float L, const void* C1, const void* C2)
 {
   int D2 = D * D;
   int k;
@@ -145,24 +145,21 @@ float lglr_wishart(int D, const void* C1, const void* C2)
   float detC1 = *DATA_WISHART_DET(C1);
   float detC2 = *DATA_WISHART_DET(C2);
   float detC12 = det(D, C12);
-
-  /* if (isinf(logf(detC12 * detC12 / detC1 / detC2) - D * TWOLOG2) || */
-  /*     isnan(logf(detC12 * detC12 / detC1 / detC2) - D * TWOLOG2)) */
-  /*   { */
-  /*     printf("%f %f\n\n", detC1, detC2); */
-  /*     int i, j; */
-  /*     for (i = 0; i < D; ++i) */
-  /* 	{ */
-  /* 	  for (j = 0; j < D; ++j) */
-  /* 	    printf("%.2g ", cabsf(DATA_WISHART_C(C1, i, j))); */
-  /* 	  printf("\n"); */
-  /* 	} */
-  /*     printf("\n"); */
-  /*   } */
+  L = L;
   return logf(detC12 * detC12 / detC1 / detC2) - D * TWOLOG2;
+}
+
+float hel_wishart(int D, float L, const void* C1, const void* C2)
+{
+  return 1 - expf(- L * lglr_wishart(D, L, C1, C2) / 2);
 }
 
 const sarsimfuncs sarsim_glrwishart =
   { &glrdata_wishart_create,
     &glrdata_wishart_free,
     &lglr_wishart };
+
+const sarsimfuncs sarsim_helwishart =
+  { &glrdata_wishart_create,
+    &glrdata_wishart_free,
+    &hel_wishart };
