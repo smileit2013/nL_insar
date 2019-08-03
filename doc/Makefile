@@ -53,7 +53,7 @@ all:	$(TARGETS)
 	pdflatex doc.tex
 
 clean:
-	rm -f *.aux *.log *.toc *.out *~
+	rm -f *.aux *.log *.toc *.out *.bbl *.blg *~
 
 distclean: clean
 	rm -f $(TARGETS)
