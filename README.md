@@ -32,8 +32,8 @@ structures and discontinuities.
 Configure and compile NL-SAR by typing in a shell prompt:
 ```bash
 ./configure
-> make
-> sudo make install
+make
+sudo make install
 ```
 To install interfaces for Python, Matlab, IDL, or if you do not have super user
 privileges, please refer to the documentation you can download from:
