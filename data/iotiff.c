@@ -53,6 +53,14 @@
 #include "sardata.h"
 #include "iotiff.h"
 
+static void DummyHandler(const char* module, const char* fmt, va_list ap)
+{
+  // ignore errors and warnings
+  module = module;
+  fmt = fmt;
+  ap = ap;
+}
+
 #ifdef LIBTIFF
 static sardata* tiffread_header_(TIFF* f, sardata* sar)
 {
@@ -73,6 +81,8 @@ sardata* tiffread_header(const char* filename, sardata* sar)
 {
 #ifdef LIBTIFF
   TIFF* f;
+
+  TIFFSetWarningHandler(DummyHandler);
   if (!(f = TIFFOpen(filename, "rb")))
     {
   sarerror_perror();
@@ -101,6 +111,7 @@ sardata* tiffread_extract(const char* filename, sardata* sar,
   tdata_t buf;
   uint16 sf, bps, s;
 
+  TIFFSetWarningHandler(DummyHandler);
   if (!(f = TIFFOpen(filename, "rb")))
     {
       sarerror_perror();
@@ -279,6 +290,7 @@ int tiffwrite(const sardata* sar, const char* filename)
       sarerror_msg("Cannot export multi-dimensional SAR images to TIFF format");
       return 0;
     }
+  TIFFSetWarningHandler(DummyHandler);
   if (!(f = TIFFOpen(filename, "wb")))
     {
       sarerror_perror();

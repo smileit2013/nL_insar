@@ -100,9 +100,7 @@ static PyObject* py_sarread(PyObject* self, PyObject* args)
 				     NPY_CFLOAT,
 				     output->array);
   PyArray_ENABLEFLAGS((PyArrayObject *) py_out, NPY_OWNDATA);
-
   free(output);
-
   return Py_BuildValue("O", py_out);
 }
 
@@ -245,7 +243,7 @@ static PyObject* py_sarshow(PyObject* self, PyObject* args)
   // Input
   py_rgb = py_sar2rgb(self, args);
 
-  PyObject* module_plt = PyImport_Import(PyBytes_FromString("matplotlib.pyplot"));
+  PyObject* module_plt = PyImport_ImportModule("matplotlib.pyplot");
   if (!module_plt)
     {
       sarerror_msg("Module matplotlib.pyplot unkown");
@@ -261,10 +259,7 @@ static PyObject* py_sarshow(PyObject* self, PyObject* args)
       return NULL;
     }
 
-  PyObject* keywords_interpolation = PyDict_New();
-  PyDict_SetItemString(keywords_interpolation, "interpolation", PyBytes_FromString("nearest"));
-  PyDict_SetItemString(keywords_interpolation, "aspect", PyBytes_FromString("equal"));
-  PyObject_Call(imshow, PyTuple_Pack(1, py_rgb), keywords_interpolation);
+  PyObject_Call(imshow, PyTuple_Pack(1, py_rgb));
 
   PyObject* axis = PyObject_GetAttrString(module_plt, "axis");
   if (!axis)
@@ -273,7 +268,7 @@ static PyObject* py_sarshow(PyObject* self, PyObject* args)
       PyErr_SetString(PyExc_NameError, sarerror);
       return NULL;
     }
-  PyObject_CallObject(axis, PyTuple_Pack(1, PyBytes_FromString("off")));
+  PyObject_CallObject(axis, Py_BuildValue("(s)", "off"));
 
   return Py_True;
 }

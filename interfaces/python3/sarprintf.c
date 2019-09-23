@@ -51,7 +51,7 @@ int sarprintf_python_warning(const char* format, ...)
   va_list args;
   va_start(args, format);
   int res = vsprintf(tmp, format, args);
-  PyErr_SetString(PyExc_Warning, tmp);
+  PyErr_WarnEx(PyExc_Warning, tmp, 1);
   va_end(args);
   return res;
 }
