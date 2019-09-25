@@ -259,7 +259,7 @@ static PyObject* py_sarshow(PyObject* self, PyObject* args)
       return NULL;
     }
 
-  PyObject_Call(imshow, PyTuple_Pack(1, py_rgb));
+  PyObject_CallObject(imshow, PyTuple_Pack(1, py_rgb));
 
   PyObject* axis = PyObject_GetAttrString(module_plt, "axis");
   if (!axis)
